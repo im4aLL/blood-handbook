@@ -2,6 +2,8 @@ import { parts } from "../content/curriculum.mjs";
 import { escapeHtml } from "./icons.mjs";
 
 export const SITE_NAME = "Blood Handbook";
+export const SITE_URL = "https://blood-handbook.habibhadi.com";
+export const OG_IMAGE_URL = `${SITE_URL}/assets/og-image.png`;
 export const SITE_DESCRIPTION =
   "A complete, hands-on Blood tutorial from install to professional projects: language core, ownership, effects, testing, concurrency, packages, CLI apps, HTTP services, native UI, and WebAssembly.";
 export const BLOOD_VERSION = "Blood v0.0.27";
@@ -33,8 +35,37 @@ const HEAD_SCRIPT = `<script>
   </script>`;
 
 /**
+ * Serialize JSON-LD safely for embedding in a script tag.
+ * @param {object | Array<object>} data
+ */
+function renderJsonLd(data) {
+  if (!data) return "";
+  const items = Array.isArray(data) ? data : [data];
+  return items
+    .map((item) => {
+      const json = JSON.stringify(item).replace(/</g, "\\u003c");
+      return `\n  <script type="application/ld+json">${json}</script>`;
+    })
+    .join("");
+}
+
+/**
  * Build the HTML document shell for a page.
- * @param {{ title: string, description: string, root: string, body: string, home?: boolean }} options
+ * @param {{
+ *   title: string,
+ *   description: string,
+ *   root: string,
+ *   body: string,
+ *   home?: boolean,
+ *   activeNav?: string,
+ *   extraStyles?: string[],
+ *   extraScripts?: string[],
+ *   assetVersions?: Record<string, string>,
+ *   canonicalPath?: string | null,
+ *   robots?: string,
+ *   ogType?: string,
+ *   jsonLd?: object | Array<object> | null,
+ * }} options
  */
 export function renderDocument({
   title,
@@ -46,8 +77,18 @@ export function renderDocument({
   extraStyles = [],
   extraScripts = [],
   assetVersions = {},
+  canonicalPath = null,
+  robots = "index, follow",
+  ogType = "website",
+  jsonLd = null,
 }) {
   const pageTitle = home ? `${SITE_NAME} - Learn Blood from first run to production shape` : `${title} - ${SITE_NAME}`;
+  const canonicalUrl =
+    canonicalPath === null
+      ? null
+      : canonicalPath
+        ? `${SITE_URL}/${canonicalPath.replace(/^\/+/, "")}`
+        : `${SITE_URL}/`;
   const versioned = (path) => (assetVersions[path] ? `${root}${path}?v=${assetVersions[path]}` : `${root}${path}`);
   const styleTags = extraStyles
     .map((href) => `\n  <link rel="stylesheet" href="${versioned(href)}">`)
@@ -55,22 +96,44 @@ export function renderDocument({
   const scriptTags = extraScripts
     .map((src) => `\n  <script src="${versioned(src)}" defer></script>`)
     .join("");
+  const canonicalTag = canonicalUrl ? `\n  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : "";
+  const ogUrlTag = canonicalUrl ? `\n  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">` : "";
+  const jsonLdTags = renderJsonLd(jsonLd);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e42430">
   ${GA_SCRIPT}
   ${HEAD_SCRIPT}
   <title>${escapeHtml(pageTitle)}</title>
   <meta name="description" content="${escapeHtml(description)}">
+  <meta name="robots" content="${escapeHtml(robots)}">${canonicalTag}
+  <meta property="og:type" content="${escapeHtml(ogType)}">
+  <meta property="og:site_name" content="${escapeHtml(SITE_NAME)}">
+  <meta property="og:title" content="${escapeHtml(pageTitle)}">
+  <meta property="og:description" content="${escapeHtml(description)}">${ogUrlTag}
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="${escapeHtml(OG_IMAGE_URL)}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Blood Handbook - Learn Blood from first run to production shape">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(pageTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:image" content="${escapeHtml(OG_IMAGE_URL)}">
   <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="${root}site.webmanifest">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="${SITE_URL}/sitemap.xml">
+  <link rel="alternate" type="text/plain" title="LLMs" href="${SITE_URL}/llms.txt">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="${versioned("css/main.css")}">${styleTags}
-  <script src="${versioned("js/main.js")}" defer></script>${scriptTags}
+  <script src="${versioned("js/main.js")}" defer></script>${scriptTags}${jsonLdTags}
 </head>
 <body>
 

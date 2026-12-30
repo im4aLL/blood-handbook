@@ -1,0 +1,98 @@
+# Blood Handbook
+
+> A complete, hands-on Blood tutorial from install to professional projects: language core, ownership, effects, testing, concurrency, packages, CLI apps, HTTP services, native UI, and WebAssembly.
+
+Reference toolchain: Blood v0.0.27. Blood is pre-alpha and may change without backward compatibility before 1.0.
+
+## Official links
+
+- [Blood official site](https://blood-lang.org)
+- [Blood GitHub repository](https://github.com/anomalyco/blood)
+- [Blood releases](https://github.com/anomalyco/blood/releases)
+
+## Interactive tools
+
+- [Home & curriculum index](https://blood-handbook.habibhadi.com/): Overview and ordered learning path.
+- [Language Quiz](https://blood-handbook.habibhadi.com/quiz.html): Guided quizzes covering syntax, ownership, effects, testing, and concurrency.
+- [Playground](https://blood-handbook.habibhadi.com/playground.html): Typecheck and evaluate Blood programs in the browser via @sigmasd/blood-wasm.
+
+## Start here
+
+- [Install Blood and run your first program](https://blood-handbook.habibhadi.com/lessons/install-blood.html): Install the Blood toolchain, confirm your platform prerequisites, and run your first tested program with blood new, blood test, and blood run.
+- [Tour the toolchain](https://blood-handbook.habibhadi.com/lessons/tour-the-toolchain.html): Learn the verbs that drive daily work: new, check, test, run, build, lint, show, map, bench, profile, pkg, and guide.
+- [Understand a Blood project](https://blood-handbook.habibhadi.com/lessons/blood-project-layout.html): Understand package.blood, namespace files, entry points, tests, and the cache so every project you create has a predictable shape.
+
+## Language core
+
+- [Files, namespaces, and visibility](https://blood-handbook.habibhadi.com/lessons/files-namespaces-visibility.html): Organize code across files with namespaces, dot paths, pub and priv, and the visibility rules that decide what belongs to a file, a namespace, or a package.
+- [Values, types, and variables](https://blood-handbook.habibhadi.com/lessons/values-types-variables.html): Primitives, tuples, arrays, slices, strings, views, defaults, and the let bindings that hold them, plus how numeric conversions work without as.
+- [Operators, strings, and formatting](https://blood-handbook.habibhadi.com/lessons/operators-strings-formatting.html): Arithmetic, comparison, logical and range operators, string templates, raw strings, interpolation rules, and building text without the + operator.
+- [Control flow: if, match, and loops](https://blood-handbook.habibhadi.com/lessons/control-flow.html): Branches as expressions, exhaustive match basics, if-is bindings, for over ranges and collections, loop-continue recursions, and exits through break and return.
+- [Functions, methods, and closures](https://blood-handbook.habibhadi.com/lessons/functions-methods-closures.html): Function signatures, tail returns, methods on types, labeled struct arguments, closures that borrow or capture, and stored function pointers.
+- [Structs, defaults, and update syntax](https://blood-handbook.habibhadi.com/lessons/structs-defaults-update.html): Define records with default fields, shorthand construction, struct update syntax, nested values, methods, and recursive data through Vec or Box.
+- [Enums and pattern matching](https://blood-handbook.habibhadi.com/lessons/enums-pattern-matching.html): Model alternatives with enums, match exhaustively with guards and nested patterns, destructure structs and tuples, and use Option and Result variants cleanly.
+- [Option, Result, and fallible values](https://blood-handbook.habibhadi.com/lessons/option-result.html): Work with Option and Result values directly: is checks, let-else, unwrap_or, map, ?, ??, and catch blocks.
+- [Collections: arrays, slices, Vec, Map, and Set](https://blood-handbook.habibhadi.com/lessons/collections.html): Use arrays, slices, Vec, Map, Set, and OrderedMap: ownership on access, views versus clones, iteration, sorting, and capacity reuse.
+- [Text and Unicode](https://blood-handbook.habibhadi.com/lessons/text-unicode.html): Understand str as UTF-8, byte and char access, slicing boundaries, chars, lines, split, join, trimming, and text show and parse helpers.
+- [Generics and traits](https://blood-handbook.habibhadi.com/lessons/generics-traits.html): Write generic functions and data types, infer type arguments, declare traits and operator traits, and use Discard and linear bounds.
+- [Derives and compile-time code generation](https://blood-handbook.habibhadi.com/lessons/derives.html): Generate behavior with @derive for Copy, Eq, Show, Json, cli.Command, http.Api, and your own compile-time derive functions.
+- [Refinement types](https://blood-handbook.habibhadi.com/lessons/refinement-types.html): Constrain values with where types, the .check constructor, runtime validation, and how refinement types improve APIs.
+
+## Ownership and memory
+
+- [Ownership and borrowing](https://blood-handbook.habibhadi.com/lessons/ownership-borrowing.html): Blood's ownership model: parameters borrow, let bindings are mutable, moves transfer ownership, and the compiler rejects use after move.
+- [Mut, move, and views](https://blood-handbook.habibhadi.com/lessons/mut-move-views.html): Exclusive mut borrows, move parameters, view types, calling conventions at call sites, and when views must become owned values.
+- [Clones and the clone ladder](https://blood-handbook.habibhadi.com/lessons/clones-clone-ladder.html): Clone only when you mean to own: .clone() on views, .to_owned() on view T, .to_vec() on slices, and the zero-RC buffer rules.
+- [Linear types, Box, and Shared](https://blood-handbook.habibhadi.com/lessons/linear-types-box-shared.html): Linear types that must be consumed once, Box for recursion, Shared and Channel reference counting, and linear Vec operations.
+- [Bytes, buffers, and UTF-8](https://blood-handbook.habibhadi.com/lessons/bytes-buffers-utf8.html): Bytes versus [u8] versus str, what copies and what borrows, UTF-8 validation, reading input, and writing bytes without leaks.
+
+## Effects and errors
+
+- [Services: needs, fails, and provide](https://blood-handbook.habibhadi.com/lessons/services-needs-fails-provide.html): Declare the services a function needs, the errors it fails with, and provide concrete or test services at the call boundary.
+- [Error handling with ?, ??, catch, and try](https://blood-handbook.habibhadi.com/lessons/error-handling.html): Propagate with ?, supply defaults with ??, catch specific failures, join patterns, and rethrow other errors cleanly.
+- [Cleanup: defer, errdefer, and budgets](https://blood-handbook.habibhadi.com/lessons/cleanup-defer-errdefer-budgets.html): Release resources with defer and errdefer and use @budget to catch hidden heap allocations in hot paths and tests.
+- [Main, arguments, environment, and exit codes](https://blood-handbook.habibhadi.com/lessons/main-args-env-exit-codes.html): Write main programs: exit codes, std.os.args, environment variables, stdin and stdout, and the Host service bundle.
+- [Diagnostics, traps, and gotchas](https://blood-handbook.habibhadi.com/lessons/diagnostics-traps-gotchas.html): Read Blood diagnostics, understand traps versus failures, and avoid the everyday mistakes listed in the official traps guide.
+
+## Testing and verification
+
+- [Unit tests, asserts, and dbg](https://blood-handbook.habibhadi.com/lessons/unit-tests-asserts-dbg.html): Write test blocks, use assert and dbg, target tests with filters and seeds, and read test runner output.
+- [Property-based tests and shrinking](https://blood-handbook.habibhadi.com/lessons/property-tests-shrinking.html): Accept generated seed and Tape arguments in tests, draw random values, and let the runner shrink failures to small examples.
+- [Deterministic tests with services and MemFs](https://blood-handbook.habibhadi.com/lessons/deterministic-tests-services.html): Replace Fs, Clock, Random, and task scheduling with in-memory or deterministic services so tests stay fast and repeatable.
+- [Model checking with verify](https://blood-handbook.habibhadi.com/lessons/model-checking-verify.html): Use the verify library to explore every reachable state of a finite model and prove invariants such as mutual exclusion.
+- [Incremental builds and test selection](https://blood-handbook.habibhadi.com/lessons/incremental-builds-test-selection.html): How Blood reuses type checks and skips unaffected tests, how to read incremental results, and how to keep builds fast.
+
+## Concurrency
+
+- [Tasks and structured scopes](https://blood-handbook.habibhadi.com/lessons/tasks-structured-scopes.html): Run work concurrently in structured scopes that wait for every task, including cleanup after cancellation.
+- [Racing, cancellation, and timeouts](https://blood-handbook.habibhadi.com/lessons/racing-cancellation-timeouts.html): Race tasks, take the first success, cancel the rest, and apply time limits with structured cleanup.
+- [Channels, Mutex, atomics, and Shared](https://blood-handbook.habibhadi.com/lessons/channels-mutex-atomics-shared.html): Pass values through channels, share state with Mutex and Shared, and use atomics for lock-free counters.
+- [Pools and deterministic scheduling](https://blood-handbook.habibhadi.com/lessons/pools-deterministic-scheduling.html): Use PoolTasks for bounded parallelism, deterministic task services for tests, and scheduling that stays reproducible.
+
+## Packages and the standard library
+
+- [Packages, dependencies, and workspaces](https://blood-handbook.habibhadi.com/lessons/packages-dependencies-workspaces.html): Create package manifests, add dependencies with blood pkg, inspect packages offline, and organize multi-package workspaces.
+- [Standard library tour](https://blood-handbook.habibhadi.com/lessons/std-tour.html): A working tour of std: text, num, bytes, json, time, path, enc, url, compress, rand, mime, sort, iter, and more.
+- [First-party packages and libraries](https://blood-handbook.habibhadi.com/lessons/first-party-packages.html): Discover the batteries-included packages for HTTP, SQL, native UI, TUIs, logging, metrics, regex, data formats, and verification.
+- [Toolchain versions, updates, and rewrites](https://blood-handbook.habibhadi.com/lessons/toolchain-versions-upgrades.html): Pin compiler versions, update the toolchain, preview rewrites across releases, and keep dependencies current.
+
+## Professional practice
+
+- [Style, naming, and project structure](https://blood-handbook.habibhadi.com/lessons/style-naming-structure.html): Apply Blood's prefer and avoid idioms, canonical naming vocabulary, package layout, and visibility rules to code others can maintain.
+- [Performance: benchmarks, profiling, and SIMD](https://blood-handbook.habibhadi.com/lessons/performance-bench-profiling.html): Profile hot paths, write benchmarks, use @budget and @overflow, inspect hidden clones, and reach for SIMD without unsafe code.
+- [FFI, C ABI, and libraries](https://blood-handbook.habibhadi.com/lessons/ffi-c-abi-libraries.html): Declare C functions, manage extern services and @export, use @ptr for slices, and build libraries that other languages can link.
+- [WebAssembly and browser targets](https://blood-handbook.habibhadi.com/lessons/wasm-browser-targets.html): Compile Blood for WebAssembly, keep modules small, call JavaScript APIs, and ship a browser demo.
+
+## Capstones
+
+- [Capstone: Build a command-line app](https://blood-handbook.habibhadi.com/lessons/capstone-cli.html): Build a complete command-line application from argument parsing to file IO, JSON output, tests, and a release binary.
+- [Capstone: Build a JSON API and web service](https://blood-handbook.habibhadi.com/lessons/capstone-json-api.html): Design and test a JSON HTTP service with typed handlers, routing, error responses, and SQL persistence.
+- [Capstone: Build a web framework on http primitives](https://blood-handbook.habibhadi.com/lessons/capstone-web-framework.html): Build a small web framework on Blood's HTTP and derive primitives: routing, middleware layers, request context, and testable services.
+- [Capstone: Build a native UI and terminal app](https://blood-handbook.habibhadi.com/lessons/capstone-native-ui.html): Create a native desktop UI with pkg/ui and a terminal interface with pkg/tui and pkg/terminal.
+- [Capstone: Run Blood in the browser with WebAssembly](https://blood-handbook.habibhadi.com/lessons/capstone-wasm-browser.html): Compile a Blood module to WebAssembly and drive a canvas visualization from the browser.
+
+## Reference
+
+- [Syntax quick reference](https://blood-handbook.habibhadi.com/lessons/syntax-quick-reference.html): A compact reference for Blood syntax, declarations, types, ownership modes, effects, pattern matching, and loops.
+- [Standard library cheat sheet](https://blood-handbook.habibhadi.com/lessons/std-cheat-sheet.html): Everyday std signatures and idioms in one searchable reference page.
+- [Glossary and upgrade notes](https://blood-handbook.habibhadi.com/lessons/glossary-upgrade-notes.html): Canonical Blood vocabulary, pre-alpha warnings, known gaps, and the upgrade workflow.

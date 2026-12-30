@@ -1,14 +1,18 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join, posix, relative } from "node:path";
-import { getLessons } from "../content/curriculum.mjs";
+import { getLessons, parts } from "../content/curriculum.mjs";
 import { createMarkdownRenderer } from "./markdown.mjs";
 import { escapeHtml, replaceIcons } from "./icons.mjs";
 import {
+  BLOOD_URL,
   BLOOD_VERSION,
+  GITHUB_URL,
+  RELEASES_URL,
   SITE_DESCRIPTION,
   SITE_NAME,
+  SITE_URL,
   renderCurriculumIndex,
   renderDocument,
   renderDrawer,
@@ -78,6 +82,131 @@ async function hashCssTree(dir, exclude = new Set()) {
   return hash.digest("hex").slice(0, 8);
 }
 
+/**
+ * Return YYYY-MM-DD from a file's mtime, falling back to today's UTC date.
+ * @param {string} absPath
+ */
+async function lastModDate(absPath) {
+  try {
+    const info = await stat(absPath);
+    return info.mtime.toISOString().slice(0, 10);
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+/**
+ * Escape XML special characters.
+ * @param {string} value
+ */
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+/**
+ * Build sitemap.xml from generated pages.
+ * @param {Array<{ loc: string, lastmod: string, changefreq: string, priority: string }>} entries
+ */
+function buildSitemapXml(entries) {
+  const urls = entries
+    .map(
+      (entry) => `  <url>
+    <loc>${escapeXml(entry.loc)}</loc>
+    <lastmod>${escapeXml(entry.lastmod)}</lastmod>
+    <changefreq>${escapeXml(entry.changefreq)}</changefreq>
+    <priority>${escapeXml(entry.priority)}</priority>
+  </url>`,
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+}
+
+/**
+ * Build robots.txt.
+ */
+function buildRobotsTxt() {
+  return `User-agent: *
+Allow: /
+Disallow: /design-system.html
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`;
+}
+
+/**
+ * Build llms.txt summarizing the handbook and listing every built lesson.
+ * @param {Set<string>} builtSlugs
+ */
+function buildLlmsTxt(builtSlugs) {
+  const lines = [
+    `# ${SITE_NAME}`,
+    "",
+    `> ${SITE_DESCRIPTION}`,
+    "",
+    `Reference toolchain: ${BLOOD_VERSION}. Blood is pre-alpha and may change without backward compatibility before 1.0.`,
+    "",
+    "## Official links",
+    "",
+    `- [Blood official site](${BLOOD_URL})`,
+    `- [Blood GitHub repository](${GITHUB_URL})`,
+    `- [Blood releases](${RELEASES_URL})`,
+    "",
+    "## Interactive tools",
+    "",
+    `- [Home & curriculum index](${SITE_URL}/): Overview and ordered learning path.`,
+    `- [Language Quiz](${SITE_URL}/quiz.html): Guided quizzes covering syntax, ownership, effects, testing, and concurrency.`,
+    `- [Playground](${SITE_URL}/playground.html): Typecheck and evaluate Blood programs in the browser via @sigmasd/blood-wasm.`,
+  ];
+
+  for (const part of parts) {
+    const partLessons = part.lessons.filter((lesson) => builtSlugs.has(lesson.slug));
+    if (!partLessons.length) continue;
+    lines.push("", `## ${part.name}`, "");
+    for (const lesson of partLessons) {
+      lines.push(`- [${lesson.title}](${SITE_URL}/lessons/${lesson.slug}.html): ${lesson.summary}`);
+    }
+  }
+
+  lines.push("");
+  return lines.join("\n");
+}
+
+/**
+ * Build site.webmanifest.
+ */
+function buildWebManifest() {
+  return `${JSON.stringify(
+    {
+      name: SITE_NAME,
+      short_name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      start_url: "./",
+      display: "standalone",
+      background_color: "#070707",
+      theme_color: "#e42430",
+      icons: [
+        {
+          src: "./favicon.svg",
+          sizes: "any",
+          type: "image/svg+xml",
+          purpose: "any",
+        },
+      ],
+    },
+    null,
+    2,
+  )}\n`;
+}
+
 async function main() {
   const renderer = await createMarkdownRenderer();
   const lessons = getLessons();
@@ -110,6 +239,7 @@ async function main() {
 
   const missing = [];
   const builtLessonSlugs = [];
+  const sitemapEntries = [];
 
   for (const lesson of lessons) {
     const sourcePath = join(CONTENT_DIR, `${lesson.slug}.md`);
@@ -130,6 +260,9 @@ async function main() {
 
     const minutes = readingMinutes(source);
     const anchor = partAnchor(lesson.partId);
+    const lessonPath = `lessons/${lesson.slug}.html`;
+    const lessonUrl = `${SITE_URL}/${lessonPath}`;
+    const lastmod = await lastModDate(sourcePath);
     const header = `      <!-- Start: Lesson Header -->
       <header class="article__header">
         <div class="article__crumb">
@@ -186,21 +319,73 @@ ${toc}
 <!-- End: Lesson Layout                       -->
 <!-- ======================================== -->`;
 
+    const lessonJsonLd = [
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        headline: lesson.title,
+        description: lesson.summary,
+        url: lessonUrl,
+        dateModified: lastmod,
+        timeRequired: `PT${minutes}M`,
+        inLanguage: "en",
+        isPartOf: {
+          "@type": "WebSite",
+          name: SITE_NAME,
+          url: `${SITE_URL}/`,
+        },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: SITE_NAME,
+            item: `${SITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: lesson.partName,
+            item: `${SITE_URL}/#${anchor}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: lesson.title,
+            item: lessonUrl,
+          },
+        ],
+      },
+    ];
+
     const page = renderDocument({
       title: lesson.title,
       description: lesson.summary,
       root: "../",
       body,
       assetVersions,
+      canonicalPath: lessonPath,
+      ogType: "article",
+      jsonLd: lessonJsonLd,
     });
 
     const finalHtml = await replaceIcons(page);
     await writeFile(join(LESSONS_DIR, `${lesson.slug}.html`), finalHtml);
     builtLessonSlugs.push(lesson.slug);
+    sitemapEntries.push({
+      loc: lessonUrl,
+      lastmod,
+      changefreq: "monthly",
+      priority: "0.8",
+    });
   }
 
   // Home page
-  const homeTemplate = await readFile(join(ROOT, "src", "index.html"), "utf8");
+  const homeTemplatePath = join(ROOT, "src", "index.html");
+  const homeTemplate = await readFile(homeTemplatePath, "utf8");
   const homeBody = homeTemplate.replace("{{curriculum_index}}", renderCurriculumIndex());
   const homeDrawer = renderDrawer({ root: "./", home: true });
   const homeMain = homeBody.replace("<!--DRAWER-->", homeDrawer);
@@ -211,38 +396,99 @@ ${toc}
     body: homeMain,
     home: true,
     assetVersions,
+    canonicalPath: "",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+      description: SITE_DESCRIPTION,
+      inLanguage: "en",
+    },
   });
   await writeFile(join(ROOT, "index.html"), await replaceIcons(homePage));
+  sitemapEntries.unshift({
+    loc: `${SITE_URL}/`,
+    lastmod: await lastModDate(homeTemplatePath),
+    changefreq: "weekly",
+    priority: "1.0",
+  });
 
   // Playground page
-  const playgroundTemplate = await readFile(join(ROOT, "src", "playground.html"), "utf8");
+  const playgroundTemplatePath = join(ROOT, "src", "playground.html");
+  const playgroundDescription = "Typecheck and evaluate Blood programs in the browser via @sigmasd/blood-wasm loaded on demand from CDN.";
+  const playgroundTemplate = await readFile(playgroundTemplatePath, "utf8");
   const playgroundMain = playgroundTemplate.replace("<!--DRAWER-->", renderDrawer({ root: "./", activeNav: "playground" }));
   const playgroundPage = renderDocument({
     title: "Playground",
-    description: "Typecheck and evaluate Blood programs in the browser via @sigmasd/blood-wasm loaded on demand from CDN.",
+    description: playgroundDescription,
     root: "./",
     body: playgroundMain,
     activeNav: "playground",
     extraStyles: ["css/modules/playground.css"],
     extraScripts: ["js/playground.js"],
     assetVersions,
+    canonicalPath: "playground.html",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: `${SITE_NAME} Playground`,
+      url: `${SITE_URL}/playground.html`,
+      description: playgroundDescription,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+    },
   });
   await writeFile(join(ROOT, "playground.html"), await replaceIcons(playgroundPage));
+  sitemapEntries.splice(1, 0, {
+    loc: `${SITE_URL}/playground.html`,
+    lastmod: await lastModDate(playgroundTemplatePath),
+    changefreq: "monthly",
+    priority: "0.9",
+  });
 
   // Quiz page
-  const quizTemplate = await readFile(join(ROOT, "src", "quiz.html"), "utf8");
+  const quizTemplatePath = join(ROOT, "src", "quiz.html");
+  const quizDescription = "Guided Blood language quizzes: learn the exact handbook concept first, then answer questions on syntax, ownership, effects, testing, and concurrency.";
+  const quizTemplate = await readFile(quizTemplatePath, "utf8");
   const quizMain = quizTemplate.replace("<!--DRAWER-->", renderDrawer({ root: "./", activeNav: "quiz" }));
   const quizPage = renderDocument({
     title: "Language Quiz",
-    description: "Guided Blood language quizzes: learn the exact handbook concept first, then answer questions on syntax, ownership, effects, testing, and concurrency.",
+    description: quizDescription,
     root: "./",
     body: quizMain,
     activeNav: "quiz",
     extraStyles: ["css/modules/quiz.css"],
     extraScripts: ["js/quiz-data.js", "js/quiz.js"],
     assetVersions,
+    canonicalPath: "quiz.html",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "LearningResource",
+      name: `${SITE_NAME} Language Quiz`,
+      url: `${SITE_URL}/quiz.html`,
+      description: quizDescription,
+      learningResourceType: "Quiz",
+      inLanguage: "en",
+      isPartOf: {
+        "@type": "WebSite",
+        name: SITE_NAME,
+        url: `${SITE_URL}/`,
+      },
+    },
   });
   await writeFile(join(ROOT, "quiz.html"), await replaceIcons(quizPage));
+  sitemapEntries.splice(2, 0, {
+    loc: `${SITE_URL}/quiz.html`,
+    lastmod: await lastModDate(quizTemplatePath),
+    changefreq: "monthly",
+    priority: "0.9",
+  });
 
   // 404 page
   const notFoundBody = `${renderDrawer({ root: "./" })}
@@ -271,8 +517,17 @@ ${toc}
     root: "./",
     body: notFoundBody,
     assetVersions,
+    canonicalPath: null,
+    robots: "noindex, follow",
   });
   await writeFile(join(ROOT, "404.html"), await replaceIcons(notFoundPage));
+
+  // SEO & discovery artifacts
+  const builtSlugSet = new Set(builtLessonSlugs);
+  await writeFile(join(ROOT, "sitemap.xml"), buildSitemapXml(sitemapEntries));
+  await writeFile(join(ROOT, "robots.txt"), buildRobotsTxt());
+  await writeFile(join(ROOT, "llms.txt"), buildLlmsTxt(builtSlugSet));
+  await writeFile(join(ROOT, "site.webmanifest"), buildWebManifest());
 
   // Validation
   const errors = [];

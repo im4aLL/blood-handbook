@@ -31,8 +31,9 @@ jobs:
 
       - name: Stage production files
         run: |
-          mkdir -p _site/lessons
-          cp index.html 404.html playground.html quiz.html favicon.svg design-system.html DESIGN.md _site/
+          mkdir -p _site/lessons _site/assets
+          cp index.html 404.html playground.html quiz.html favicon.svg design-system.html DESIGN.md sitemap.xml robots.txt llms.txt site.webmanifest _site/
+          cp assets/og-image.png _site/assets/
           cp -R css js _site/
           cp lessons/*.html _site/lessons/
 
