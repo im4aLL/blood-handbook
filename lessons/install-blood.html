@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install Blood and run your first program","description":"Install the Blood toolchain, confirm your platform prerequisites, and run your first tested program with blood new, blood test, and blood run.","url":"https://blood-handbook.habibhadi.com/lessons/install-blood.html","dateModified":"2026-12-30","timeRequired":"PT6M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Install Blood and run your first program","description":"Install the Blood toolchain, confirm your platform prerequisites, and run your first tested program with blood new, blood test, and blood run.","url":"https://blood-handbook.habibhadi.com/lessons/install-blood.html","dateModified":"2026-12-30","timeRequired":"PT2M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Start here","item":"https://blood-handbook.habibhadi.com/#part-start-here"},{"@type":"ListItem","position":3,"name":"Install Blood and run your first program","item":"https://blood-handbook.habibhadi.com/lessons/install-blood.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 6 min read</span>
+</svg> About 2 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,7 +353,7 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>Blood 0.0.27 ships as a native compiler, its standard library, and a single <code>blood</code> command that creates projects, checks code, runs tests, builds binaries, and serves language intelligence to editors. This lesson takes you from a clean machine to a running, tested program, then shows how to wire up an editor and keep compiler versions under control.</p>
+<p>Blood 0.0.27 ships a single <code>blood</code> binary with the native compiler, standard library, test runner, and language server. Install it, run your first project, wire up an editor, and pin compiler versions.</p>
 <div class="callout callout--trap">
   <span class="callout__rule" aria-hidden="true"></span>
   <div>
@@ -362,46 +362,46 @@
 <path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
 <path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Pre-alpha software</span>
-    <p>Blood is early pre-alpha and has no backward compatibility before 1.0. The ownership checker has known gaps, and the cryptography and TLS code is unaudited. Do not use Blood for production systems yet. Windows support is experimental, and some packages are early. Pin a compiler version with <code>toolchain:</code> when you need a team or a repository to build identically.</p>
+    <p>No backward compatibility before 1.0; the ownership checker has known gaps and crypto/TLS are unaudited. Pin <code>toolchain:</code> for reproducible builds and avoid production use.</p>
 
   </div>
 </div>
 <h2 id="platforms-and-prerequisites">Platforms and prerequisites</h2>
-<p>Prebuilt archives cover macOS on Apple Silicon, Linux x86-64, and Linux arm64. Windows x86-64 is native but experimental.</p>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Platform</th>
-<th scope="col">What it needs</th>
+<th scope="col">Requirements</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>macOS 15+ on Apple Silicon</td>
+<td>macOS 15+ (Apple Silicon)</td>
 <td>Xcode Command Line Tools</td>
 </tr>
 <tr>
 <td>Linux x86-64</td>
-<td>glibc 2.27+, Clang 16+, an Intel Haswell or AMD Zen CPU or newer</td>
+<td>glibc 2.27+, Clang 16+, Haswell / Zen or newer</td>
 </tr>
 <tr>
 <td>Linux arm64</td>
-<td>glibc 2.27+, Clang 16+, an AWS Graviton2 or Raspberry Pi 5 CPU or newer</td>
+<td>glibc 2.27+, Clang 16+, Graviton2 / Pi 5 or newer</td>
 </tr>
 <tr>
 <td>Windows 10/11 x86-64</td>
-<td>Experimental. Clang 16+, <code>lld-link</code>, Visual Studio C++ Build Tools, and a Windows 10 or 11 SDK. See the <a href="https://github.com/anomalyco/blood/blob/main/docs/windows-bootstrap.md" target="_blank" rel="noreferrer">Windows guide</a>.</td>
+<td>Experimental. Clang 16+, <code>lld-link</code>, VS C++ Build Tools, Win 10/11 SDK (<a href="https://github.com/anomalyco/blood/blob/main/docs/windows-bootstrap.md" target="_blank" rel="noreferrer">Windows guide</a>)</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>The compiler links and assembles with Clang; set <code>BLOOD_CC</code> to point at another <code>clang</code> if the default is not the one you want. Linux arm64 builds default to <code>armv8.2-a</code> with dot-product instructions and LSE atomics. x86-64 builds target <code>x86-64-v3</code> with AVX2, and Apple Silicon builds use <code>apple-m1</code>.</p>
-<p>For older CPUs, set <code>BLOOD_CPU=generic</code> to omit the optional CPU flag on every target. You can also pass a Clang CPU name such as <code>x86-64-v4</code> or <code>apple-m4</code>, or use <code>BLOOD_CPU=native</code> for the machine you are building on. Cross-architecture builds ignore <code>BLOOD_CPU</code> except for <code>generic</code> and WebAssembly feature switches.</p>
-<p>WebAssembly builds additionally need <code>wasm-ld</code>. The <a href="https://github.com/anomalyco/blood/blob/main/docs/targets.md" target="_blank" rel="noreferrer">target documentation</a> lists every <code>--target</code> name and triple, including cross-compilation targets.</p>
+<ul>
+<li>Override Clang with <code>BLOOD_CC</code>.</li>
+<li>Default CPUs: <code>x86-64-v3</code>, <code>armv8.2-a</code> (dotprod + LSE), <code>apple-m1</code>. Use <code>BLOOD_CPU=generic</code>, <code>native</code>, or a Clang CPU name (cross-arch ignores all except <code>generic</code> and Wasm flags).</li>
+<li>WebAssembly needs <code>wasm-ld</code>. See <a href="https://github.com/anomalyco/blood/blob/main/docs/targets.md" target="_blank" rel="noreferrer">target docs</a> for <code>--target</code> triples.</li>
+</ul>
 <h2 id="install-and-verify">Install and verify</h2>
-<p>On macOS or Linux, install the latest release with the official installer:</p>
 <div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <span class="code-block__title">macOS / Linux <span class="code-block__lang">bash</span></span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -410,14 +410,15 @@
 </svg></span></button>
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">curl</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -fsSL</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> https://blood-lang.org/install.sh</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> |</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> sh</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">export</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> PATH</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">$HOME</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">/.blood/bin:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">$PATH</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --version</span></span></code></pre></div>
-</div><p>The installer detects your host, downloads the matching archive, verifies its SHA-256 checksum against <code>SHA256SUMS.txt</code>, extracts it into a staging directory, smoke-runs the staged compiler, and publishes it atomically under <code>~/.blood</code>. The layout is a <code>bin/blood</code> symlink, a <code>default</code> link to the active toolchain, and <code>toolchains/v0.0.27/</code> containing <code>blood</code> and <code>std-store/</code>. Keep <code>blood</code> and <code>std-store</code> together if you copy an installation.</p>
-<p>Add the <code>export PATH</code> line to your shell profile (<code>~/.zshrc</code>, <code>~/.bashrc</code>, or the equivalent) so new terminals find <code>blood</code>. The version command starts with <code>blood 0.0.27</code> and also prints a short compiler hash and the store vintage. <code>blood --version --json</code> returns the same facts as JSON for scripts.</p>
-<p>On Windows, download <code>install.ps1</code> from the repository or a release and run it from PowerShell 5.1 or 7. It installs under <code>%LOCALAPPDATA%\Programs\Blood</code>, adds the <code>bin</code> directory to your user <code>PATH</code>, and needs no administrator rights. Open a new terminal before running <code>blood --version</code>. If there is no prebuilt archive for your release, <a href="https://github.com/anomalyco/blood/blob/main/docs/windows-bootstrap.md" target="_blank" rel="noreferrer">build Blood on Windows</a>.</p>
-<p>For a pinned or offline installation, <code>install.sh</code> accepts <code>--version X.Y.Z</code>, <code>--root DIR</code>, <code>--archive FILE</code>, and <code>--checksums FILE</code>. Run <code>sh install.sh --help</code> for the full list.</p>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">export</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> PATH</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">$HOME</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">/.blood/bin:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">$PATH</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">   # add to ~/.zshrc or ~/.bashrc</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --version</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                        # blood 0.0.27 (+ hash, store vintage)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --version</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --json</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                 # JSON for scripts</span></span></code></pre></div>
+</div><ul>
+<li>Verifies SHA-256 against <code>SHA256SUMS.txt</code> and installs atomically under <code>~/.blood/</code> (<code>bin/blood</code>, <code>default</code>, <code>toolchains/v0.0.27/{blood,std-store}</code>). Keep <code>blood</code> and <code>std-store/</code> together.</li>
+<li>Pinned or offline installs: <code>install.sh</code> accepts <code>--version X.Y.Z</code>, <code>--root DIR</code>, <code>--archive FILE</code>, <code>--checksums FILE</code> (<code>sh install.sh --help</code>).</li>
+<li>Windows: run <code>install.ps1</code> from PowerShell 5.1/7 (installs to <code>%LOCALAPPDATA%\Programs\Blood</code>, updates user <code>PATH</code>, no admin), or <a href="https://github.com/anomalyco/blood/blob/main/docs/windows-bootstrap.md" target="_blank" rel="noreferrer">build on Windows</a>.</li>
+</ul>
 <h2 id="run-your-first-program">Run your first program</h2>
-<p>Create a package, then run the three commands you will use every day:</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -428,22 +429,13 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> new</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">cd</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./hello</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> run</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.main</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./hello-bin</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">./hello-bin</span></span></code></pre></div>
-</div><p><code>blood new hello</code> creates five files and refuses to overwrite a conflicting scaffold:</p>
-<ul>
-<li><code>package.blood</code>: the package manifest.</li>
-<li><code>main.blood</code>: the program and a test.</li>
-<li><code>.gitignore</code>: ignores build artifacts and the default output binary.</li>
-<li><code>.gitattributes</code>: pins LF line endings.</li>
-<li><code>AGENTS.md</code>: a short pointer for coding agents.</li>
-</ul>
-<p>The generated manifest and program are small enough to read in full:</p>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> new</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> &#x26;&#x26;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> cd</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./hello</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                            # ok: check</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                             # ok (1 passed)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> run</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                              # hello from hello</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.main</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./hello-bin</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">  # release binary (-O3)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">./hello-bin</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                            # hello from hello</span></span></code></pre></div>
+</div><p><code>blood new hello</code> creates <code>package.blood</code>, <code>main.blood</code>, <code>.gitignore</code>, <code>.gitattributes</code>, and <code>AGENTS.md</code>:</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">package.blood</span>
@@ -482,46 +474,65 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "greets"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> greet</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "hello from hello</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">\n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p><code>blood check</code> syncs the files on disk, typechecks them, and checks ownership. On success it prints a clean verdict such as <code>ok: check</code> and exits 0. <code>blood test</code> discovers the <code>test &quot;greets&quot;</code> block in <code>main.blood</code>, checks the code it reaches, and runs it. Its summary reports <code>listed</code>, <code>picked</code>, <code>executed</code>, <code>passed</code>, <code>failed</code>, <code>skipped</code>, and <code>refused</code> counts, prefixed with <code>ok</code> when everything passed. Output is compact when piped or run in CI, and formatted for a terminal when interactive.</p>
-<p><code>blood run</code> builds a development binary and executes it, printing <code>hello from hello</code>. <code>blood build hello.main -o ./hello-bin</code> produces a release binary at the path you choose, and running that binary prints the same line. Without <code>-o</code>, <code>blood build</code> writes a binary named after the entry's last segment, so <code>hello.main</code> becomes <code>hello</code> beside the manifest; the generated <code>.gitignore</code> already ignores it. <code>blood run</code> uses a development build by default; pass <code>--dev</code> to <code>blood build</code> when you want the faster unoptimized build there too.</p>
+</div><ul>
+<li><code>blood run</code> uses a dev build by default; pass <code>--dev</code> to <code>blood build</code> for unoptimized output.</li>
+<li>Without <code>-o</code>, <code>blood build hello.main</code> writes <code>./hello</code> beside the manifest (already in <code>.gitignore</code>).</li>
+<li><code>blood test</code> reports <code>listed</code>, <code>picked</code>, <code>executed</code>, <code>passed</code>, <code>failed</code>, <code>skipped</code>, and <code>refused</code>. Output is compact when piped or in CI.</li>
+</ul>
 <h2 id="editor-setup">Editor setup</h2>
-<p>Syntax support exists for the major editors, and <code>blood lsp</code> provides a language server over stdin and stdout.</p>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Editor</th>
-<th scope="col">What you get</th>
+<th scope="col">Features</th>
 <th scope="col">Setup</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>VS Code, Cursor, Windsurf, VSCodium</td>
-<td>Highlighting, auto-closing brackets and quotes, <code>//</code> comment toggling, brace indentation; VS Code also has breakpoints</td>
-<td>Package the extension from <code>editors/textmate/README.md</code>; VS Code also has a debugger setup there</td>
+<td>Highlighting, auto-close, <code>//</code>, indentation; VS Code breakpoints</td>
+<td><code>editors/textmate/README.md</code></td>
 </tr>
 <tr>
 <td>Zed</td>
-<td>Highlighting, auto-closing, <code>//</code> toggling, indentation, outline</td>
-<td>Run <code>zed: install dev extension</code> and choose <code>editors/zed/</code> in a checkout</td>
+<td>Highlighting, auto-close, <code>//</code>, indentation, outline</td>
+<td><code>zed: install dev extension</code> on <code>editors/zed/</code></td>
 </tr>
 <tr>
 <td>Neovim</td>
-<td>Highlighting, folds, indentation, <code>//</code> toggling, language server</td>
-<td>Install the plugin and parser from <code>editors/nvim/README.md</code></td>
+<td>Highlighting, folds, indentation, <code>//</code>, <code>blood lsp</code></td>
+<td><code>editors/nvim/README.md</code></td>
 </tr>
 <tr>
 <td>Sublime Text</td>
 <td>Highlighting</td>
-<td>Copy one grammar file from <code>editors/sublime/README.md</code></td>
+<td><code>editors/sublime/README.md</code></td>
 </tr>
 </tbody>
 </table></div></div>
-<p>The extension sources and setup details live in the <a href="https://github.com/anomalyco/blood/blob/main/editors/README.md" target="_blank" rel="noreferrer">editor support README</a>. <code>blood lsp</code> reports errors while you type and answers hover, go to definition, document symbols, and folding. Completion, rename, and find references are not implemented yet. So far only the Neovim instructions show how to start the server in an editor.</p>
+<ul>
+<li><code>blood lsp</code> (stdin/stdout) provides diagnostics, hover, go to definition, symbols, and folding. Completion, rename, and find references are not yet implemented.</li>
+<li>Full details: <a href="https://github.com/anomalyco/blood/blob/main/editors/README.md" target="_blank" rel="noreferrer">editor support README</a>.</li>
+</ul>
 <h2 id="update-pin-and-move-across-releases">Update, pin, and move across releases</h2>
-<p>On macOS and Linux, <code>blood update</code> downloads the latest stable release, verifies it, and makes it the default. Use <code>blood update --check</code> to ask without installing: it exits 0 when you are up to date, paused, or outside the rollout cohort, 1 when an update is available, and 2 on error. <code>--offline</code> or <code>BLOOD_OFFLINE=1</code> refuses network access. Blood never checks for updates in the background and sends no usage data. Updates apply to managed installs under <code>~/.blood</code>; a manually extracted archive must be updated by hand. On Windows, re-run the installer.</p>
-<p>To pin a compiler for a project, put the version in <code>workspace.blood</code> or a standalone <code>package.blood</code>:</p>
 <div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Update &amp; toolchain commands <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --check</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">            # exit 0 current/paused, 1 available, 2 error</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                    # install latest stable into ~/.blood</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> use</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">      # write toolchain: pin into manifest</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> install</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">  # download without switching</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> default</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">  # point ~/.blood/bin/blood at version</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> list</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">            # * marks running version</span></span></code></pre></div>
+</div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">package.blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -533,24 +544,14 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Package</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "app"</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    toolchain</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "0.0.27"</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    toolchain</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "0.0.27"</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">         // no 'v' prefix</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>The version has no <code>v</code> prefix. When you run a <code>blood</code> verb, Blood searches upward for the manifest, switches to the pinned compiler before loading the project, and prompts before downloading a missing version. In a terminal-less environment, set <code>BLOOD_TOOLCHAIN_AUTO=1</code> to skip the prompt or expect a refusal. <code>BLOOD_TOOLCHAIN=X.Y.Z</code> overrides the pin, and <code>BLOOD_TOOLCHAIN=local</code> ignores it.</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Toolchain commands <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> use</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">      # write the pin into the manifest</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> install</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">  # download a version without switching</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> default</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">  # point ~/.blood/bin/blood at an installed version</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> list</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">            # mark the running version with *</span></span></code></pre></div>
-</div><p>On Windows, <code>toolchain install</code>, on-demand downloads, and <code>default</code> are not available yet. When you change a project's compiler pin, run <code>blood pkg update</code> so official packages lock against the matching release tag. To migrate source across releases, preview with <code>blood rewrite --to 0.0.27</code>, then add <code>--apply</code> to write. The <a href="toolchain-versions-upgrades.html">toolchain lesson</a> covers pins, rewrites, and upgrades in depth.</p>
+</div><ul>
+<li><code>BLOOD_TOOLCHAIN=X.Y.Z</code> overrides the pin; <code>BLOOD_TOOLCHAIN=local</code> ignores it; <code>BLOOD_TOOLCHAIN_AUTO=1</code> skips download prompts in CI.</li>
+<li><code>--offline</code> / <code>BLOOD_OFFLINE=1</code> disables network access. No background checks or telemetry.</li>
+<li>Windows lacks <code>toolchain install</code>, auto-downloads, and <code>default</code>; re-run <code>install.ps1</code> to update.</li>
+<li>After bumping a pin, run <code>blood pkg update</code> and preview migrations with <code>blood rewrite --to 0.0.27</code> (add <code>--apply</code> to write). See the <a href="toolchain-versions-upgrades.html">toolchain lesson</a>.</li>
+</ul>
 <div class="exercise">
   <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
@@ -560,7 +561,7 @@
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">Verify a fresh install</h3>
-  <p>Create a new package called <code>scratch</code>, confirm that its test passes, run it, and build a release binary named <code>scratch-bin</code>. Then confirm which compiler version is active.</p>
+  <p>Create a package called <code>scratch</code>, run its checks and tests, execute it, build <code>./scratch-bin</code>, and verify the active compiler version.</p>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -575,21 +576,19 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --version</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> new</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> scratch</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">cd</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./scratch</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> run</span></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --version</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                        # blood 0.0.27 ...</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> new</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> scratch</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> &#x26;&#x26;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> cd</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./scratch</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                            # ok: check</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -k</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> greets</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                   # 1 passed</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> run</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                              # hello from scratch</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> scratch.main</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./scratch-bin</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">./scratch-bin</span></span></code></pre></div>
-</div><p><code>blood check</code> prints a clean verdict, <code>blood test</code> reports one passing test, <code>blood run</code> and <code>./scratch-bin</code> both print <code>hello from scratch</code>, and <code>blood --version</code> starts with <code>blood 0.0.27</code>. The generated test title is <code>&quot;greets&quot;</code>, so <code>blood test -k greets</code> also works.</p>
-</div>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">./scratch-bin</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                          # hello from scratch</span></span></code></pre></div>
+</div></div>
 </details>
 
 </div>
-<h2 id="what-comes-next">What comes next</h2>
-<p>You now have a working compiler and a project. Continue with the <a href="tour-the-toolchain.html">toolchain tour</a> to learn every verb and the store model, then <a href="blood-project-layout.html">understand a Blood project</a> so manifests, namespaces, tests, and scripts hold no surprises. When you want a complete build from scratch, keep the <a href="../index.html#capstones">command-line capstone</a> in view.</p>
+<h2 id="next">Next</h2>
+<p>Continue with <a href="tour-the-toolchain.html">tour the toolchain</a>, <a href="blood-project-layout.html">understand a Blood project</a>, or the <a href="../index.html#capstones">command-line capstone</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -620,7 +619,7 @@
       <li><a class="toc__link" href="#run-your-first-program">Run your first program</a></li>
       <li><a class="toc__link" href="#editor-setup">Editor setup</a></li>
       <li><a class="toc__link" href="#update-pin-and-move-across-releases">Update, pin, and move across releases</a></li>
-      <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
+      <li><a class="toc__link" href="#next">Next</a></li>
   </ul>
 </aside>
 <!-- End: On This Page Rail -->

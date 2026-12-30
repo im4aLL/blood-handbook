@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Packages, dependencies, and workspaces","description":"Create package manifests, add dependencies with blood pkg, inspect packages offline, and organize multi-package workspaces.","url":"https://blood-handbook.habibhadi.com/lessons/packages-dependencies-workspaces.html","dateModified":"2026-12-30","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Packages, dependencies, and workspaces","description":"Create package manifests, add dependencies with blood pkg, inspect packages offline, and organize multi-package workspaces.","url":"https://blood-handbook.habibhadi.com/lessons/packages-dependencies-workspaces.html","dateModified":"2026-12-30","timeRequired":"PT3M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Packages and the standard library","item":"https://blood-handbook.habibhadi.com/#part-packages-std"},{"@type":"ListItem","position":3,"name":"Packages, dependencies, and workspaces","item":"https://blood-handbook.habibhadi.com/lessons/packages-dependencies-workspaces.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 8 min read</span>
+</svg> About 3 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,10 +353,8 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>A Blood package is one directory with a <code>package.blood</code> manifest. Dependencies can be sibling workspace members, local path folders, Git repositories, or first-party packages fetched from the compiler's own release. A <code>workspace.blood</code> at the root groups several packages so one <code>blood check</code> or <code>blood test</code> covers all of them.</p>
-<p>This lesson covers every manifest field you are likely to set, how dependency sources and lockfiles work, the capability and grant system that limits fetched packages, the <code>blood pkg</code> commands, offline discovery, workspaces, and publishing a library through Git tags. Once you can write these manifests by hand, adding a dependency is a deliberate choice instead of a guess.</p>
+<p>A Blood package is a directory with a <code>package.blood</code> manifest. A <code>workspace.blood</code> groups multiple packages so one <code>blood check</code> or <code>blood test</code> covers them all.</p>
 <h2 id="the-package-manifest">The package manifest</h2>
-<p>Only <code>name</code> is required. A package can be tiny (<code>Package { name: &quot;csv&quot; }</code>) or spell out its entry point, dependencies, test-only dependencies, grants, and capability ceiling.</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">package.blood</span>
@@ -382,7 +380,8 @@
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Grant</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> via</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"http"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "tls.io"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">],</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> source</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Blood</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> caps</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Fs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Net</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    ]</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><div class="table"><div class="table__scroll"><table class="table__el">
+</div><p>Only <code>name</code> is required (<code>Package { name: &quot;csv&quot; }</code>).</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Field</th>
@@ -392,107 +391,89 @@
 <tbody>
 <tr>
 <td><code>name</code></td>
-<td>Package identifier, at most 128 ASCII letters, digits, <code>_</code>, <code>-</code>, or <code>.</code>. Each dot-separated segment starts with a letter or <code>_</code>, cannot be <code>_</code> alone, and must not be a Windows device name. Fetched packages must match <code>[a-z][a-z0-9_]*</code>.</td>
+<td>Package ID (&lt;=128 ASCII letters, digits, <code>_</code>, <code>-</code>, <code>.</code>; fetched: <code>[a-z][a-z0-9_]*</code>).</td>
 </tr>
 <tr>
 <td><code>version</code></td>
-<td>Semantic version. Used by scaffolds and Windows PE <code>VERSIONINFO</code>; the parts must be at most 65535.</td>
+<td>Semantic version (parts &lt;=65535).</td>
 </tr>
 <tr>
 <td><code>entry</code></td>
-<td>Default program entry, for example <code>app.main</code>. Every <code>pub fn main()</code> is a program (<code>blood run app.tools.main</code>); <code>entry</code> is only the default used when you omit an operand.</td>
+<td>Default entry for <code>blood run</code> (e.g. <code>app.main</code>).</td>
 </tr>
 <tr>
-<td><code>deps</code></td>
-<td>Dependencies available to the package and its tests.</td>
-</tr>
-<tr>
-<td><code>test_deps</code></td>
-<td>Dependencies available only to tests, such as <code>verify</code>. A name cannot appear in both <code>deps</code> and <code>test_deps</code>.</td>
+<td><code>deps</code> / <code>test_deps</code></td>
+<td>Runtime/test deps vs test-only deps (names cannot overlap).</td>
 </tr>
 <tr>
 <td><code>grants</code></td>
-<td>Capability and FFI permissions for transitive fetched dependencies. Allowed in a standalone <code>package.blood</code> or in <code>workspace.blood</code>.</td>
+<td>Permissions for transitive fetched deps (in standalone <code>package.blood</code> or <code>workspace.blood</code>).</td>
 </tr>
 <tr>
 <td><code>toolchain</code></td>
-<td>Compiler version pin such as <code>&quot;0.0.27&quot;</code>, allowed in a standalone <code>package.blood</code> or <code>workspace.blood</code>.</td>
+<td>Compiler pin like <code>&quot;0.0.27&quot;</code>.</td>
 </tr>
 <tr>
 <td><code>caps</code>, <code>test_caps</code></td>
-<td>Capability ceiling for the package and for its tests. Omitted means no local ceiling.</td>
+<td>Capability ceiling (omitted = unlimited locally, none when fetched).</td>
 </tr>
 <tr>
 <td><code>src</code></td>
-<td>Optional source directory relative to the package directory. Omitted means the package directory itself.</td>
+<td>Optional relative source directory (default: package root).</td>
 </tr>
 <tr>
-<td><code>batches</code></td>
-<td>Explicit load batches with <code>marks</code>, <code>include</code>, and <code>exclude</code> rules.</td>
-</tr>
-<tr>
-<td><code>unloaded</code></td>
-<td>Paths kept out of ordinary loads, used by fixtures and tools.</td>
+<td><code>batches</code>, <code>unloaded</code></td>
+<td>Explicit load batches; paths excluded from ordinary loads.</td>
 </tr>
 <tr>
 <td><code>trust</code>, <code>windows</code>, <code>ffi</code></td>
-<td>Vouched trust level, Windows <code>VERSIONINFO</code> strings and icon, and native C sources or libraries. <code>windows: Windows { icon, product, description, company, copyright }</code> needs no <code>ffi</code> block or <code>rc.exe</code>; <code>icon</code> is a package-relative <code>.ico</code> of at most 64 images and 4 MiB.</td>
+<td>Trust level, Windows PE <code>VERSIONINFO</code>/icon (<code>.ico</code> &lt;=64 images, 4 MiB), native C sources/libs.</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>A member listed in <code>deps</code> cannot <code>provide { std.sys.Host }</code> in its <code>main</code>, and its binary-entry <code>main</code> cannot declare <code>needs</code>, unless the member is at <code>.</code> or its name equals or is the longest dot-segment prefix of the root manifest's <code>entry</code> (no <code>-</code> to <code>_</code> folding). Its <code>entry</code> is still only a default program. For the directory layout and namespace rules behind these files, see <a href="blood-project-layout.html">understand a Blood project</a>.</p>
+<ul>
+<li>Members in <code>deps</code> cannot <code>provide { std.sys.Host }</code> or declare <code>needs</code> on <code>main</code> unless at <code>.</code> or matching the root <code>entry</code> prefix. See <a href="blood-project-layout.html">understand a Blood project</a>.</li>
+</ul>
 <h2 id="dependencies-and-sources">Dependencies and sources</h2>
-<p>Each <code>Dep</code> names a package and optionally selects where it comes from. The <code>caps</code> field on <code>Dep</code> is a permission ceiling for the dependency; omit it and the dependency gets all capabilities when local and none when fetched.</p>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Source</th>
 <th scope="col">Form</th>
-<th scope="col">Behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Official release</td>
+<td>Official release (<code>vX.Y.Z</code>)</td>
 <td><code>Dep { name: &quot;regex&quot;, source: .Blood }</code></td>
-<td>Fetches the first-party package at your compiler's <code>vX.Y.Z</code> tag.</td>
 </tr>
 <tr>
 <td>Workspace folder</td>
 <td><code>Dep { name: &quot;shared&quot;, source: .Path { path: &quot;../shared&quot; } }</code></td>
-<td>Names a workspace folder relative to this package.</td>
 </tr>
 <tr>
 <td>Workspace member by name</td>
 <td><code>Dep { name: &quot;shared&quot; }</code></td>
-<td>Without <code>source</code>, Blood finds the workspace member by name.</td>
 </tr>
 <tr>
-<td>Git repository</td>
+<td>Git repo (<code>tag</code>, <code>branch</code>, or <code>rev</code>; optional <code>path</code>)</td>
 <td><code>Dep { name: &quot;mylib&quot;, source: .Git { url: &quot;...&quot;, tag: &quot;v0.1.0&quot; } }</code></td>
-<td>Takes one of <code>tag</code>, <code>branch</code>, or <code>rev</code>, plus an optional <code>path</code> that picks a subfolder.</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>package.lock</code> pins the contents of every fetched package. Blood verifies entries against the lock and reads them from the read-only per-user package cache (<code>~/.cache/blood/v1/pkgs</code>; <code>%LOCALAPPDATA%\blood\cache\v1\pkgs</code> on Windows) without copying them into your checkout, refusing any entry that does not match.</p>
-<p><code>.Blood</code> always pins the compiler release tag. It refuses an <code>@ref</code> suffix, <code>--tag</code>, <code>--branch</code>, and <code>--rev</code>. Between releases, pin a direct dependency to a full lowercase SHA with <code>.Git { url: &quot;https://github.com/anomalyco/blood.git&quot;, rev: &quot;SHA&quot;, path: &quot;pkg/http&quot; }</code>, keeping its <code>caps</code> and any <code>grants</code>, then run <code>blood pkg lock</code>. Sibling packages follow the same pin.</p>
+<ul>
+<li><code>package.lock</code> pins fetched packages in the read-only cache (<code>~/.cache/blood/v1/pkgs</code>; <code>%LOCALAPPDATA%\blood\cache\v1\pkgs</code> on Windows).</li>
+<li><code>.Blood</code> always pins the compiler release tag (no <code>@ref</code>, <code>--tag</code>, <code>--branch</code>, <code>--rev</code>). Between releases, pin a direct dep to a full lowercase SHA via <code>.Git { url: &quot;https://github.com/anomalyco/blood.git&quot;, rev: &quot;SHA&quot;, path: &quot;pkg/http&quot; }</code>.</li>
+</ul>
 <h2 id="capabilities-and-grants">Capabilities and grants</h2>
-<p>Capabilities bound what a package may provide, what its <code>main</code> functions may need, and what it may pass on to its dependencies. The full set is <code>.Fs</code>, <code>.Net</code>, <code>.Process</code>, <code>.Env</code>, <code>.Stdio</code>, <code>.Tty</code>, <code>.Clock</code>, <code>.Random</code>, <code>.Db</code>, and <code>.Scheduler</code>.</p>
+<p>Capabilities: <code>.Fs</code>, <code>.Net</code>, <code>.Process</code>, <code>.Env</code>, <code>.Stdio</code>, <code>.Tty</code>, <code>.Clock</code>, <code>.Random</code>, <code>.Db</code>, <code>.Scheduler</code>.</p>
 <ul>
-<li><code>caps: []</code> allows none; omitting <code>caps</code> allows all locally and none when the package is fetched. Tests also get <code>test_caps</code>.</li>
-<li><code>caps</code> does not block a caller from passing a service with <code>needs { std.sys.Env }</code>. It bounds the package itself.</li>
-<li><code>std.perf.now_ns()</code> needs no <code>.Clock</code>, and <code>dbg</code> needs no <code>.Stdio</code>.</li>
-<li>Set <code>caps</code> on every workspace member if you want to limit it. An omitted <code>caps</code> allows everything even when its <code>Dep { caps: [] }</code> says otherwise.</li>
-<li>For a workspace dependency, your <code>caps</code> and its <code>Dep.caps</code> must both cover what it declares and passes on. <code>test_caps</code> count in <code>test_deps</code>.</li>
-<li>Native C code needs <code>ffi</code>, <code>allow_ffi</code>, or <code>allow_callbacks</code>. See <code>blood guide ffi</code>.</li>
+<li><code>caps: []</code> allows none. <code>std.perf.now_ns()</code> needs no <code>.Clock</code>; <code>dbg</code> needs no <code>.Stdio</code>.</li>
+<li>Direct fetched deps get at most <code>Dep { caps }</code> narrowed by their own <code>caps</code> (no <code>Grant</code> on direct deps).</li>
+<li>Transitive fetched deps need a root <code>Grant</code> matching <code>via</code> and <code>source</code> (one <code>Grant</code> per target, merged).</li>
+<li><code>blood pkg add</code> prints missing <code>--caps</code>, <code>--allow-ffi</code>, <code>--allow-callback</code>, and <code>Grant</code> snippets without editing files.</li>
+<li>Native C access uses <code>ffi</code>, <code>allow_ffi</code>, or <code>allow_callbacks</code> (see <code>blood guide ffi</code>).</li>
 </ul>
-<p>Fetched packages get no access until you grant it:</p>
-<ul>
-<li>A <strong>direct dependency</strong> gets at most <code>Dep { caps }</code>, narrowed further by its own <code>caps</code>. A direct dependency cannot have a <code>Grant</code>.</li>
-<li>A <strong>transitive dependency</strong> needs a <code>Grant</code> naming the chain in <code>via</code> and its <code>source</code> (<code>.Blood</code> or <code>.Git { url, path? }</code>), for example <code>Grant { via: [&quot;http&quot;, &quot;tls&quot;], source: .Blood, caps: [.Fs] }</code>. Only root grants count. A new chain, a new source, or a wider request needs a new grant.</li>
-<li><code>blood pkg add</code> prints the exact <code>--caps</code>, <code>--allow-ffi</code>, <code>--allow-callback</code>, and <code>Grant</code> lines it needs without editing files. Add the printed <code>Grant</code>s first, then re-run <code>blood pkg add</code> with the printed flags. Alternatively, add both the printed <code>Dep</code> and <code>Grant</code> snippets by hand and run <code>blood pkg lock</code>.</li>
-</ul>
-<p>Keep one <code>Grant</code> per target, where the target is the last name in <code>via</code>, and merge its <code>caps</code>, <code>allow_ffi</code>, and <code>allow_callbacks</code>. Put <code>grants</code> in <code>workspace.blood</code> for a workspace, or in a standalone <code>package.blood</code>. <code>via</code> only covers missing capabilities on its final parent and <code>allow_ffi</code> along that chain. Fetched packages cannot contribute grants, and their <code>test_deps</code> are not fetched.</p>
 <div class="callout callout--trap">
   <span class="callout__rule" aria-hidden="true"></span>
   <div>
@@ -501,13 +482,11 @@
 <path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
 <path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Fetched code is untrusted code</span>
-    <p><code>allow_ffi: true</code> runs trusted native code with all of your program's rights; it is not a sandbox. <code>ffi.symbols</code> lists what a package links, so read it first. <code>allow_callbacks</code> lists each exact <code>@export</code> or <code>@c_fn</code> name a fetched package may define. Capability checks still apply to pure Blood code, but native code is outside them.</p>
+    <p><code>allow_ffi: true</code> runs native C code with full process rights, outside Blood capability checks. Inspect <code>ffi.symbols</code> and exact <code>allow_callbacks</code> names before enabling it.</p>
 
   </div>
 </div>
-<h2 id="creating-packages-and-using-blood-pkg">Creating packages and using <code>blood pkg</code></h2>
-<p>Start with <code>blood new mylib --lib</code> for a library package (no <code>entry</code>, with <code>lib.blood</code>), <code>blood new app</code> for a program, or <code>blood new --workspace workspace</code> for an empty <code>Workspace { members: [] }</code>. You can also add a member folder by hand and list it in <code>members</code>.</p>
-<p><code>blood pkg search</code> reads the built-in first-party catalog offline and works outside any project. The other commands manage dependencies and the lockfile:</p>
+<h2 id="creating-packages-and-blood-pkg">Creating packages and <code>blood pkg</code></h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -523,71 +502,52 @@
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> add</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> csv</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> add</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> github:owner/repo@v1.0.0</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> add</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ../local-lib</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> why</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> csv</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> info</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> csv</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lock</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> fetch</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> fetch</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --frozen</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> remove</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> csv</span></span></code></pre></div>
 </div><div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Command</th>
-<th scope="col">Flags and behavior</th>
+<th scope="col">Behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>search [QUERY...]</code></td>
-<td>Offline catalog search. Omit the query to list everything.</td>
+<td>Offline catalog search.</td>
 </tr>
 <tr>
 <td><code>add NAME</code></td>
-<td>Adds a dependency. Accepts <code>--name</code>, <code>--test</code>, <code>--path</code>, <code>--hash</code>, <code>--caps</code>, <code>--allow-ffi</code>, <code>--allow-callback IDENT</code>, <code>--dry-run</code>, and <code>--offline</code>. A Git URL takes one of <code>--tag</code>, <code>--branch</code>, or <code>--rev</code>. <code>--dry-run</code> previews without editing.</td>
+<td>Add dep (<code>--name</code>, <code>--test</code>, <code>--path</code>, <code>--hash</code>, <code>--caps</code>, <code>--allow-ffi</code>, <code>--allow-callback</code>, <code>--tag</code>/<code>--branch</code>/<code>--rev</code>, <code>--dry-run</code>, <code>--offline</code>).</td>
 </tr>
 <tr>
 <td><code>remove NAME</code></td>
-<td>Removes a dependency and prunes grants. Accepts <code>--test</code> for a <code>test_deps</code> entry and <code>--dry-run</code>.</td>
+<td>Remove dep and prune grants (<code>--test</code>, <code>--dry-run</code>).</td>
 </tr>
 <tr>
 <td><code>update [NAME]</code></td>
-<td>Rewrites <code>package.lock</code> for all dependencies or one name. Accepts <code>--dry-run</code> and <code>--offline</code>.</td>
+<td>Rewrite <code>package.lock</code> (<code>--dry-run</code>, <code>--offline</code>).</td>
 </tr>
 <tr>
 <td><code>lock</code></td>
-<td>Regenerates <code>package.lock</code>. Accepts <code>--offline</code>.</td>
+<td>Regenerate <code>package.lock</code> (<code>--offline</code>).</td>
 </tr>
 <tr>
 <td><code>fetch</code></td>
-<td>Fetches and verifies the packages <code>package.lock</code> names. Accepts <code>--offline</code>; <code>--frozen</code> checks the cache offline.</td>
+<td>Download &amp; verify locked packages (<code>--offline</code>, <code>--frozen</code>).</td>
 </tr>
 <tr>
-<td><code>why NAME</code></td>
-<td>Explains why a package is in the dependency graph.</td>
-</tr>
-<tr>
-<td><code>info NAME</code></td>
-<td>Reads <code>package.lock</code> and workspace data only; it does not fetch.</td>
+<td><code>why NAME</code> / <code>info NAME</code></td>
+<td>Explain graph membership / inspect lock &amp; workspace offline.</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>blood pkg add</code> prints missing flags and <code>Grant</code>s without editing, so a dry run is the safe way to preview a new dependency. <code>--frozen</code> and <code>--offline</code> keep package work reproducible and network-free.</p>
-<p><code>blood show</code> and <code>blood map</code> cover <code>std</code>, workspace members, and added packages. After adding a package, inspect it with:</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --docs</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'csv.*'</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'csv.*'</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --docs</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> csv.Cursor</span></span></code></pre></div>
-</div><h2 id="workspaces-path-dependencies-and-publishing">Workspaces, path dependencies, and publishing</h2>
-<p>A workspace manifest lists its members. <code>members</code> is required; <code>pkg/*</code> matches one directory level and <code>pkg/**</code> matches all levels. Optional fields are <code>grants</code>, <code>toolchain</code>, and <code>default</code>, which has no effect yet.</p>
+<ul>
+<li>Inspect APIs after adding: <code>blood map --docs 'csv.*'</code>, <code>blood map --sig 'csv.*'</code>, <code>blood show --docs csv.Cursor</code>.</li>
+</ul>
+<h2 id="workspaces-and-publishing">Workspaces and publishing</h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">workspace.blood</span>
@@ -600,40 +560,16 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Workspace</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    members</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"app"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "libs/*"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>Each member has its own <code>package.blood</code> and its own namespace. Commands run from the workspace root cover every member unless you name what to check or test. A member can depend on a sibling by name (<code>Dep { name: &quot;shared&quot; }</code>) or by path (<code>Dep { name: &quot;shared&quot;, source: .Path { path: &quot;../shared&quot; } }</code>); the path is relative to the package that names it.</p>
-<p>A workspace root can also pin the compiler and hold shared <code>grants</code>:</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">workspace.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Workspace</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    members</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"app"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    toolchain</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "0.0.27"</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    grants</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Grant</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> via</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"http"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "schedule"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">],</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> source</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Blood</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> caps</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Clock</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    ]</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>There is no central package registry. To publish a library, run <code>blood new mylib --lib</code>, push the repository to Git, and tag a release:</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">git</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> tag</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> v0.1.0</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">git</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> push</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --tags</span></span></code></pre></div>
-</div><p>Other projects then add <code>github:owner/mylib@v0.1.0</code>; add <code>--path</code> when the library lives in a subfolder. Keep programs such as examples in their own workspace member rather than inside the library package. A <code>main</code> in a library package needs its access granted wherever the package is fetched, and one that provides a host layer such as <code>std.tasks.PoolTasks</code> is refused there. Blood's own packages lock to <code>refs/tags/vX.Y.Z</code>, so run <code>blood pkg update</code> after changing the compiler version.</p>
+</div><ul>
+<li><code>pkg/*</code> matches one level; <code>pkg/**</code> matches all levels. Run <code>blood check</code>/<code>blood test</code> from root to cover all members.</li>
+<li>No central registry: scaffold with <code>blood new mylib --lib</code>, push to Git, run <code>git tag v0.1.0 &amp;&amp; git push --tags</code>, and consumers run <code>blood pkg add github:owner/mylib@v0.1.0</code> (plus <code>--path</code> for subfolders).</li>
+<li>Run <code>blood pkg update</code> after upgrading the compiler.</li>
+</ul>
 <div class="exercise">
   <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
@@ -642,8 +578,8 @@
 <path d="M12 9.01L12.01 8.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
-  <h3 class="exercise__title">Add a workspace member and a local dependency</h3>
-  <p>Create a workspace at <code>demo</code>, add a library package <code>shared</code> with <code>blood new shared --lib</code>, and add an app package <code>app</code> that depends on <code>shared</code> through a path entry. List the commands and the manifests.</p>
+  <h3 class="exercise__title">Add a workspace member and local dependency</h3>
+  <p>Create workspace <code>demo</code>, library <code>shared</code>, and app <code>app</code> depending on <code>shared</code> via <code>.Path</code>. Show the commands and manifests.</p>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -672,9 +608,7 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Workspace</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    members</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"app"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Workspace</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> members</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"app"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
 </div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">shared/package.blood</span>
@@ -685,9 +619,7 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Package</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared"</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Package</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
 </div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">app/package.blood</span>
@@ -703,25 +635,13 @@
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    entry</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "app.main"</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    deps</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Dep</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> source</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Path</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> path</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "../shared"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }]</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span></code></pre></div>
-</div><p>From <code>demo</code>, both commands cover every member. The app imports nothing; it calls the library through the qualified namespace path, and <code>Package { name: &quot;shared&quot; }</code> plus <code>namespace shared</code> in the library file is what makes the name resolve.</p>
+</div><p>Run <code>blood check</code> and <code>blood test</code> from <code>demo</code>. No imports needed; <code>app</code> calls <code>shared.*</code> by namespace.</p>
 </div>
 </details>
 
 </div>
 <h2 id="what-comes-next">What comes next</h2>
-<p>You can now write manifests, choose dependency sources, grant capabilities to fetched packages, and organize multi-package workspaces. Next, see what the standard library already gives you in <a href="std-tour.html">standard library tour</a>, then browse the catalog in <a href="first-party-packages.html">first-party packages and libraries</a>. When you need to move a project between compiler releases, <a href="toolchain-versions-upgrades.html">toolchain versions, updates, and rewrites</a> covers pins, lockfile updates, and migrations.</p>
+<p>Next: <a href="std-tour.html">standard library tour</a>, <a href="first-party-packages.html">first-party packages and libraries</a>, and <a href="toolchain-versions-upgrades.html">toolchain versions, updates, and rewrites</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -756,8 +676,8 @@
       <li><a class="toc__link" href="#the-package-manifest">The package manifest</a></li>
       <li><a class="toc__link" href="#dependencies-and-sources">Dependencies and sources</a></li>
       <li><a class="toc__link" href="#capabilities-and-grants">Capabilities and grants</a></li>
-      <li><a class="toc__link" href="#creating-packages-and-using-blood-pkg">Creating packages and using blood pkg</a></li>
-      <li><a class="toc__link" href="#workspaces-path-dependencies-and-publishing">Workspaces, path dependencies, and publishing</a></li>
+      <li><a class="toc__link" href="#creating-packages-and-blood-pkg">Creating packages and blood pkg</a></li>
+      <li><a class="toc__link" href="#workspaces-and-publishing">Workspaces and publishing</a></li>
       <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
   </ul>
 </aside>

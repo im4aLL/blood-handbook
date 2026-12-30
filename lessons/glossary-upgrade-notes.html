@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Glossary and upgrade notes","description":"Canonical Blood vocabulary, pre-alpha warnings, known gaps, and the upgrade workflow.","url":"https://blood-handbook.habibhadi.com/lessons/glossary-upgrade-notes.html","dateModified":"2026-12-30","timeRequired":"PT15M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Glossary and upgrade notes","description":"Canonical Blood vocabulary, pre-alpha warnings, known gaps, and the upgrade workflow.","url":"https://blood-handbook.habibhadi.com/lessons/glossary-upgrade-notes.html","dateModified":"2026-12-30","timeRequired":"PT5M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://blood-handbook.habibhadi.com/#part-reference"},{"@type":"ListItem","position":3,"name":"Glossary and upgrade notes","item":"https://blood-handbook.habibhadi.com/lessons/glossary-upgrade-notes.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 15 min read</span>
+</svg> About 5 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,114 +353,56 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>Blood changes quickly and names its concepts precisely, so this page gathers the vocabulary you will meet across the guides, then walks through the upgrade workflow for a pre-alpha compiler. Use it when a diagnostic, manifest, or migration note uses a term you have not seen defined, or when you are moving a project from one <code>0.0.x</code> release to the next.</p>
-<p>The terminology is checked against the 0.0.27 guides (<code>naming</code>, <code>style</code>, <code>ownership</code>, <code>effects</code>, <code>testing</code>, <code>packages</code>, <code>upgrading</code>, <code>traps</code>) and the <code>docs/style.md</code> contract. Where a feature is a planned direction rather than live behavior, the text says so.</p>
-<h2 id="canonical-vocabulary-and-naming">Canonical vocabulary and naming</h2>
-<p>Blood's lexicon is closed for operations and open for domain nouns. The same verbs appear across <code>std</code> and first-party packages, so learning them once tells you what a call does before you open its docs.</p>
+<p>Concise glossary of Blood 0.0.27 terminology, naming conventions, manifest settings, and the pre-alpha upgrade workflow. Checked against the 0.0.27 guides (<code>naming</code>, <code>style</code>, <code>ownership</code>, <code>effects</code>, <code>testing</code>, <code>packages</code>, <code>upgrading</code>, <code>traps</code>).</p>
+<h2 id="naming-conventions">Naming conventions</h2>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Rule</th>
-<th scope="col">Meaning</th>
+<th scope="col">Example / meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>The path is the first word</td>
-<td><code>csv.parse_row</code>, <code>sql.Error</code>, <code>tls.io.Handshake.client</code>; callers already see the namespace, so do not repeat it</td>
+<td>Path is the first word</td>
+<td><code>csv.parse_row</code>, <code>sql.Error</code>, <code>tls.io.Handshake.client</code></td>
 </tr>
 <tr>
-<td>The verb predicts ownership</td>
-<td>Dot calls hide the receiver's <code>mut</code>/<code>move</code>; the verb says whether a call borrows, copies, changes, or consumes</td>
+<td>Verb predicts ownership</td>
+<td><code>as_*</code> borrows, <code>to_*</code> copies, <code>into_*</code> consumes, <code>from_*</code> constructs (no <code>try_from_*</code>)</td>
 </tr>
 <tr>
-<td>The signature declares failure and effects</td>
-<td><code>fails</code> and <code>needs</code> carry them; never add <code>_exn</code>, <code>io_</code>, <code>_async</code>, or generic <code>try_</code></td>
+<td>Effects in signature</td>
+<td>Use <code>needs</code>/<code>fails</code>, never <code>_exn</code>, <code>io_</code>, <code>_async</code>, or generic <code>try_</code></td>
 </tr>
 <tr>
 <td>Name only the difference</td>
-<td><code>remove</code> keeps order and <code>swap_remove</code> fills the hole with the last element; <code>Map.remove</code> swaps and <code>Map.shift_remove</code> preserves order</td>
+<td><code>Map.remove</code> swaps; <code>Map.shift_remove</code> preserves order</td>
 </tr>
 <tr>
-<td>Full words by default</td>
-<td><code>Options</code>, <code>Config</code>, <code>Context</code>, <code>Error</code>, <code>capacity()</code>; keep only ubiquitous short forms such as <code>id</code>, <code>len</code>, <code>fd</code>, <code>url</code>, <code>gpu</code>, <code>svg</code>, <code>json</code></td>
+<td>Full words</td>
+<td><code>Options</code>, <code>Config</code>, <code>Context</code>, <code>Error</code>, <code>capacity()</code> (keep <code>id</code>, <code>len</code>, <code>fd</code>, <code>url</code>, <code>gpu</code>, <code>svg</code>, <code>json</code>)</td>
+</tr>
+<tr>
+<td>Casing</td>
+<td><code>snake_case</code> files/fns/fields; <code>UpperCamel</code> types/variants; <code>SCREAMING_SNAKE_CASE</code> consts; <code>kebab-case</code> apps; <code>*_tests.blood</code> tests</td>
+</tr>
+<tr>
+<td>Lookups &amp; predicates</td>
+<td><code>get</code> (<code>fails NotFound</code>, clones), <code>get_view</code> (borrows), <code>get_cloned</code>/<code>lookup</code> (<code>Option&lt;V&gt;</code>), <code>contains</code>, <code>has_*</code>, <code>is_*</code>, <code>try_*</code> (non-blocking only)</td>
+</tr>
+<tr>
+<td>Lifecycle</td>
+<td><code>take()</code> empties slot; <code>pop()</code> shortens end; <code>drain</code>/<code>clear</code> keep cap; <code>finish</code> ends builder; <code>close</code> consumes (<code>Channel.close</code> borrows)</td>
+</tr>
+<tr>
+<td>Companions &amp; layers</td>
+<td><code>Owner.Companion</code> (<code>Record.Kind</code>); single-service package keeps noun (<code>tls.Tls</code>); layers <code>Service.Impl</code> (<code>.Live</code>, <code>.Memory</code>, <code>.Fixed</code>, <code>.Test</code>, <code>.Sim</code>, <code>.Null</code>, <code>.Empty</code>, <code>.Denied</code>, <code>.TestControl</code>)</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>Canonical case: <code>snake_case</code> for files, functions, and fields; <code>UpperCamel</code> for types and variants; <code>SCREAMING_SNAKE_CASE</code> for constants; <code>kebab-case</code> for app folders and app package names; <code>*_tests.blood</code> for sibling tests. Ordinary source files live at the package root; dot-chain package names when they clarify call sites, and avoid <code>util.*</code>, <code>misc.*</code>, and <code>common.*</code>.</p>
-<p>Conversion verbs: <code>as_*</code> reads the same data another way (a view, or an <code>Option</code> from a tagged value; chain <code>.to_owned()</code> to copy when no <code>to_*</code> twin exists). <code>to_*</code> borrows and returns an owned value, <code>into_*</code> consumes the receiver and reuses storage, and <code>from_*</code> constructs or validates. <code>to_*</code>, <code>into_*</code>, and <code>from_*</code> may declare <code>fails</code>; do not add <code>try_from_*</code>. A failed consuming conversion must dispose of ownership or return a <code>Result</code> holding the input. <code>as_*</code> borrows, <code>to_*</code> copies, <code>into_*</code> consumes, <code>from_*</code> constructs.</p>
-<p>Mutation and lifecycle: <code>with_*</code> borrows a <code>Copy</code> receiver and consumes an owning one; <code>Vec.with_capacity</code> is a constructor, not a config step. Getters are bare nouns (<code>timeout()</code>). <code>take()</code> empties a slot, <code>pop()</code> shortens from the end, <code>remove()</code> removes an element or key, <code>drain</code> yields while keeping capacity, <code>clear</code> drops contents and keeps capacity, <code>finish</code> ends a builder, and most <code>close</code> calls consume the handle. <code>std.sync.Channel.close(ch)</code> is a live exception: it borrows so live sinks receive <code>Closed</code> while the owner drains.</p>
-<p>Lookup and predicates: <code>m.get(k)</code> fails <code>NotFound</code> and clones on a hit; <code>m.get_view(k)</code> borrows and returns <code>Option&lt;view V&gt;</code>; <code>m.get_cloned(k)</code> clones and returns <code>Option&lt;V&gt;</code>; <code>m.lookup(k)</code> also returns <code>Option&lt;V&gt;</code>. <code>contains(x)</code>, <code>has_*()</code>, <code>is_open()</code>, <code>is_empty()</code>, and <code>len()</code> ask questions; <code>capacity()</code> is the target name replacing <code>cap()</code> (<code>Vec</code> and <code>Bytes.cap()</code> remain live). Reserve <code>try_*</code> for immediate attempts that never block, wait, or grow (<code>Vec.try_push</code>, <code>Mutex.try_with</code>); never use <code>try_parse</code>.</p>
-<p>Nouns and companions: <code>Error</code> is a typed recoverable failure, <code>Options</code> holds defaulted per-call choices, <code>Config</code> holds long-lived settings, and <code>Context</code> holds request-scoped data (ambient capabilities belong in <code>needs</code>). Spell them out, not <code>Opts</code>, <code>Cfg</code>, or <code>Ctx</code>. A declaration owned by one type is <code>Owner.Companion</code> (<code>Record.Kind</code>, <code>Client.Request</code>, <code>Error.Kind</code>). Package errors stay bare (<code>sql.Error</code>, never a <code>*Err</code> suffix). A package that is one service keeps the exact noun (<code>tls.Tls</code>, <code>gpu.Gpu</code>, <code>blas.Blas</code>, like <code>image.Image</code>), never <code>*.Provider</code>, <code>*.Backend</code>, or <code>*Service</code>.</p>
-<p>Layers are named <code>Service.Impl</code>: <code>std.sys.Clock.Fixed</code>, <code>std.sys.Stdio.Null</code>, <code>std.sys.Dns.Memory</code>, <code>http.Client.Live</code>. Single-primary-service and dedicated backend packages may use flat <code>Impl</code> (<code>tls.Unaudited</code>, <code>blas.cblas.Live</code>, <code>sql.sqlite.Memory</code>). Suffixes carry behavior: <code>.Live</code> for real OS or network resources, <code>.Memory</code> for in-memory, <code>.Fixed</code>, <code>.Test</code>, <code>.Sim</code>, <code>.Null</code>, <code>.Empty</code>, <code>.Denied</code>, and <code>.TestControl</code> for test hooks.</p>
-<p>Public names can be checked by setting <code>{&quot;lexicon&quot;: true}</code> in <code>blood-lint.json</code> on non-test paths (<code>blood lint --help</code>). Style guidance adds a few vocabulary rules: use plain <code>let</code>, omit <code>;</code> and binder types when the context fixes them, name every variant in a closed <code>match</code>, use <code>if x is ...</code> for one case, hand owned values on with <code>match move x</code>, and use comprehensions for filtered copies. Make illegal states unrepresentable: prefer <code>Option&lt;T&gt;</code> over sentinel values, a <code>@derive(Copy)</code> enum over parallel boolean flags, and a <code>const</code> table over a switch written twice.</p>
-<h2 id="ownership-and-effect-terms">Ownership and effect terms</h2>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Term</th>
-<th scope="col">Meaning in Blood</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Owner</td>
-<td>A value that frees its storage; <code>.clone()</code> duplicates an owner</td>
-</tr>
-<tr>
-<td>Borrow</td>
-<td>A parameter without <code>mut</code>/<code>move</code> is a read borrow; <code>mut x: T</code> is an exclusive borrow; <code>move x: T</code> takes ownership</td>
-</tr>
-<tr>
-<td>View</td>
-<td>A read-only borrow (<code>view T</code>, <code>view str</code>, a slice <code>s[a..b]</code>); views do not keep buffers alive</td>
-</tr>
-<tr>
-<td>Holder</td>
-<td>A local, field, <code>Vec</code>, or return value that holds a view; the loan ends at its last use</td>
-</tr>
-<tr>
-<td>Origins</td>
-<td>The places a view came from, inferred by the checker; <code>from { a, b }</code> sets a returned view's lender ceiling</td>
-</tr>
-<tr>
-<td>Affine</td>
-<td>The default ownership discipline: move or <code>.clone()</code>; there is no implicit copy</td>
-</tr>
-<tr>
-<td><code>@derive(Copy)</code></td>
-<td>Bitwise-copy type; copying is free and explicit in the type declaration</td>
-</tr>
-<tr>
-<td>Linear</td>
-<td>A type that must be consumed exactly once (<code>linear struct</code>/<code>linear enum</code>); an unconsumed value is <code>linear_not_consumed</code></td>
-</tr>
-<tr>
-<td>24-byte inline buffer</td>
-<td>On 64-bit hosts <code>buf&lt;T&gt;</code>/<code>Vec&lt;T&gt;</code> is 24 bytes <code>{ ptr, len, cap }</code>; <code>str</code> is 24 bytes and stores up to 23 bytes inline</td>
-</tr>
-<tr>
-<td>Zero-RC</td>
-<td>No hidden reference counting or copy-on-write on ordinary buffers; <code>.clone()</code> makes independent storage</td>
-</tr>
-<tr>
-<td>Shared atomic RC</td>
-<td><code>Shared&lt;T&gt;</code>, <code>Channel&lt;T&gt;</code>/<code>Sink&lt;T&gt;</code>, and <code>std.sys.Waker</code> use atomics; <code>Shared&lt;T&gt;</code> is linear</td>
-</tr>
-<tr>
-<td>Zero-copy transfer</td>
-<td><code>Bytes.from_vec(move v)</code> and <code>b.into_vec()</code> move storage without copying; <code>b.into_str()</code> validates and reuses storage</td>
-</tr>
-<tr>
-<td>Arena</td>
-<td><code>provide { std.mem.Arena } { .. }</code> scopes arena slices; leaving the block with one is <code>region_escape_return</code></td>
-</tr>
-</tbody>
-</table></div></div>
-<p>The clone ladder is short: borrow with <code>view</code>, <code>get_view</code>, or <code>view_of</code>; <code>move</code> into a single-caller sink; own what a view shows with <code>.to_owned()</code> or <code>.to_vec()</code>; duplicate an owner with <code>.clone()</code>. A <code>view T</code> field keeps its lender live through a holder move or clone. <code>Vec&lt;view str&gt;</code> is accepted (<code>std.text.split_views</code>), while <code>Vec&lt;str&gt;</code> never views. Generic <code>.clone()</code> through <code>get_view</code> can hit <code>view_escapes</code>; use <code>Vec.get_cloned(i)</code> instead.</p>
-<p>Effects are part of the signature: <code>fn f(x: T) -&gt; U needs { S } fails { E }</code>. <code>needs { S }</code> names services or composite layers; a helper needs authority for every host service it provides. <code>fails { E }</code> names error types, which must satisfy <code>Discard</code>; a <code>fail</code> the row does not name is <code>unhandled_failure</code>. Tests infer their failure rows. A service is an open interface (<code>pub service</code>, including pure code); a <code>layer</code> implements it. <code>provide { L } { .. }</code> wires layers at a root program or test. Inside one <code>provide</code>, the compiler sorts distinct-service dependencies and drops stateful layers in reverse construction order. Wrapping layers (<code>layer S.Wrap: S needs { S }</code>) stack left-to-right above the base, so <code>provide { S.Live, S.Auth, S.Log }</code> puts <code>S.Log</code> closest to the body. Single-service layers are written bare (<code>provide { std.sys.Clock.Fixed }</code>, <code>provide { std.sys.Stdio.Null }</code>); <code>Service = Layer</code> only disambiguates. <code>std.sys.Host</code> is the roots-only, lazy bundle covering Fs, Clock, Process, Net, Unix, Dns, Poll, Signals, Env, Stdio, Tty, Random, and TlsRoots; <code>std.os.Libc</code> and <code>std.tasks.*</code> are not in it.</p>
-<p>Failure handling vocabulary: <code>?</code> propagates a failure (or returns <code>.None</code> on <code>Option</code>), <code>??</code> supplies a default and is right-associative, <code>try { .. } catch { .. }</code> handles a block, and <code>try f()</code> turns one error type into <code>Result&lt;T, E&gt;</code>. <code>defer action</code> runs in reverse on structured exits; <code>errdefer action</code> runs only on failure and cannot fail; traps skip both.</p>
-<h2 id="testing-and-verification-terms">Testing and verification terms</h2>
+<p>Check public names with <code>{&quot;lexicon&quot;: true}</code> in <code>blood-lint.json</code>.</p>
+<h2 id="ownership-effect-and-test-terms">Ownership, effect, and test terms</h2>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -470,82 +412,101 @@
 </thead>
 <tbody>
 <tr>
-<td><code>test &quot;name&quot; { assert .. }</code></td>
-<td>Inline test beside code or in a sibling <code>*_tests.blood</code>; slot in the file's namespace</td>
+<td>Owner / Borrow / View</td>
+<td>Owners free storage (<code>.clone()</code> duplicates). Params borrow; <code>mut</code> exclusively; <code>move</code> transfers. <code>view T</code> is read-only and does not extend lifetime.</td>
 </tr>
 <tr>
-<td>Seeds</td>
-<td>A test taking <code>(seed: u64)</code> runs seeds 0 through 7; <code>--seed S</code> runs one seed, <code>--seeds START:COUNT</code> sweeps a range</td>
+<td>Holder / Origins</td>
+<td>Values holding a view; <code>from { a, b }</code> sets the lender ceiling.</td>
 </tr>
 <tr>
-<td><code>Tape</code></td>
-<td><code>(seed: u64, mut t: std.Tape)</code> draws generated values (<code>t.pick(100)</code>); the runner records draws and shrinks a failed <code>assert</code></td>
+<td>Affine / <code>Copy</code> / Linear</td>
+<td>Default is affine (move or clone). <code>@derive(Copy)</code> copies bitwise. <code>linear</code> must be consumed once (<code>linear_not_consumed</code>).</td>
 </tr>
 <tr>
-<td>Replay</td>
-<td>The runner prints a <code>bt1_</code> token that reproduces an exact seeded root; pass it to <code>--replay TOKEN</code> (no targets, <code>-k</code>, or tags)</td>
+<td>Buffers &amp; RC</td>
+<td><code>Vec&lt;T&gt;</code> is 24 B <code>{ ptr, len, cap }</code>; <code>str</code> is 24 B (23 inline). Zero hidden RC; <code>Shared&lt;T&gt;</code>, <code>Channel&lt;T&gt;</code>, <code>Waker</code> use atomic RC (<code>Shared&lt;T&gt;</code> is linear).</td>
 </tr>
 <tr>
-<td><code>--fuzz N</code> or <code>--fuzz Ns</code></td>
-<td>VM candidate or timed search for failing draws; <code>--engine vm</code> is required for tapes, replay, fuzz, and trace</td>
+<td>Zero-copy / Arena</td>
+<td><code>Bytes.from_vec</code>, <code>into_vec</code>, <code>into_str</code> reuse storage. Arena slices cannot escape <code>provide { std.mem.Arena }</code> (<code>region_escape_return</code>).</td>
 </tr>
 <tr>
-<td><code>MemFs</code></td>
-<td>In-memory <code>std.sys.Fs</code> layer provided in a test (<code>provide { std.sys.MemFs }</code>), or owned via <code>std.r#test.MemFs.new()</code></td>
+<td><code>needs</code> / <code>fails</code> / <code>provide</code></td>
+<td>Effects in signatures (<code>unhandled_failure</code> if omitted). <code>provide { L } { .. }</code> wires layers; wrapping layers stack left-to-right.</td>
 </tr>
 <tr>
-<td><code>TempDir</code></td>
-<td>Linear <code>std.r#test.TempDir</code> (<code>new</code>, <code>with_prefix</code>, <code>join</code>, <code>path</code>, <code>close</code>, <code>close_quiet</code>, <code>keep</code>) for real scratch directories</td>
+<td><code>std.sys.Host</code></td>
+<td>Lazy root bundle: Fs, Clock, Process, Net, Unix, Dns, Poll, Signals, Env, Stdio, Tty, Random, TlsRoots (excludes <code>std.os.Libc</code>, <code>std.tasks.*</code>).</td>
 </tr>
 <tr>
-<td>Deterministic layers</td>
-<td><code>Clock.Test</code>, <code>Clock.Fixed</code>, <code>Env.Test</code>, <code>Stdio.Capture</code>, <code>Random.Fixed</code>, <code>Fs.Empty</code>, <code>Process.Test</code>, <code>Tasks.Deterministic</code></td>
+<td>Seeds / <code>Tape</code> / Replay</td>
+<td><code>(seed: u64)</code> runs 0..7 (<code>--seed</code>, <code>--seeds</code>). <code>std.Tape</code> shrinks failures; <code>bt1_</code> token replays via <code>--replay</code> (requires <code>--engine vm</code>).</td>
 </tr>
 <tr>
-<td>Model checking</td>
-<td><code>pkg/verify</code> explores every reachable state of a finite model and reports a <code>Proof&lt;A&gt;</code> verdict</td>
+<td><code>--fuzz N</code> / <code>--fuzz Ns</code></td>
+<td>VM search for failing draws.</td>
+</tr>
+<tr>
+<td><code>MemFs</code> / <code>TempDir</code></td>
+<td>In-memory <code>Fs</code> layer; linear scratch dir (<code>new</code>, <code>with_prefix</code>, <code>join</code>, <code>path</code>, <code>close</code>, <code>close_quiet</code>, <code>keep</code>).</td>
+</tr>
+<tr>
+<td><code>pkg/verify</code></td>
+<td>Finite <code>Model&lt;S, A&gt;</code> explorer: <code>explore</code>, <code>liveness</code>, <code>conform</code>, <code>linearizable</code>; verdicts <code>.Proved</code>, <code>.Bounded</code>, <code>.Sampled</code>, <code>.Violated</code>, <code>.Unknown</code>; <code>ReachTracker</code> prevents vacuous passes.</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>std.Tape</code> and <code>verify.property(seed:, trials:)</code> are VM features by default; <code>--engine native</code> and <code>--release</code> can run seeded untaped tests, but tapes, <code>--replay</code>, and <code>--fuzz</code> need <code>vm</code>. Property and model tokens are <code>bt1_</code> tokens too: pass <code>pkg/verify</code> tokens to <code>replay:</code>/<code>regress:</code>, <code>verify.replay_simulate</code>, or <code>Spec.replay_trace</code>. A replay token names an exact seeded root, allows at most 1,048,576 draws, and requires every recorded draw to be read in full.</p>
-<p>In <code>pkg/verify</code>, <code>Model&lt;S, A&gt;</code> supplies <code>init</code>, <code>actions</code>, <code>step</code> (<code>Option&lt;S&gt;</code>), and <code>check</code>; <code>verify.spec&lt;M, S, A&gt;(model)</code> binds it to drivers <code>explore</code>, <code>liveness</code>, <code>conform</code>, and <code>linearizable</code> (plus <code>try_*</code> variants). Verdicts are <code>.Proved</code>, <code>.Bounded</code>, <code>.Sampled</code>, <code>.Violated</code>, and <code>.Unknown</code>; model drivers assert <code>.Proved</code> (<code>linearizable</code> with <code>replay</code> also accepts <code>.Sampled</code>). <code>verify.ReachTracker</code> catches vacuous passes by tracking <code>.Always</code>, <code>.Sometimes</code>, and <code>.Reachable</code> expectations. <code>MemFs</code>, <code>TempDir</code>, and deterministic layers keep tests fast and repeatable; see <a href="deterministic-tests-services.html">deterministic tests with services and MemFs</a> and <a href="model-checking-verify.html">model checking with verify</a>.</p>
-<h2 id="packages-toolchains-and-environment-variables">Packages, toolchains, and environment variables</h2>
-<p>A project has one <code>package.blood</code> per package; <code>workspace.blood</code> groups members with <code>Workspace { members: [&quot;app&quot;, &quot;pkg/*&quot;] }</code> (<code>pkg/*</code> is one level, <code>pkg/**</code> all). <code>Dep</code> is a dependency entry with a <code>name</code>, a <code>source</code> (<code>.Blood</code> fetches the release tag matching your compiler, <code>.Path</code> names a workspace folder, <code>.Git</code> names a URL with <code>tag</code>, <code>branch</code>, or <code>rev</code>), and optional <code>caps</code>. <code>test_deps</code> holds test-only dependencies; they are not fetched for consumers. <code>package.lock</code> pins resolved contents.</p>
-<p><code>caps</code> limits host access to <code>.Fs</code>, <code>.Net</code>, <code>.Process</code>, <code>.Env</code>, <code>.Stdio</code>, <code>.Tty</code>, <code>.Clock</code>, <code>.Random</code>, <code>.Db</code>, and <code>.Scheduler</code>, or <code>[]</code> for none (omitted means all locally and none when fetched). A direct dependency gets at most <code>Dep.caps</code>, narrowed by its own <code>caps</code>. A transitive dependency needs a <code>Grant</code> naming the direct dependency in <code>via</code>, the <code>source</code>, and the required <code>caps</code>, <code>allow_ffi</code>, or <code>allow_callbacks</code>. <code>grants</code> live in <code>workspace.blood</code> or a standalone <code>package.blood</code>; keep one <code>Grant</code> per target, merge <code>caps</code>, and keep <code>via</code> rooted in <code>deps</code> outside tests. <code>test_caps</code> scopes tests. Set <code>caps</code> on every workspace member that should be limited; an omitted <code>caps</code> allows all even if a parent's <code>Dep.caps</code> is <code>[]</code>.</p>
-<p>The toolchain pin is <code>toolchain: &quot;X.Y.Z&quot;</code> (no <code>v</code> prefix) in <code>workspace.blood</code>, or in a standalone <code>package.blood</code>. Blood searches upward, reads the pin, and switches compiler versions before loading, prompting before downloading a missing version. <code>BLOOD_TOOLCHAIN=X.Y.Z</code> overrides the pin for one invocation; <code>BLOOD_TOOLCHAIN=local</code> ignores it; <code>BLOOD_TOOLCHAIN_AUTO=1</code> skips the download prompt even without a terminal, while <code>=0</code> refuses. Without <code>AUTO=1</code>, a missing pinned version fails in CI, under an agent, or without a terminal. <code>BLOOD_OFFLINE=1</code> and <code>--offline</code>/<code>--frozen</code> refuse downloads.</p>
+<p>See <a href="deterministic-tests-services.html">deterministic tests with services and MemFs</a> and <a href="model-checking-verify.html">model checking with verify</a>.</p>
+<h2 id="packages-toolchains-and-env-vars">Packages, toolchains, and env vars</h2>
+<ul>
+<li>Manifests: <code>package.blood</code> per package; <code>workspace.blood</code> with <code>Workspace { members: [&quot;app&quot;, &quot;pkg/*&quot;] }</code>. <code>Dep</code> uses <code>.Blood</code>, <code>.Path</code>, or <code>.Git</code> (<code>tag</code>/<code>branch</code>/<code>rev</code>). <code>package.lock</code> pins resolved contents; <code>test_deps</code> are test-only.</li>
+<li>Capabilities: <code>caps</code> restricts <code>.Fs</code>, <code>.Net</code>, <code>.Process</code>, <code>.Env</code>, <code>.Stdio</code>, <code>.Tty</code>, <code>.Clock</code>, <code>.Random</code>, <code>.Db</code>, <code>.Scheduler</code> (<code>[]</code> = none). Transitive deps need a <code>Grant</code> with <code>via</code>, <code>source</code>, <code>caps</code>, <code>allow_ffi</code>, or <code>allow_callbacks</code>.</li>
+<li>Toolchain pin: <code>toolchain: &quot;X.Y.Z&quot;</code> (no <code>v</code>).</li>
+</ul>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
-<th scope="col">Setting</th>
+<th scope="col">Env var / flag</th>
 <th scope="col">Effect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><code>BLOOD_TOOLCHAIN=X.Y.Z</code> / <code>local</code></td>
+<td>Override or ignore manifest pin</td>
+</tr>
+<tr>
+<td><code>BLOOD_TOOLCHAIN_AUTO=1</code> / <code>0</code></td>
+<td>Skip download prompt or refuse downloads</td>
+</tr>
+<tr>
+<td><code>BLOOD_OFFLINE=1</code>, <code>--offline</code>, <code>--frozen</code></td>
+<td>Refuse downloads</td>
+</tr>
+<tr>
 <td><code>BLOOD_TOOLCHAIN_REPO=owner/repo</code></td>
-<td>GitHub repo for compilers and Blood's own packages (default <code>anomalyco/blood</code>)</td>
+<td>Compiler &amp; package repo (default <code>anomalyco/blood</code>)</td>
 </tr>
 <tr>
 <td><code>BLOOD_PKG_OFFICIAL_REPO</code></td>
-<td>Overrides the official package repo URL while keeping the <code>.Blood</code> release tag</td>
+<td>Override official package repo URL</td>
 </tr>
 <tr>
 <td><code>BLOOD_PKG_CACHE</code></td>
-<td>Package cache outside the checkout; default <code>~/.cache/blood/v1/pkgs</code></td>
+<td>Package cache (default <code>~/.cache/blood/v1/pkgs</code>)</td>
 </tr>
 <tr>
 <td><code>BLOOD_PKG_ALLOW_LOCAL=1</code></td>
-<td>Testing only; lets fetched packages depend on local <code>file://</code> repos</td>
+<td>Test-only: allow <code>file://</code> transitive deps</td>
 </tr>
 <tr>
 <td><code>BLOOD_STD_STORE</code></td>
-<td>Precompiled <code>std</code> store; default <code>std-store</code> beside <code>blood</code>; <code>0</code>/<code>off</code>/<code>none</code> disables it</td>
+<td>Precompiled <code>std</code> store (<code>0</code>/<code>off</code>/<code>none</code> disables)</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>Keep these variables set for <code>check</code>, <code>test</code>, and <code>build</code>, not only for the command that first needs them.</p>
-<h2 id="pre-alpha-status-gaps-and-the-upgrade-workflow">Pre-alpha status, gaps, and the upgrade workflow</h2>
-<p>Blood is early pre-alpha and makes no backward-compatibility promise before 1.0. Crypto and TLS are unaudited: <code>std.crypto</code>, the BLAKE3 implementation in <code>std.hash</code>, and the crypto/TLS packages (<code>pkg/tls</code> and friends) are not for production, and their APIs will change. Windows is experimental, and some first-party packages are early. The ownership checker has known gaps, so treat safety claims as best-effort until 1.0.</p>
+<h2 id="pre-alpha-status-and-workarounds">Pre-alpha status and workarounds</h2>
 <div class="callout callout--trap">
   <span class="callout__rule" aria-hidden="true"></span>
   <div>
@@ -554,61 +515,54 @@
 <path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
 <path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Pre-alpha software</span>
-    <p>No compatibility is promised before 1.0, the ownership checker still accepts some unsafe programs, and the cryptography and TLS code is unaudited. Pin a compiler version for every repository you care about, keep secrets out of unaudited crypto paths, and treat Windows as experimental.</p>
+    <p>No backward compatibility is promised before 1.0, the ownership checker has known gaps, crypto/TLS (<code>std.crypto</code>, <code>std.hash.Blake3</code>, <code>pkg/tls</code>) are unaudited, and Windows is experimental. Pin a compiler version per repo.</p>
 
   </div>
 </div>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
-<th scope="col">Missing or fixed behavior</th>
-<th scope="col">What to do instead</th>
+<th scope="col">Missing / quirk</th>
+<th scope="col">Workaround</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>No imports</td>
-<td>Only <code>@prelude</code> names resolve bare; use full paths for <code>std</code>, <code>bind</code>, <code>cli</code>, <code>abi</code>, <code>ws</code></td>
+<td>Full paths (<code>std</code>, <code>bind</code>, <code>cli</code>, <code>abi</code>, <code>ws</code>); only <code>@prelude</code> is bare</td>
 </tr>
 <tr>
-<td>No <code>dyn</code>, associated types, or generic trait methods</td>
-<td>Use an <code>enum</code>, <code>&lt;T: Trait&gt;</code>, or a <code>service</code> with a <code>layer</code> per case</td>
+<td>No <code>dyn</code>, assoc types, generic trait methods</td>
+<td>Use <code>enum</code>, <code>&lt;T: Trait&gt;</code>, or <code>service</code> + <code>layer</code></td>
 </tr>
 <tr>
-<td>No implicit sharing or arithmetic overloads</td>
-<td><code>Box&lt;T&gt;</code> owns one value; write <code>x.to_u8()</code> and <code>x.to_u64()</code>, never <code>as</code></td>
+<td>No implicit sharing / <code>as</code> / <code>String</code></td>
+<td><code>Box&lt;T&gt;</code>, <code>x.to_u8()</code>/<code>x.to_u64()</code>, <code>str</code>/<code>Bytes</code></td>
 </tr>
 <tr>
-<td>No <code>Map.iter()</code> or <code>Vec.iter()</code></td>
-<td>Use <code>for_each</code>, <code>Vec.map</code>/<code>filter</code>/<code>fold</code>, <code>keys_view</code>, or <code>entries</code></td>
-</tr>
-<tr>
-<td>Second-class closures cannot name failures</td>
-<td>Pass literals directly; inline <code>Shared.with_mutex</code> callbacks may <code>fail</code>/<code>?</code> via <code>fails E</code></td>
-</tr>
-<tr>
-<td>No <code>String</code> or <code>Substring</code></td>
-<td>Use <code>str</code> or <code>std.bytes.Bytes</code></td>
+<td>No <code>Map.iter()</code> / <code>Vec.iter()</code></td>
+<td><code>for_each</code>, <code>map</code>/<code>filter</code>/<code>fold</code>, <code>keys_view</code>, <code>entries</code></td>
 </tr>
 <tr>
 <td>No guaranteed tail calls</td>
-<td>Express unbounded dispatch with <code>loop</code> and <code>continue(...)</code></td>
+<td><code>loop</code> + <code>continue(...)</code></td>
 </tr>
 <tr>
 <td>Unseeded <code>Map</code>, <code>Set</code>, <code>OrderedMap</code></td>
-<td>Use <code>std.SecureMap&lt;K, V&gt;</code> for untrusted keys</td>
+<td><code>std.SecureMap&lt;K, V&gt;</code> for untrusted keys</td>
 </tr>
 <tr>
 <td><code>/* */</code>, <code>let mut</code>, <code>::</code>, bare <code>Some(x)</code></td>
-<td>Use <code>//</code>, plain <code>let</code>, dot paths, and <code>.Some(x)</code>/<code>.None</code></td>
+<td><code>//</code>, plain <code>let</code>, dot paths, <code>.Some(x)</code>/<code>.None</code></td>
 </tr>
 <tr>
-<td><code>blood test</code> finds no tests</td>
-<td>It exits 2; check the target and <code>-k</code> filter</td>
+<td><code>blood test</code> matches 0 tests</td>
+<td>Exits <code>2</code>; check target and <code>-k</code></td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>blood</code> never checks for updates or sends usage data on its own. Update in this order: compiler, release notes, lockfile, rewrites, checks.</p>
+<h2 id="upgrade-workflow">Upgrade workflow</h2>
+<p>Update in order: compiler, release notes (<code>UPGRADE.md</code>), lockfile, rewrites, lint, checks.</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -619,63 +573,62 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --check</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">          # 0 current/no rollout, 1 available, 2 error</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                  # installs and sets default on POSIX</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> use</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">    # writes the manifest pin</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">              # refreshes package.lock before rewrites</span></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --check</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">          # 0 current, 1 available, 2 error</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                  # POSIX: installs &#x26; sets default</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> use</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">    # writes manifest pin</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">              # refresh package.lock before rewrites</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --list</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">          # built-in passes (--json supported)</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --to</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">     # preview cumulative rewrites from the pin</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --to</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">     # preview cumulative rewrites</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --to</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --apply</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --fix</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --fix</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> &#x26;&#x26;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> &#x26;&#x26;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span></span></code></pre></div>
-</div><p><code>blood update</code> updates only <code>~/.blood/toolchains/</code> on POSIX, prints <code>UPGRADE.md</code> when the release ships one, keeps an existing <code>toolchain:</code> pin, and accepts <code>--offline</code> and <code>--json</code>; <code>--offline</code> or <code>BLOOD_OFFLINE=1</code> exits 2. On Windows it prints <code>install.ps1</code> steps. <code>blood toolchain</code> manages installed compilers with <code>install &lt;X.Y.Z&gt;</code>, <code>list</code>, <code>default &lt;X.Y.Z&gt;</code>, and <code>use &lt;X.Y.Z&gt;</code>; Windows lacks <code>install</code>, automatic download, and <code>default</code>.</p>
-<p>Release archives (and release assets) ship migrations and the agent skill: on POSIX under <code>~/.blood/toolchains/v&lt;X.Y.Z&gt;/share/migrations/</code> and <code>share/skill/</code>; on Windows under <code>%LOCALAPPDATA%\Programs\Blood\share\blood\migrations\</code> and <code>share\blood\skill\</code>. Migrations hold <code>UPGRADE.md</code>, <code>api-diff.txt</code>, and <code>to-*.blood</code>. Read <code>UPGRADE.md</code> first and refresh local skill copies. POSIX refuses group- or world-writable manual extracts (<code>0775</code>); run <code>chmod -R go-w &lt;dir&gt;</code> before using one.</p>
-<p>Package order matters. <code>.Blood</code> dependencies lock to <code>refs/tags/v&lt;X.Y.Z&gt;</code>, so run <code>blood pkg update [NAME]</code> (which changes <code>package.lock</code> only) after bumping the compiler and before <code>blood rewrite --to</code>; stale lock refs fail preview too. On older pins, prefix <code>BLOOD_TOOLCHAIN=local</code> or <code>BLOOD_TOOLCHAIN=X.Y.Z</code>. <code>blood pkg fetch</code> fetches and verifies <code>package.lock</code>; <code>--offline</code> keeps the lock, and <code>--frozen</code> checks the cache offline. <code>blood pkg update</code> accepts <code>--dry-run</code> and <code>--offline</code> but no <code>--frozen</code>.</p>
-<p><code>blood rewrite --to X.Y.Z [--from A.B.C] [--apply]</code> composes bundled <code>to-*.blood</code> migrations in <code>(from, to]</code>, stops at a <code>bridge</code>, and bumps the root manifest's <code>toolchain:</code> unless <code>--in DIR</code> is used. It reads only <code>toolchain:</code>; pass <code>--from</code> when the project is unpinned or the pin was already bumped. On trusted pins below <code>0.0.26</code>, prefix <code>BLOOD_TOOLCHAIN=local</code>. <code>--pass NAME [--apply] [--in DIR]...</code> previews one syntax pass, and <code>blood rewrite RULES.blood [--from A.B.C] [--apply]</code> runs a migration file (<code>schema_version: 1</code>, rules <code>.Rename</code>, <code>.Replace</code>, <code>.Note</code>, <code>.Pass</code>). Rewrites operate on the live filesystem on POSIX (Windows exits 2), accept repeatable relative <code>--in DIR</code> and <code>--json</code>, and refuse <code>--list</code> combined with other flags. <code>--apply</code> requires a clean Git tree, including <code>package.lock</code> and untracked files; commit first or pass <code>--allow-dirty</code> (one untracked <code>RULES.blood</code> is allowed).</p>
-<p>Idempotent built-in passes:</p>
+</div><ul>
+<li><code>blood toolchain</code> has <code>install</code>, <code>list</code>, <code>default</code>, <code>use</code> (Windows lacks <code>install</code>, auto-download, <code>default</code>).</li>
+<li>Migrations live in <code>~/.blood/toolchains/v&lt;X.Y.Z&gt;/share/migrations/</code> (POSIX) or <code>%LOCALAPPDATA%\Programs\Blood\share\blood\migrations\</code> (Windows). POSIX refuses group/world-writable extracts (<code>chmod -R go-w &lt;dir&gt;</code>).</li>
+<li><code>blood rewrite --apply</code> needs a clean Git tree (or <code>--allow-dirty</code>). <code>--pass NAME</code> runs one pass; <code>RULES.blood</code> runs <code>.Rename</code>, <code>.Replace</code>, <code>.Note</code>, <code>.Pass</code>.</li>
+</ul>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
-<th scope="col">Pass</th>
+<th scope="col">Built-in pass</th>
 <th scope="col">Rewrites</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>namespace-semicolon</code></td>
-<td>Strips a trailing <code>;</code> on <code>namespace</code></td>
+<td>Strips trailing <code>;</code> on <code>namespace</code></td>
 </tr>
 <tr>
 <td><code>explicit-visibility</code></td>
-<td>Adds <code>pub</code> to bare top-level items (not <code>test</code>/<code>impl</code>) and bare struct fields</td>
+<td>Adds <code>pub</code> to bare items/fields</td>
 </tr>
 <tr>
 <td><code>bare-match-variant</code></td>
-<td>Drops empty <code>{}</code>/<code>{ .. }</code> on <code>.V</code> in <code>match</code>, <code>is</code>, and <code>let ... else</code></td>
+<td>Drops empty <code>{}</code>/<code>{ .. }</code> on <code>.V</code> in patterns</td>
 </tr>
 <tr>
 <td><code>leading-dot</code></td>
-<td><code>E.V</code> to <code>.V</code> where type-check stays clean (batch)</td>
+<td><code>E.V</code> to <code>.V</code> where type-check stays clean</td>
 </tr>
 <tr>
 <td><code>callable-type</code></td>
-<td>Pipe closure types to <code>A -&gt; R</code>; drops extra one-param parens</td>
+<td>Pipe closure types to <code>A -&gt; R</code></td>
 </tr>
 <tr>
 <td><code>attribute-syntax</code></td>
-<td><code>=</code>-keyed attr args to <code>:</code>; drops empty <code>@attr()</code> parens</td>
+<td><code>=</code>-keyed attr args to <code>:</code>; drops empty <code>@attr()</code></td>
 </tr>
 <tr>
 <td><code>drop-batches</code></td>
-<td>Drops default-equivalent <code>batches:</code> in <code>package.blood</code> (else refuses; batch)</td>
+<td>Drops default-equivalent <code>batches:</code> in <code>package.blood</code></td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>flip-visibility</code> is disabled (reserved, non-idempotent; it is not in <code>--list</code> and exits 2). <code>.Rename</code> and <code>.Note</code> overlay removed externals; <code>.Replace</code> is typed and exact against live <code>pub</code> paths, so it runs before the pin bump. <code>.Rename</code> re-stages and skips <code>x.method()</code> calls that could be unpaired local moves.</p>
-<p>Finish with lint autofix and verification. <code>blood lint --fix --dry-run</code> previews the four autofixable rules (<code>redundant_self_copy</code>, <code>needless_clone</code>, <code>dead_provide_arena</code>, <code>needless_get_cloned</code>); <code>blood lint --fix</code> writes directly without a clean-tree check, aborts on an overlay error, and requires <code>--dry-run</code> with <code>--frozen</code>. Then run <code>blood test</code>, <code>blood check</code>, and <code>blood lint</code>, plus <code>blood build</code> for binaries. The full command reference is in <a href="toolchain-versions-upgrades.html">toolchain versions, updates, and rewrites</a>, and manifest details are in <a href="packages-dependencies-workspaces.html">packages, dependencies, and workspaces</a>.</p>
-<h2 id="learning-path-and-related-lessons">Learning path and related lessons</h2>
-<p>If you are new to Blood, follow the start of <a href="../index.html#curriculum">the curriculum</a>: <a href="install-blood.html">install Blood and run your first program</a>, <a href="tour-the-toolchain.html">tour the toolchain</a>, and <a href="blood-project-layout.html">understand a Blood project</a>. From there the language core leads into ownership, effects, testing, concurrency, packages, and professional practice, and the <a href="../index.html#capstones">capstones</a> turn those pieces into complete programs. Keep <a href="syntax-quick-reference.html">syntax quick reference</a> and <a href="std-cheat-sheet.html">standard library cheat sheet</a> open while you work, and read <a href="diagnostics-traps-gotchas.html">diagnostics, traps, and gotchas</a> when a refusal or trap needs decoding.</p>
+<p><code>blood lint --fix</code> autofixes <code>redundant_self_copy</code>, <code>needless_clone</code>, <code>dead_provide_arena</code>, and <code>needless_get_cloned</code>. See <a href="toolchain-versions-upgrades.html">toolchain versions, updates, and rewrites</a> and <a href="packages-dependencies-workspaces.html">packages, dependencies, and workspaces</a>.</p>
+<h2 id="related-lessons">Related lessons</h2>
+<p>Start at <a href="../index.html#curriculum">the curriculum</a>: <a href="install-blood.html">install Blood</a>, <a href="tour-the-toolchain.html">tour the toolchain</a>, <a href="blood-project-layout.html">project layout</a>. Reference: <a href="syntax-quick-reference.html">syntax quick reference</a>, <a href="std-cheat-sheet.html">std cheat sheet</a>, <a href="diagnostics-traps-gotchas.html">diagnostics, traps, and gotchas</a>, and <a href="../index.html#capstones">the capstones</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -701,12 +654,12 @@
 <aside class="toc" aria-label="On this page">
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
-      <li><a class="toc__link" href="#canonical-vocabulary-and-naming">Canonical vocabulary and naming</a></li>
-      <li><a class="toc__link" href="#ownership-and-effect-terms">Ownership and effect terms</a></li>
-      <li><a class="toc__link" href="#testing-and-verification-terms">Testing and verification terms</a></li>
-      <li><a class="toc__link" href="#packages-toolchains-and-environment-variables">Packages, toolchains, and environment variables</a></li>
-      <li><a class="toc__link" href="#pre-alpha-status-gaps-and-the-upgrade-workflow">Pre-alpha status, gaps, and the upgrade workflow</a></li>
-      <li><a class="toc__link" href="#learning-path-and-related-lessons">Learning path and related lessons</a></li>
+      <li><a class="toc__link" href="#naming-conventions">Naming conventions</a></li>
+      <li><a class="toc__link" href="#ownership-effect-and-test-terms">Ownership, effect, and test terms</a></li>
+      <li><a class="toc__link" href="#packages-toolchains-and-env-vars">Packages, toolchains, and env vars</a></li>
+      <li><a class="toc__link" href="#pre-alpha-status-and-workarounds">Pre-alpha status and workarounds</a></li>
+      <li><a class="toc__link" href="#upgrade-workflow">Upgrade workflow</a></li>
+      <li><a class="toc__link" href="#related-lessons">Related lessons</a></li>
   </ul>
 </aside>
 <!-- End: On This Page Rail -->

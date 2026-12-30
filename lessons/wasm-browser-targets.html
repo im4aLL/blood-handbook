@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WebAssembly and browser targets","description":"Compile Blood for WebAssembly, keep modules small, call JavaScript APIs, and ship a browser demo.","url":"https://blood-handbook.habibhadi.com/lessons/wasm-browser-targets.html","dateModified":"2026-12-30","timeRequired":"PT10M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"WebAssembly and browser targets","description":"Compile Blood for WebAssembly, keep modules small, call JavaScript APIs, and ship a browser demo.","url":"https://blood-handbook.habibhadi.com/lessons/wasm-browser-targets.html","dateModified":"2026-12-30","timeRequired":"PT3M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Professional practice","item":"https://blood-handbook.habibhadi.com/#part-professional-practice"},{"@type":"ListItem","position":3,"name":"WebAssembly and browser targets","item":"https://blood-handbook.habibhadi.com/lessons/wasm-browser-targets.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 10 min read</span>
+</svg> About 3 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,10 +353,9 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>WebAssembly is a first-class Blood target. You can compile a Blood module to <code>wasm32-unknown-unknown</code>, call its exports from JavaScript with the same slice ABI you use for C, or target WASI when you need standard stream input and output. The standard library itself has no browser DOM runtime: the JavaScript host owns the page, events, and rendering, and Blood owns deterministic logic, state, and buffers.</p>
-<p>This lesson covers Blood 0.0.27's <code>--target</code> matrix, the WebAssembly toolchain requirements, building a module with exports, calling it from JavaScript, reading the repository's module size benchmark with its caveats, and the browser demo architecture used by <code>site/</code> and <code>pkg/ui/web</code>.</p>
-<h2 id="targets-and-the-webassembly-toolchain">Targets and the WebAssembly toolchain</h2>
-<p><code>blood build</code>, <code>blood run</code>, and <code>blood profile</code> accept <code>--target</code> as a short name or an LLVM triple. The compiler reads every target from <code>TARGET_PROFILES</code> in <code>compiler/codegen/target_profile.blood</code>.</p>
+<p>Blood compiles to <code>wasm32-unknown-unknown</code> (freestanding libraries) and <code>wasm32-wasip1</code> (WASI executables). JavaScript owns the DOM and events; Blood owns state, buffers, and deterministic logic.</p>
+<h2 id="targets-and-toolchain">Targets and toolchain</h2>
+<p><code>--target</code> accepts a short name or LLVM triple (from <code>TARGET_PROFILES</code> in <code>compiler/codegen/target_profile.blood</code>):</p>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -371,113 +370,53 @@
 <td><code>macos-arm64</code></td>
 <td><code>aarch64-apple-darwin</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>staticlib</code>, <code>dylib</code>, <code>ir</code></td>
-<td>Tested in CI (macOS 15.0 floor); release binary</td>
+<td>CI (macOS 15.0 floor)</td>
 </tr>
 <tr>
 <td><code>macos-x64</code></td>
 <td><code>x86_64-apple-darwin</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>dylib</code>, <code>ir</code></td>
-<td>Cross-compile only (15.0 floor; no <code>staticlib</code>, no CI)</td>
+<td>Cross-compile only</td>
 </tr>
 <tr>
 <td><code>linux-x64</code></td>
 <td><code>x86_64-unknown-linux-gnu</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>staticlib</code>, <code>dylib</code>, <code>ir</code></td>
-<td>Tested in CI (Ubuntu 24.04); release binary</td>
+<td>CI (Ubuntu 24.04)</td>
 </tr>
 <tr>
 <td><code>linux-arm64</code></td>
 <td><code>aarch64-unknown-linux-gnu</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>staticlib</code>, <code>dylib</code>, <code>ir</code></td>
-<td>Release CI (cross-built, QEMU-smoked)</td>
+<td>Release CI (QEMU-smoked)</td>
 </tr>
 <tr>
 <td><em>(triple only)</em></td>
-<td><code>x86_64-unknown-linux-musl</code></td>
+<td><code>x86_64-unknown-linux-musl</code> / <code>aarch64-unknown-linux-musl</code></td>
 <td><code>exe</code>, <code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile (needs <code>musl-dev</code> or <code>BLOOD_MUSL_SYSROOT</code>)</td>
+<td>Cross-compile (<code>musl-dev</code> / <code>BLOOD_MUSL_SYSROOT</code>)</td>
 </tr>
 <tr>
-<td><em>(triple only)</em></td>
-<td><code>aarch64-unknown-linux-musl</code></td>
-<td><code>exe</code>, <code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile (needs <code>musl-dev</code> or <code>BLOOD_MUSL_SYSROOT</code>)</td>
-</tr>
-<tr>
-<td><code>windows-x64</code></td>
-<td><code>x86_64-pc-windows-msvc</code></td>
+<td><code>windows-x64</code> / <code>windows-arm64</code></td>
+<td><code>x86_64-pc-windows-msvc</code> / <code>aarch64-pc-windows-msvc</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>dylib</code>, <code>ir</code></td>
-<td>Experimental; tested in CI</td>
-</tr>
-<tr>
-<td><code>windows-arm64</code></td>
-<td><code>aarch64-pc-windows-msvc</code></td>
-<td><code>exe</code>, <code>cdylib</code>, <code>dylib</code>, <code>ir</code></td>
-<td>Experimental, cross-compile only</td>
+<td>Experimental</td>
 </tr>
 <tr>
 <td><code>wasm32-unknown</code></td>
 <td><code>wasm32-unknown-unknown</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>ir</code></td>
-<td>Tested in CI (<code>ui-preview</code>); needs <code>wasm-ld</code></td>
+<td>CI (<code>ui-preview</code>); needs <code>wasm-ld</code></td>
 </tr>
 <tr>
 <td><code>wasm32-wasi</code></td>
 <td><code>wasm32-wasip1</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>ir</code></td>
-<td>Cross-compile (no syscalls linked); needs <code>wasm-ld</code></td>
+<td>Cross-compile (<code>Stdio</code> only); needs <code>wasm-ld</code></td>
 </tr>
 <tr>
-<td><code>ios-arm64</code></td>
-<td><code>arm64-apple-ios17.4</code></td>
-<td><code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile on macOS (Xcode SDK)</td>
-</tr>
-<tr>
-<td><code>ios-sim-arm64</code></td>
-<td><code>arm64-apple-ios17.4-simulator</code></td>
-<td><code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile on macOS (Xcode SDK)</td>
-</tr>
-<tr>
-<td><code>maccatalyst-arm64</code></td>
-<td><code>arm64-apple-ios17.4-macabi</code></td>
-<td><code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile on macOS (Xcode SDK)</td>
-</tr>
-<tr>
-<td><code>tvos-arm64</code></td>
-<td><code>arm64-apple-tvos17.4</code></td>
-<td><code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile on macOS (Xcode SDK)</td>
-</tr>
-<tr>
-<td><code>tvos-sim-arm64</code></td>
-<td><code>arm64-apple-tvos17.4-simulator</code></td>
-<td><code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile on macOS (Xcode SDK)</td>
-</tr>
-<tr>
-<td><code>visionos-arm64</code></td>
-<td><code>arm64-apple-xros1.1</code></td>
-<td><code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile on macOS (Xcode SDK)</td>
-</tr>
-<tr>
-<td><code>visionos-sim-arm64</code></td>
-<td><code>arm64-apple-xros1.1-simulator</code></td>
-<td><code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile on macOS (Xcode SDK)</td>
-</tr>
-<tr>
-<td><code>watchos-arm64</code></td>
-<td><code>arm64-apple-watchos26.0</code></td>
-<td><code>staticlib</code>, <code>ir</code></td>
-<td>Cross-compile on macOS (Xcode SDK; 26.0+ only)</td>
-</tr>
-<tr>
-<td><code>watchos-sim-arm64</code></td>
-<td><code>arm64-apple-watchos10.4-simulator</code></td>
+<td>Apple mobile/TV/vision/watch</td>
+<td><code>arm64-apple-{ios,tvos,xros,watchos}...</code></td>
 <td><code>staticlib</code>, <code>ir</code></td>
 <td>Cross-compile on macOS (Xcode SDK)</td>
 </tr>
@@ -485,14 +424,16 @@
 <td><code>android-arm64</code></td>
 <td><code>aarch64-unknown-linux-android28</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>dylib</code>, <code>ir</code></td>
-<td>Cross-compile (Android NDK API 28+, no <code>staticlib</code>)</td>
+<td>Cross-compile (NDK API 28+)</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>WebAssembly names and aliases: <code>wasm32</code> maps to <code>wasm32-unknown-unknown</code> (the <code>wasm32-unknown</code> short name), and <code>wasi</code> and <code>wasip1</code> map to <code>wasm32-wasip1</code> (the <code>wasm32-wasi</code> short name). Linux triples accept vendor tokens from <code>clang -dumpmachine</code>, <code>amd64</code>, and <code>arm64</code>. Apple versions normalize to the 15.0 floor for macOS (or the target app floor) and lower versions are refused; <code>MACOSX_DEPLOYMENT_TARGET</code> overrides macOS. Android triples default to API 28, and <code>N &gt;= 28</code> is accepted. <code>staticlib</code> works only for arm64 Apple and Linux ELF (glibc or musl) targets; <code>dylib</code> is a hot-reload image paired with a native <code>--export-rt</code> host built by the same Blood version.</p>
-<p>WebAssembly links (<code>exe</code> and <code>cdylib</code>, not <code>ir</code>) need a wasm32 Clang and <code>wasm-ld</code>. On macOS, install them with <code>brew install llvm lld</code>, or point <code>BLOOD_CC</code> at your wasm32 Clang and <code>BLOOD_WASM_LD</code> at <code>wasm-ld</code>. <code>BLOOD_CC</code> is the general way to select Clang for native and cross builds; Linux glibc cross-builds can use a wrapper named <code>clang</code> or <code>&lt;triple&gt;-clang</code> that passes the target and sysroot. WebAssembly modules are single-threaded (<code>Tasks.width() == 1</code>, and <code>PoolTasks</code> runs inline), SIMD128 is enabled by default (<code>BLOOD_CPU=-mno-simd128</code> disables it), and <code>std.perf.now_ns()</code> returns <code>0</code> because the freestanding runtime links without a clock. <code>wasm32-wasip1</code> supports <code>std.sys.Stdio</code> input and output; it does not give you the other host services.</p>
-<h2 id="compile-a-blood-module-with-exports">Compile a Blood module with exports</h2>
-<p>A WebAssembly module that exports functions needs an entry point, an <code>ffi</code> block listing the export symbols, and <code>@export</code> on each function that JavaScript will call. The entry anchors the library: a <code>cdylib</code> rooted at one function keeps only what that function can reach, so keep a small <code>root</code> export that calls every kernel once.</p>
+<ul>
+<li>Aliases: <code>wasm32</code> -&gt; <code>wasm32-unknown-unknown</code>; <code>wasi</code> / <code>wasip1</code> -&gt; <code>wasm32-wasip1</code>. <code>MACOSX_DEPLOYMENT_TARGET</code> overrides macOS floor (15.0+).</li>
+<li>Wasm linking needs wasm32 Clang + <code>wasm-ld</code> (<code>brew install llvm lld</code> on macOS, or <code>BLOOD_CC</code> / <code>BLOOD_WASM_LD</code>).</li>
+<li>Single-threaded (<code>Tasks.width() == 1</code>, <code>PoolTasks</code> runs inline), SIMD128 on by default (<code>BLOOD_CPU=-mno-simd128</code> disables it), <code>std.perf.now_ns()</code> returns <code>0</code>.</li>
+</ul>
+<h2 id="compile-a-module-with-exports">Compile a module with exports</h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">package.blood</span>
@@ -518,29 +459,20 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">/// A tiny WebAssembly module with one counting export and a keep-alive root.</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"demo_count_lines"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"demo_count_lines"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> count_lines</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">data</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">])</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">bytes.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">count_byte</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">data</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> '\n'</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">/// Keeps `demo_count_lines` reachable when the module is linked around `root`.</span></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"demo_root"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> root</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">flag</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> flag </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0x44454d4fu32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> one</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0u8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> _ </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> count_lines</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">one</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> _ </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> count_lines</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">one</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic"> // keeps demo_count_lines reachable</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">    0x44454d4fu32</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "counts newlines"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> count_lines</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"a</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">\n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">b</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">\n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>Build the freestanding shared module with <code>--emit cdylib</code>; Blood adds <code>--export-memory</code> for this combination, and <code>--opt z</code> asks for a small module. The site build uses exactly this shape for its page and worker modules.</p>
-<div class="code-block">
+</div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -550,11 +482,14 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.root</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --target</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> wasm32-unknown-unknown</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --emit</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cdylib</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --opt</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> z</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.wasm</span></span></code></pre></div>
-</div><p>A <code>[u8]</code> parameter crosses to wasm as two arguments, <code>(ptr: i32, len: i32)</code>, and a <code>u64</code> return crosses as <code>i64</code>. The export therefore appears to JavaScript as <code>demo_count_lines(ptr, len)</code>. <code>@export</code> functions are non-generic and cannot declare <code>fails</code>; they may <code>needs</code> non-<code>@indirect</code> extern services. A module built for <code>wasm32-wasip1</code> uses <code>blood build app.main --target wasm32-wasip1 -o app.wasm</code>, produces a WASI executable instead of a freestanding library, and may call <code>std.sys.Stdio</code>; it does not provide <code>Host</code> capabilities beyond the WASI surface.</p>
-<p>The module has no host imports unless you declare <code>extern service</code> functions. For imports, list the symbols in <code>ffi.symbols</code> and add <code>common: Link { ld_flags: [&quot;--allow-undefined&quot;] }</code> so the linker leaves them undefined for the host to supply; <code>-L&lt;dir&gt;</code>, <code>--export-memory</code>, and <code>BLOOD_WASM_LD</code> are the other linker controls described in <a href="ffi-c-abi-libraries.html">FFI, C ABI, and libraries</a>.</p>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.root</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --target</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> wasm32-unknown-unknown</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --emit</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cdylib</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --opt</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> z</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.wasm</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> app.main</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --target</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> wasm32-wasip1</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> app.wasm</span></span></code></pre></div>
+</div><ul>
+<li>A <code>[u8]</code> parameter crosses as <code>(ptr: i32, len: i32)</code>; a <code>u64</code> return crosses as <code>i64</code>.</li>
+<li><code>@export</code> functions are non-generic, cannot <code>fail</code>, and may only <code>needs</code> non-<code>@indirect</code> extern services.</li>
+<li>For host imports, list symbols in <code>ffi.symbols</code> and add <code>ld_flags: [&quot;--allow-undefined&quot;]</code> (see <a href="ffi-c-abi-libraries.html">FFI, C ABI, and libraries</a>).</li>
+</ul>
 <h2 id="call-the-module-from-javascript">Call the module from JavaScript</h2>
-<p>The repository's WebAssembly harness and browser host use the same calling convention: instantiate the module with no imports when it is freestanding, call <code>__wasm_call_ctors()</code> once if it exists, allocate scratch memory with <code>blood_alloc(length, 16)</code>, copy bytes into a fresh view of <code>memory.buffer</code>, call the export, read the result, and release the scratch with <code>blood_free(ptr, length)</code>.</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">call_demo.mjs <span class="code-block__lang">javascript</span></span>
@@ -567,27 +502,23 @@
   </div>
   <div class="code-block__pre"><pre class="shiki"><code>import { readFileSync } from &quot;node:fs&quot;;
 
-const { module, instance } = await WebAssembly.instantiate(readFileSync(&quot;demo.wasm&quot;), {});
-if (WebAssembly.Module.imports(module).length !== 0) {
-  throw new Error(&quot;demo.wasm must not import host functions&quot;);
-}
+const { instance } = await WebAssembly.instantiate(readFileSync(&quot;demo.wasm&quot;), {});
 const e = instance.exports;
 if (typeof e.__wasm_call_ctors === &quot;function&quot;) e.__wasm_call_ctors();
-if (!(e.memory instanceof WebAssembly.Memory)) throw new Error(&quot;missing exported memory&quot;);
 
 const data = new TextEncoder().encode(&quot;one\ntwo\nthree\n&quot;);
-const ptr = e.blood_alloc(data.length, 16) &gt;&gt;&gt; 0;
-if (ptr === 0) throw new Error(&quot;wasm allocation failed&quot;);
+const ptr = e.blood_alloc(data.length, 16) &gt;&gt;&gt; 0; // unsigned byte offset
 new Uint8Array(e.memory.buffer, ptr, data.length).set(data);
-
 const lines = BigInt.asUintN(64, e.demo_count_lines(ptr, data.length));
 e.blood_free(ptr, data.length);
-console.log(lines.toString());</code></pre></div>
-</div><p>Run it with <code>node call_demo.mjs</code>; it prints <code>3</code>. <code>blood_alloc(n, 16)</code> returns an <code>i32</code> that may look negative when the address is above <code>0x7fffffff</code>, so <code>&gt;&gt;&gt; 0</code> converts it to an unsigned byte offset. A <code>u32</code> export arrives as a JavaScript number; a <code>u64</code> export arrives as a signed <code>BigInt</code>, so <code>BigInt.asUintN(64, value)</code> restores the unsigned value. <code>WebAssembly.Module.imports(module).length</code> is zero for a freestanding build, and a trap from an export rejects re-entry into framed exports, <code>main</code>, <code>blood_alloc</code>, and <code>blood_free</code>; discard the instance after any escaping trap or exception rather than retrying on it.</p>
-<p>Memory views are tied to the current <code>memory.buffer</code>. Any call that may grow linear memory detaches older views, so create the <code>Uint8Array</code> after allocation and recreate it after a growth. Keep the buffer length in bytes; <code>blood_free</code> takes the same byte length that was allocated. The browser host in <code>pkg/ui/web/js/window.js</code> follows these rules for its plane buffers, and the benchmark harness in <code>bench/wasm/run.mjs</code> uses the same allocator fallback, refreshing views whenever it copies a fixture into the module.</p>
-<h2 id="module-size-and-what-the-benchmark-measures">Module size and what the benchmark measures</h2>
-<p>The repository README summarizes its WebAssembly benchmark with one claim: the benchmark module is 25% to 27% smaller than the Rust version after gzip compression. The full methodology and numbers live in <a href="https://github.com/anomalyco/blood/blob/HEAD/bench/wasm/README.md#size" target="_blank" rel="noreferrer"><code>bench/wasm/README.md</code></a>.</p>
-<p>The size table measured the same six workloads with SIMD on and no host imports:</p>
+console.log(lines.toString()); // 3</code></pre></div>
+</div><ul>
+<li>Use <code>&gt;&gt;&gt; 0</code> for <code>u32</code>/pointers and <code>BigInt.asUintN(64, v)</code> for <code>u64</code>.</li>
+<li>Recreate <code>Uint8Array(e.memory.buffer, ...)</code> after any call that may grow memory.</li>
+<li>Discard the instance after any trap; traps reject re-entry into exports, <code>main</code>, <code>blood_alloc</code>, and <code>blood_free</code>.</li>
+</ul>
+<h2 id="module-size-benchmark">Module size benchmark</h2>
+<p>From <a href="https://github.com/anomalyco/blood/blob/HEAD/bench/wasm/README.md#size" target="_blank" rel="noreferrer"><code>bench/wasm/README.md</code></a> (six workloads, SIMD on, zero host imports, <code>gzip -9 -n</code>, bytes):</p>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -600,21 +531,21 @@ console.log(lines.toString());</code></pre></div>
 </thead>
 <tbody>
 <tr>
-<td>for speed (default, <code>opt-level=3</code>)</td>
+<td>speed (<code>opt-level=3</code>)</td>
 <td style="text-align:right">228,558</td>
 <td style="text-align:right">255,238</td>
 <td style="text-align:right">70,195</td>
 <td style="text-align:right">95,585</td>
 </tr>
 <tr>
-<td>for size (<code>--opt z</code>, <code>opt-level=&quot;z&quot;</code>)</td>
+<td>size (<code>--opt z</code> / <code>opt-level=&quot;z&quot;</code>)</td>
 <td style="text-align:right">154,361</td>
 <td style="text-align:right">200,803</td>
 <td style="text-align:right">56,040</td>
 <td style="text-align:right">74,777</td>
 </tr>
 <tr>
-<td>for size, then <code>wasm-opt -Oz</code></td>
+<td>size + <code>wasm-opt -Oz</code></td>
 <td style="text-align:right">140,377</td>
 <td style="text-align:right">175,300</td>
 <td style="text-align:right">52,093</td>
@@ -622,8 +553,7 @@ console.log(lines.toString());</code></pre></div>
 </tr>
 </tbody>
 </table></div></div>
-<p>Sizes are bytes. The table was measured on 2026-12-22 with Blood 0.0.18 and Rust 1.100.1; every module returned the pinned answer for all six workloads before its size was recorded. Blood used its default overflow traps except explicit <code>@overflow(wrap)</code> helpers in harness and fold code and in the library source groups the kernels call, while Rust used a stock standard library with <code>lto=&quot;fat&quot;</code>, <code>codegen-units=1</code>, <code>panic=&quot;abort&quot;</code>, and stripped symbols. Gzip used <code>gzip -9 -n</code> on the exact bytes that ran. No <code>wasm-opt</code> was used in the duel; only the separately labeled row runs Binaryen 132 on both modules.</p>
-<p>The companion <code>run.mjs</code> enforces the measurement before printing anything: fixtures match pinned SHA-256 digests, modules have zero host imports and no <code>name</code> section, both modules are different binaries, each module exports memory and all six kernels, payload checksums match <code>expected.tsv</code>, timing uses ABBA interleaving over 21 samples of at least 25 ms after 5 warmups, and 10x iterations must cost 8.5x to 11.5x time on each module so nothing was hoisted or cached. The allocator sits outside the timed region; Blood exports <code>blood_alloc</code>/<code>blood_free</code> while Rust exports its own allocator.</p>
+<p>Measured 2026-12-22 with Blood 0.0.18 and Rust 1.100.1 (<code>lto=&quot;fat&quot;</code>, <code>codegen-units=1</code>, <code>panic=&quot;abort&quot;</code>). <code>bench/wasm/run.mjs</code> enforces SHA-256 fixtures, zero imports, matching checksums, ABBA interleaving (21 samples after 5 warmups), and 8.5x-11.5x linear scaling for 10x iterations.</p>
 <div class="callout callout--trap">
   <span class="callout__rule" aria-hidden="true"></span>
   <div>
@@ -632,13 +562,12 @@ console.log(lines.toString());</code></pre></div>
 <path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
 <path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Size claims are workload claims</span>
-    <p>The 25% to 27% figure compares one six-workload module built with Blood 0.0.18 against one Rust build of the same workloads. The README says plainly that it compares these six workloads, not every program, and that rebuilding Rust's standard library for size could shrink the Rust side further. Speed numbers were deliberately left out of this benchmark until they are measured again. Re-measure on Blood 0.0.27 and on your own code before using a size or speed claim, and keep the compiler version, flags, target features, and <code>gzip</code> command with the numbers.</p>
+    <p>The 25%-27% smaller gzip figure applies to those six workloads on Blood 0.0.18 vs stock Rust 1.100.1. Re-measure on Blood 0.0.27 and your own code before quoting numbers.</p>
 
   </div>
 </div>
-<h2 id="browser-demos-and-the-ui-package">Browser demos and the UI package</h2>
-<p><code>std</code> has no DOM, canvas, or browser event runtime. A <code>wasm32-unknown-unknown</code> module starts with no imports and only the exports you give it; the browser supplies everything outside that boundary through JavaScript. This is why the site's browser code is a JavaScript host around Blood exports rather than a Blood API for <code>document</code> or <code>window</code>.</p>
-<p>The official site demonstrates the architecture. <code>site/build.sh</code> builds <code>bl_app.root</code> to <code>target/page.wasm</code> and <code>bl_worker.root</code> to <code>target/server.wasm</code> with <code>--emit cdylib --target wasm32-unknown-unknown --opt z</code>, then runs a native Blood site builder (<code>bl_site.main</code>) to emit the assets and worker wrapper. <code>site/app/main.blood</code> registers 13 interactive exhibits in a <code>Slot</code> enum and exports a small handle-based API: <code>bw_open_entry</code>, <code>bw_close</code>, <code>bw_mount</code>, <code>bw_resume</code>, <code>bw_event</code>, <code>bw_notify</code>, <code>bw_flush</code>, and the <code>bw_root</code> keep-alive anchor. State lives in <code>std.hot</code> boxes behind opaque <code>u64</code> handles, and JavaScript passes a writable scratch <code>[u8]</code> buffer to receive the next frame or command bytes.</p>
+<h2 id="browser-demos-and-pkguiweb">Browser demos and pkg/ui/web</h2>
+<p><code>std</code> has no DOM or canvas runtime. Both <code>site/</code> (<code>bl_app.root</code> -&gt; <code>page.wasm</code>, <code>bl_worker.root</code> -&gt; <code>server.wasm</code>) and <code>pkg/ui/web</code> keep state in <code>std.hot</code> boxes behind opaque <code>u64</code> handles and write frames into JS-allocated <code>[u8]</code> buffers:</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">site/app/main.blood (excerpt)</span>
@@ -656,8 +585,7 @@ console.log(lines.toString());</code></pre></div>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> _ </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">hot.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">try_box_put</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Slot</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">handle</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> next</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    n</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>The JavaScript host allocates those buffers with <code>blood_alloc</code>, calls <code>bw_mount(handle, ptr, cap)</code>, reads the returned byte count, and copies or renders from <code>memory.buffer</code>. <code>bw_root</code> calls each export once on a dummy handle and byte so the cdylib retains every entry point, and <code>site/build.sh</code> wraps <code>server.wasm</code> in the same style for its worker.</p>
-<p>For apps built with <code>pkg/ui</code>, the browser adapter is <code>pkg/ui/web</code>. Its Blood side (<code>surface.blood</code>, namespace <code>ui.web</code>) is a <code>Surface&lt;Msg&gt;</code> over headless <code>ui.Scene</code> and <code>ui.Window</code> and exposes frame data, accessibility projection, portal placement, and input/edit operations as growable planes. Its JavaScript side (<code>js/window.js</code>, <code>js/host.js</code>, <code>js/render.js</code>, <code>js/editor.js</code>, <code>js/trap.js</code>) loads the Wasm module, expects zero host imports, calls <code>__wasm_call_ctors()</code> when present, opens a surface, grows and frees plane buffers through <code>blood_alloc</code>/<code>blood_free</code>, reads the <code>read_surface_*</code> exports, and renders to a canvas with a DOM accessibility mirror. The <code>ui.web</code> package itself is pure Blood with no capabilities and depends on <code>ui</code>, <code>ui.authority</code>, <code>ui.doc</code>, and <code>abi</code>; browser apps use <code>ui.web</code> separately from the native <code>ui</code> package, whose desktop backend needs platform GPU and C toolchain dependencies. If you are building a canvas or DOM demo without <code>pkg/ui</code>, your JavaScript host owns rendering and event wiring, and your Blood module owns state and computation behind <code>@export</code> functions like <code>demo_count_lines</code>.</p>
+</div><p><code>ui.web</code> is pure Blood wrapping headless <code>ui.Scene</code>/<code>ui.Window</code>; its JS host (<code>pkg/ui/web/js/window.js</code>, <code>host.js</code>, <code>render.js</code>, <code>editor.js</code>, <code>trap.js</code>) manages <code>blood_alloc</code>/<code>blood_free</code> planes and renders canvas + DOM accessibility mirrors.</p>
 <div class="exercise">
   <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
@@ -667,27 +595,12 @@ console.log(lines.toString());</code></pre></div>
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">Export a byte-sum kernel and call it from JavaScript</h3>
-  <p>Create a package <code>sum</code> with entry <code>sum.root</code> and <code>ffi: Ffi { symbols: [&quot;sum_*&quot;] }</code>. Export <code>sum_bytes(data: [u8]) -&gt; u32</code>, add a root keep-alive export, write a test that asserts the sum of <code>&quot;abcd&quot;</code> is 394, then build for <code>wasm32-unknown-unknown</code> and call it from Node with <code>blood_alloc</code> and <code>blood_free</code>. Explain why a <code>u64</code> return needs <code>BigInt.asUintN(64, value)</code> in JavaScript.</p>
+  <p>Create package <code>sum</code> (<code>entry: &quot;sum.root&quot;</code>, <code>ffi: Ffi { symbols: [&quot;sum_*&quot;] }</code>), export <code>sum_sum_bytes(data: [u8]) -&gt; u32</code> and <code>sum_root</code>, test <code>&quot;abcd&quot;</code> == 394, compile to <code>wasm32-unknown-unknown</code>, and call it from Node.</p>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Show solution</summary>
   <div class="exercise__answer"><div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">package.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Package</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "sum"</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    entry</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "sum.root"</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    ffi</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Ffi</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> symbols</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"sum_*"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">main.blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -702,9 +615,7 @@ console.log(lines.toString());</code></pre></div>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"sum_sum_bytes"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> sum_bytes</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">data</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">])</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> data </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">wrapping_add</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> data </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">wrapping_add</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    total</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
@@ -717,9 +628,7 @@ console.log(lines.toString());</code></pre></div>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">    1u32</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "sums byte values"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> sum_bytes</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"abcd"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 394</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "sums byte values"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> sum_bytes</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"abcd"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 394</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
 </div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -742,24 +651,21 @@ console.log(lines.toString());</code></pre></div>
 </svg></span></button>
   </div>
   <div class="code-block__pre"><pre class="shiki"><code>import { readFileSync } from &quot;node:fs&quot;;
-
 const { instance } = await WebAssembly.instantiate(readFileSync(&quot;sum.wasm&quot;), {});
 const e = instance.exports;
 if (typeof e.__wasm_call_ctors === &quot;function&quot;) e.__wasm_call_ctors();
 const data = new TextEncoder().encode(&quot;abcd&quot;);
 const ptr = e.blood_alloc(data.length, 16) &gt;&gt;&gt; 0;
-if (ptr === 0) throw new Error(&quot;wasm allocation failed&quot;);
 new Uint8Array(e.memory.buffer, ptr, data.length).set(data);
-const total = e.sum_sum_bytes(ptr, data.length);
-e.blood_free(ptr, data.length);
-console.log(total);</code></pre></div>
-</div><p><code>a</code>, <code>b</code>, <code>c</code>, and <code>d</code> are 97, 98, 99, and 100, so the sum is 394. A <code>u32</code> return crosses into JavaScript as a number. A <code>u64</code> return crosses as an <code>i64</code>, which JavaScript represents as a signed <code>BigInt</code>; <code>BigInt.asUintN(64, value)</code> converts negative signed values back into the unsigned range. The view is created after <code>blood_alloc</code> so it observes the current <code>memory.buffer</code>, and <code>blood_free</code> receives the same byte length.</p>
+console.log(e.sum_sum_bytes(ptr, data.length)); // 394
+e.blood_free(ptr, data.length);</code></pre></div>
+</div><p><code>u32</code> arrives as a JS number; <code>u64</code> arrives as a signed <code>BigInt</code>, so use <code>BigInt.asUintN(64, v)</code>.</p>
 </div>
 </details>
 
 </div>
 <h2 id="what-comes-next">What comes next</h2>
-<p>Next, build a complete browser visualization in <a href="capstone-wasm-browser.html">Capstone: Run Blood in the browser with WebAssembly</a>. For the native side of the same boundary, read <a href="ffi-c-abi-libraries.html">FFI, C ABI, and libraries</a>, and for measuring module size and speed on your own code, read <a href="performance-bench-profiling.html">Performance: benchmarks, profiling, and SIMD</a>.</p>
+<p>Build a full browser demo in <a href="capstone-wasm-browser.html">Capstone: Run Blood in the browser with WebAssembly</a>, or continue to <a href="ffi-c-abi-libraries.html">FFI, C ABI, and libraries</a> and <a href="performance-bench-profiling.html">Performance: benchmarks, profiling, and SIMD</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -791,11 +697,11 @@ console.log(total);</code></pre></div>
 <aside class="toc" aria-label="On this page">
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
-      <li><a class="toc__link" href="#targets-and-the-webassembly-toolchain">Targets and the WebAssembly toolchain</a></li>
-      <li><a class="toc__link" href="#compile-a-blood-module-with-exports">Compile a Blood module with exports</a></li>
+      <li><a class="toc__link" href="#targets-and-toolchain">Targets and toolchain</a></li>
+      <li><a class="toc__link" href="#compile-a-module-with-exports">Compile a module with exports</a></li>
       <li><a class="toc__link" href="#call-the-module-from-javascript">Call the module from JavaScript</a></li>
-      <li><a class="toc__link" href="#module-size-and-what-the-benchmark-measures">Module size and what the benchmark measures</a></li>
-      <li><a class="toc__link" href="#browser-demos-and-the-ui-package">Browser demos and the UI package</a></li>
+      <li><a class="toc__link" href="#module-size-benchmark">Module size benchmark</a></li>
+      <li><a class="toc__link" href="#browser-demos-and-pkguiweb">Browser demos and pkg/ui/web</a></li>
       <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
   </ul>
 </aside>

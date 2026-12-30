@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Incremental builds and test selection","description":"How Blood reuses type checks and skips unaffected tests, how to read incremental results, and how to keep builds fast.","url":"https://blood-handbook.habibhadi.com/lessons/incremental-builds-test-selection.html","dateModified":"2026-12-30","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Incremental builds and test selection","description":"How Blood reuses type checks and skips unaffected tests, how to read incremental results, and how to keep builds fast.","url":"https://blood-handbook.habibhadi.com/lessons/incremental-builds-test-selection.html","dateModified":"2026-12-30","timeRequired":"PT3M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Testing and verification","item":"https://blood-handbook.habibhadi.com/#part-testing-verification"},{"@type":"ListItem","position":3,"name":"Incremental builds and test selection","item":"https://blood-handbook.habibhadi.com/lessons/incremental-builds-test-selection.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 8 min read</span>
+</svg> About 3 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,47 +353,45 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>A warm Blood store lets <code>blood check</code> and <code>blood test</code> skip work that cannot have changed. When you edit only the body of a function, Blood reuses earlier type-check results for its callers and reruns the tests that reach the edited code. When you change a signature, Blood rechecks direct callers as well. This lesson shows what gets rechecked and rerun, how to read incremental test output, where the cache lives, and how to keep the fast path fast.</p>
-<h2 id="how-a-body-edit-differs-from-an-interface-edit">How a body edit differs from an interface edit</h2>
-<p>Blood checks definitions and keeps the results in a workspace store. The next run compares the current files with the store and decides what to check again. The rule is about interfaces: callers depend on a definition's signature, not on the statements inside its body.</p>
+<p>A warm Blood store lets <code>blood check</code> and <code>blood test</code> reuse prior type-checks and skip unaffected tests.</p>
+<h2 id="body-edit-vs-interface-edit">Body edit vs. interface edit</h2>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">You changed</th>
-<th scope="col">What Blood does on the next run</th>
+<th scope="col">What Blood does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>The body of one definition</td>
-<td>Reuses earlier type-check results for callers; checks the edited definition</td>
+<td>Function body</td>
+<td>Rechecks that definition; reuses caller checks; reruns reaching tests</td>
 </tr>
 <tr>
-<td>A signature or another part of a definition's interface</td>
-<td>Rechecks direct callers of that definition</td>
+<td>Signature / interface</td>
+<td>Rechecks direct callers and reruns affected tests</td>
 </tr>
 <tr>
-<td>A test, or code a test reaches</td>
-<td>Reruns the affected tests</td>
+<td>Test or code it reaches</td>
+<td>Reruns affected tests</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>The README states the result plainly: &quot;<code>blood check</code> reuses earlier results, and <code>blood test</code> skips tests whose results can't have changed. In Blood's own 3.6 million lines, checking a one-line change to a compiler function took about 0.2 seconds.&quot; That figure is one measurement on Blood's own compiler checkout, not a guarantee for every project or machine. The useful part is the mechanism: unchanged work is not repeated.</p>
-<p>A body edit is the common case. If you change how <code>with_tax</code> computes its result, nothing about its parameter or return type changed, so callers keep their earlier checks. Only the edited definition is checked again, and tests that reach it rerun.</p>
-<p>An interface edit invalidates more. If you add a parameter to <code>with_tax</code>, every direct caller must be checked against the new signature. Blood does not recheck the whole world: it walks to direct callers, then uses the test graph to rerun the tests that reach them.</p>
+<ul>
+<li>In Blood's own 3.6M-line compiler checkout, checking a one-line body edit took about 0.2 seconds (one measurement, not a guarantee).</li>
+</ul>
 <div class="callout callout--tip">
   <span class="callout__rule" aria-hidden="true"></span>
   <div>
     <span class="callout__label"><svg class="icon icon--check-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> Interface edits are not forbidden, just wider</span>
-    <p>Blood is designed to make interface changes safe, not to discourage them. Knowing that a signature edit rechecks direct callers helps you predict cost: plan a wider <code>blood test</code> run after changing a shared function, and use a focused run while you are only editing a body.</p>
+</svg> Interface edits are just wider</span>
+    <p>Run a focused file check/test for body edits, and widen <code>blood test</code> after changing a shared signature.</p>
 
   </div>
 </div>
 <h2 id="check-the-smallest-surface-first">Check the smallest surface first</h2>
-<p>Keep the function and its tests in sibling files. The function lives in <code>src/receipt.blood</code>, and tests live in <code>src/receipt_tests.blood</code>:</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/receipt.blood</span>
@@ -404,33 +402,10 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> subtotal</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> price</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">*</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> price </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> subtotal</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> price</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">*</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> price </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> with_tax</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sub</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sub </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sub </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">/</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 10u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
 </div><div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">src/receipt_tests.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "subtotal multiplies quantity by price"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> subtotal</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">3u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 250u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 750u64</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "with_tax adds ten percent"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> with_tax</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">100u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 110u64</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>For a body edit in <code>with_tax</code>, run the file check and the file test:</p>
-<div class="code-block">
-  <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -439,25 +414,11 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> src/receipt.blood</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> src/receipt_tests.blood</span></span></code></pre></div>
-</div><p><code>blood check PATH</code> checks the path you name. <code>blood test FILE</code> builds and runs the tests in that file; running <code>blood test</code> with no target discovers tests across the package.</p>
-<p>When you are about to change a signature, ask the store who uses the definition:</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --callers</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.with_tax</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --list</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.with_tax</span></span></code></pre></div>
-</div><p><code>blood show --callers</code> lists uses of the symbol; <code>--kind calls</code> narrows to calls, and <code>--all</code> widens the search. <code>blood test --list demo.with_tax</code> lists the tests that reach a definition instead of running them. In compiler work, the same query is <code>blood test --list std.bytes.next_line</code>, which lists the tests that reach that definition.</p>
-<p>The compiler workflow table summarizes the loop:</p>
-<div class="table"><div class="table__scroll"><table class="table__el">
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> src/receipt.blood</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">          # body edit: check one file</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> src/receipt_tests.blood</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">     # run sibling tests</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --callers</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.with_tax</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">     # blast radius (--kind calls, --all)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --list</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.with_tax</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">        # list reaching tests without running</span></span></code></pre></div>
+</div><div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">You changed</th>
@@ -466,27 +427,29 @@
 </thead>
 <tbody>
 <tr>
-<td>The body of one definition</td>
-<td><code>check FILE</code>, then <code>test FILE</code></td>
+<td>Body of one definition</td>
+<td><code>blood check FILE</code>, then <code>blood test FILE</code></td>
 </tr>
 <tr>
-<td>A whole area, or you added a test file</td>
-<td><code>check FILE</code>, then the area's <code>*_tests.blood</code> files</td>
+<td>Whole area or new test file</td>
+<td><code>blood check FILE</code>, then area <code>*_tests.blood</code></td>
 </tr>
 <tr>
-<td>A type or ownership rule</td>
-<td><code>check</code> on the smallest example, then that area's tests</td>
+<td>Type or ownership rule</td>
+<td><code>blood check</code> smallest repro, then area tests</td>
 </tr>
 <tr>
-<td>A program</td>
-<td><code>build ENTRY -o OUT</code>, then run it</td>
+<td>Program</td>
+<td><code>blood build ENTRY -o OUT</code>, then run it</td>
 </tr>
 </tbody>
 </table></div></div>
 <h2 id="reading-incremental-test-runs">Reading incremental test runs</h2>
-<p>A test run opens with <code>ok</code> when it is clean and ends with counts for <code>listed</code>, <code>picked</code>, <code>executed</code>, <code>passed</code>, <code>failed</code>, <code>skipped</code>, and <code>refused</code>, plus <code>cached</code> when results came from the store. Unaffected tests can be answered from stored results rather than executed, so <code>executed</code> can be much smaller than <code>listed</code> or <code>picked</code>. If no test matches your filters, <code>blood test</code> exits with code <code>2</code>.</p>
-<p>Targets widen the selection in a controlled way. A test file runs its own tests. A non-test file or symbol runs its sibling <code>*_tests.blood</code> files plus one-hop callers, and <code>--all-reaching</code> widens that to every test that reaches the target. A bare name that would select more than 500 tests, or widen by more than 500, requires <code>--all-reaching</code> or <code>BLOOD_TEST_ALL_REACHING=1</code>.</p>
-<p>Use the report flags to stay in the loop instead of rerunning everything:</p>
+<ul>
+<li>Output starts with <code>ok</code> when clean and prints <code>listed</code>, <code>picked</code>, <code>executed</code>, <code>passed</code>, <code>failed</code>, <code>skipped</code>, <code>refused</code>, and <code>cached</code>.</li>
+<li>No matching tests exits <code>2</code>.</li>
+<li>A test file runs its own tests. A non-test file or symbol runs sibling <code>*_tests.blood</code> plus one-hop callers (<code>--all-reaching</code> or <code>BLOOD_TEST_ALL_REACHING=1</code> widens past 500 tests).</li>
+</ul>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -497,31 +460,30 @@
 <tbody>
 <tr>
 <td><code>-k TEXT</code>, <code>--exact</code></td>
-<td>Filter tests by name; <code>--exact</code> requires the whole name and pairs with <code>-k</code></td>
+<td>Filter by name (<code>--exact</code> pairs with <code>-k</code>)</td>
 </tr>
 <tr>
 <td><code>--list</code></td>
-<td>List matching tests without running them</td>
+<td>List matching tests without running</td>
 </tr>
 <tr>
 <td><code>--last</code></td>
-<td>Print the last report</td>
+<td>Print last report</td>
 </tr>
 <tr>
 <td><code>--failed</code></td>
-<td>Rerun only the last failures</td>
+<td>Rerun only last failures</td>
 </tr>
 <tr>
 <td><code>--slowest N</code></td>
-<td>List the N slowest tests</td>
+<td>List N slowest tests</td>
 </tr>
 <tr>
 <td><code>--tag A,B</code>, <code>--skip-tag A</code></td>
-<td>Select or exclude tagged tests</td>
+<td>Include or exclude tags</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>--failed</code> is the fast way to iterate after a red run: fix one failure, rerun only the failures, and keep the rest of the suite untouched. <code>--slowest N</code> shows which tests dominate the run when incremental selection is already working and the remaining cost is in a few slow cases.</p>
 <div class="callout callout--trap">
   <span class="callout__rule" aria-hidden="true"></span>
   <div>
@@ -530,37 +492,11 @@
 <path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
 <path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> A cold run is not an incremental run</span>
-    <p>The first run in a fresh checkout, after changing compiler versions, or after changing build options has nothing to reuse and does more work. Do not judge incremental behavior from a cold run, and do not clear the cache to &quot;reset&quot; a surprising result. Inspect the report counts and the targets you asked for first.</p>
+    <p>Fresh checkouts, new compiler versions, and changed build flags start cold. Check the report counts and targets before clearing anything.</p>
 
   </div>
 </div>
 <h2 id="bind-once-and-know-the-cache">Bind once and know the cache</h2>
-<p><code>blood load</code> binds a checkout to its store and checks the workspace. <code>blood load --stage-only .</code> stages files without checking, which is useful when you want to set up a checkout and then choose your own checks. <code>blood load .</code> checks the whole workspace up front. After that, commands pick up source edits automatically. <code>--read-only-store</code> turns that automatic synchronization off and refuses changed files; it needs an accepted head, so run <code>blood check</code> first if Blood reports <code>--read-only-store needs an accepted head</code>.</p>
-<p>Since v0.0.23, the cache lives outside the checkout:</p>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Platform</th>
-<th scope="col">Default cache root</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Linux</td>
-<td><code>$XDG_CACHE_HOME/blood</code> or <code>~/.cache/blood</code></td>
-</tr>
-<tr>
-<td>macOS</td>
-<td><code>$XDG_CACHE_HOME/blood</code> or <code>~/.cache/blood</code></td>
-</tr>
-<tr>
-<td>Windows</td>
-<td><code>%LOCALAPPDATA%\blood\cache</code></td>
-</tr>
-</tbody>
-</table></div></div>
-<p><code>BLOOD_CACHE_DIR</code> overrides the cache root; it must be an absolute path without <code>..</code> and outside the checkout. <code>--db DIR</code> or <code>BLOOD_DB</code> points at another store. Inside the cache, <code>v1/ws/&lt;key&gt;/f&lt;format&gt;/</code> holds one checkout's store, including check results and compiled code. Your project gains no <code>.blood</code> directory, and old <code>.blood/store*</code> folders are unused: <code>rm -rf .blood</code> no longer clears anything. To clear a store, delete its <code>&lt;key&gt;/</code> folder or <code>v1/ws/</code>.</p>
-<p>Blood prunes the cache automatically: once it is over 10 GiB it trims to 85 percent, oldest first. <code>BLOOD_CACHE_MAX_GB</code> sets the limit as a whole number; <code>0</code>, <code>off</code>, or <code>none</code> disables automatic pruning. For manual control:</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -571,18 +507,41 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cache</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> prune</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cache</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> prune</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --max-gb</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 20</span></span></code></pre></div>
-</div><p>In CI, cache <code>BLOOD_CACHE_DIR</code> so <code>objs/</code> and <code>v1/pkgs/</code> survive between jobs; a fresh clone otherwise starts with an empty store. To keep a store across separate clones, set <code>BLOOD_DB</code> outside the checkout and restore it. The store is keyed by checkout and build format, so flags that select a different build format do not share stored work. <code>--frozen</code> is the reproducible CI mode: locked, offline, and caching enabled.</p>
-<h2 id="habits-that-keep-builds-fast">Habits that keep builds fast</h2>
-<p>Keep the store warm and make small asks:</p>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> load</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --stage-only</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> .</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">              # stage without checking</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> load</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> .</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                           # stage and check whole workspace</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cache</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> prune</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">            # inspect eligible entries</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cache</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> prune</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --max-gb</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 20</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">          # trim to 20 GiB</span></span></code></pre></div>
+</div><div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Platform</th>
+<th scope="col">Default cache root</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux / macOS</td>
+<td><code>$XDG_CACHE_HOME/blood</code> or <code>~/.cache/blood</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%LOCALAPPDATA%\blood\cache</code></td>
+</tr>
+</tbody>
+</table></div></div>
 <ul>
-<li>Check the changed file or symbol, not the whole workspace, while iterating.</li>
-<li>Run the smallest test target that covers the edit; use <code>-k</code>, <code>--exact</code>, and <code>--list</code> to narrow it.</li>
-<li>Keep interfaces stable during long editing sessions. A body edit reuses caller checks; a signature edit rechecks direct callers and reruns more tests.</li>
-<li>Keep the toolchain and build flags stable between routine runs so stored results match the work you are doing.</li>
-<li>Use <code>--failed</code> to repair failures, <code>--slowest N</code> to find expensive tests, and <code>--last</code> to re-read a report without running anything.</li>
-<li>Prune the cache instead of deleting it. A warm store is the speedup.</li>
+<li>Store lives outside the checkout under <code>v1/ws/&lt;key&gt;/f&lt;format&gt;/</code> (no <code>.blood/</code> folder; <code>rm -rf .blood</code> clears nothing).</li>
+<li>Override with <code>BLOOD_CACHE_DIR</code> (absolute, no <code>..</code>, outside checkout) or <code>--db DIR</code> / <code>BLOOD_DB</code>.</li>
+<li>Auto-prunes to 85% above 10 GiB (<code>BLOOD_CACHE_MAX_GB=N</code>, or <code>0</code>/<code>off</code>/<code>none</code>).</li>
+<li><code>--read-only-store</code> refuses disk changes (needs an accepted head from <code>blood check</code>).</li>
+<li>CI: cache <code>BLOOD_CACHE_DIR</code> (<code>objs/</code>, <code>v1/pkgs/</code>) and pass <code>--frozen</code> (locked, offline, cached).</li>
+</ul>
+<h2 id="habits-that-keep-builds-fast">Habits that keep builds fast</h2>
+<ul>
+<li>Check the changed file or symbol while iterating; keep interfaces stable during long edits.</li>
+<li>Narrow tests with <code>-k</code>, <code>--exact</code>, <code>--list</code>, and <code>--failed</code>; spot slow cases with <code>--slowest N</code>.</li>
+<li>Keep toolchain and build flags consistent so stored results match.</li>
+<li>Prune the cache instead of deleting it.</li>
 </ul>
 <div class="callout callout--note">
   <span class="callout__rule" aria-hidden="true"></span>
@@ -591,8 +550,8 @@
 <path d="M12 11.5V16.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 7.51L12.01 7.49889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> Store details for compiler work</span>
-    <p>Compiler and standard-library work adds a few rules: stage with <code>blood load --stage-only .</code>, run <code>blood check PATH</code> and <code>blood lint PATH</code> on what you changed, and prefer <code>--read-only-store</code> once a head is accepted. The <a href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">Blood repository</a> documents the per-stage commands, cache directories, and debug flags such as <code>--trace</code>, <code>--replay</code>, and <code>--engine vm</code> for tests.</p>
+</svg> Compiler work</span>
+    <p>Stage with <code>blood load --stage-only .</code>, run <code>blood check PATH</code> / <code>blood lint PATH</code>, and use <code>--read-only-store</code> once a head is accepted. See the <a href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">Blood repo</a> for <code>--trace</code>, <code>--replay</code>, and <code>--engine vm</code>.</p>
 
   </div>
 </div>
@@ -605,29 +564,29 @@
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">Predict the recheck</h3>
-  <p>You have a package with <code>src/receipt.blood</code> and <code>src/receipt_tests.blood</code> from above. Predict what Blood reuses and what it reruns in each case, and write the command you would run first:</p>
+  <p>Predict what Blood reuses/reruns and the first command to run for each change to <code>src/receipt.blood</code> and <code>src/receipt_tests.blood</code>:</p>
 <ol>
-<li>You change the calculation inside <code>with_tax</code> and update its test expectation.</li>
-<li>You add a <code>rate: u64</code> parameter to <code>with_tax</code> and update the callers.</li>
-<li>You add a new test to <code>src/receipt_tests.blood</code> without touching <code>receipt.blood</code>.</li>
-<li>A CI job restores <code>BLOOD_CACHE_DIR</code> from the previous run and runs <code>blood test</code>.</li>
+<li>Change the formula inside <code>with_tax</code> and update its test.</li>
+<li>Add a <code>rate: u64</code> parameter to <code>with_tax</code> and update callers.</li>
+<li>Add a new test to <code>src/receipt_tests.blood</code> only.</li>
+<li>CI restores <code>BLOOD_CACHE_DIR</code> and runs <code>blood test</code>.</li>
 </ol>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Show the answers</summary>
   <div class="exercise__answer"><ol>
-<li>Body edit: <code>with_tax</code> is checked again, callers keep their earlier type checks, and the tests that reach <code>with_tax</code> rerun. Start with <code>blood check src/receipt.blood</code> then <code>blood test src/receipt_tests.blood</code>.</li>
-<li>Interface edit: direct callers of <code>with_tax</code> are rechecked, and affected tests rerun. Inspect the blast radius with <code>blood show --callers demo.with_tax</code>, then run <code>blood check src/receipt.blood</code> and <code>blood test</code>.</li>
-<li>A new test needs no callers rechecked. Run <code>blood test src/receipt_tests.blood</code>; the new test executes and unchanged tests can be served from the store.</li>
-<li>With a restored cache, the run starts warm and can reuse checks and unchanged test results. Without the cache variable, the restore is ignored and the run starts cold.</li>
+<li>Body edit: <code>with_tax</code> rechecked, callers reused, reaching tests rerun. Run <code>blood check src/receipt.blood</code> then <code>blood test src/receipt_tests.blood</code>.</li>
+<li>Interface edit: direct callers rechecked, affected tests rerun. Run <code>blood show --callers demo.with_tax</code>, <code>blood check src/receipt.blood</code>, then <code>blood test</code>.</li>
+<li>No caller rechecks. Run <code>blood test src/receipt_tests.blood</code>; new test runs, unchanged tests may hit cache.</li>
+<li>Starts warm and reuses checks/tests. Without <code>BLOOD_CACHE_DIR</code>, the run starts cold.</li>
 </ol>
 </div>
 </details>
 
 </div>
-<h2 id="what-comes-next">What comes next</h2>
-<p>You now know how to keep a Blood workspace warm, decide which command covers a change, and read what the runner did. Continue with <a href="tasks-structured-scopes.html">Tasks and structured scopes</a> to see how <code>std.tasks</code> runs work concurrently, or return to <a href="tour-the-toolchain.html">Tour the toolchain</a> for the full command set. For a project that ties these habits together, see the <a href="capstone-cli.html">command-line capstone</a>.</p>
+<h2 id="next">Next</h2>
+<p>Continue with <a href="tasks-structured-scopes.html">Tasks and structured scopes</a>, <a href="tour-the-toolchain.html">Tour the toolchain</a>, or the <a href="capstone-cli.html">command-line capstone</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -659,12 +618,12 @@
 <aside class="toc" aria-label="On this page">
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
-      <li><a class="toc__link" href="#how-a-body-edit-differs-from-an-interface-edit">How a body edit differs from an interface edit</a></li>
+      <li><a class="toc__link" href="#body-edit-vs-interface-edit">Body edit vs. interface edit</a></li>
       <li><a class="toc__link" href="#check-the-smallest-surface-first">Check the smallest surface first</a></li>
       <li><a class="toc__link" href="#reading-incremental-test-runs">Reading incremental test runs</a></li>
       <li><a class="toc__link" href="#bind-once-and-know-the-cache">Bind once and know the cache</a></li>
       <li><a class="toc__link" href="#habits-that-keep-builds-fast">Habits that keep builds fast</a></li>
-      <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
+      <li><a class="toc__link" href="#next">Next</a></li>
   </ul>
 </aside>
 <!-- End: On This Page Rail -->

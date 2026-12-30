@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"First-party packages and libraries","description":"Discover the batteries-included packages for HTTP, SQL, native UI, TUIs, logging, metrics, regex, data formats, and verification.","url":"https://blood-handbook.habibhadi.com/lessons/first-party-packages.html","dateModified":"2026-12-30","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"First-party packages and libraries","description":"Discover the batteries-included packages for HTTP, SQL, native UI, TUIs, logging, metrics, regex, data formats, and verification.","url":"https://blood-handbook.habibhadi.com/lessons/first-party-packages.html","dateModified":"2026-12-30","timeRequired":"PT4M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Packages and the standard library","item":"https://blood-handbook.habibhadi.com/#part-packages-std"},{"@type":"ListItem","position":3,"name":"First-party packages and libraries","item":"https://blood-handbook.habibhadi.com/lessons/first-party-packages.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 9 min read</span>
+</svg> About 4 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,10 +353,8 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>Blood ships a large set of first-party packages in the same repository as the compiler, covering data formats, compression, databases, networking, native interfaces, text processing, graphics, math, verification, and logging. They are ordinary packages: you add one with <code>blood pkg add NAME</code>, inspect it with <code>blood map</code>, and grant it capabilities through your manifest.</p>
-<p>This lesson maps the catalog by area, shows how to search and preview a package before editing your manifest, and walks small examples taken from package READMEs. Not every package is equally mature: entries marked <code>early</code> have had less testing and change more often, and the cryptography and TLS packages are unaudited.</p>
-<h2 id="discover-packages-before-you-add-them">Discover packages before you add them</h2>
-<p>The catalog is built into the compiler, so discovery works offline and outside any project:</p>
+<p>Blood ships first-party packages covering data formats, compression, databases, networking, text, UI, graphics, math, and verification. Add them with <code>blood pkg add NAME</code>.</p>
+<h2 id="discover-packages-offline">Discover packages offline</h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -368,645 +366,19 @@
 </svg></span></button>
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> search</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toml</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> search</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> add</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toml</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span></span></code></pre></div>
-</div><p><code>blood pkg search [QUERY...]</code> searches the offline catalog; omit the query to list everything. <code>blood pkg add NAME --dry-run</code> previews the exact change: it prints the dependency it would add, any <code>--caps</code>, <code>--allow-ffi</code>, or <code>--allow-callback</code> flags, and any <code>Grant</code> lines your manifest still needs, without editing files. After adding a package, <code>blood map --docs 'toml.*'</code> shows its public API, and <code>blood pkg info toml</code> reports what the lockfile and workspace know about it. Every <code>pkg/&lt;name&gt;/</code> folder also has a README with usage notes and limits.</p>
-<p>Three markers matter when reading the catalog:</p>
-<ul>
-<li><code>early</code>: less tested, with more bugs and changes expected. Do not assume it is stable.</li>
-<li><code>workspace-only</code>: cannot be fetched as an external <code>.Blood</code> dependency. This applies to <code>jni</code>, <code>objc</code>, <code>bsqlite.cabi</code>, and <code>watch.cabi</code>.</li>
-<li>Authority: <code>pure</code> means the package needs no capabilities or FFI; a caps list such as <code>Clock</code>, <code>Fs</code>, <code>Net</code> shows what it needs; <code>ffi</code> marks a package with its own <code>ffi:</code> block; <code>ffi (via dep)</code> marks a wrapper that forwards a dependency's native service.</li>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> add</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toml</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --docs</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'toml.*'</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> info</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toml</span></span></code></pre></div>
+</div><ul>
+<li><code>early</code>: less tested, API may change.</li>
+<li><code>workspace-only</code>: cannot be fetched externally (<code>jni</code>, <code>objc</code>, <code>bsqlite.cabi</code>, <code>watch.cabi</code>).</li>
+<li>Authority: <code>pure</code> (no caps/FFI), caps list (<code>Clock</code>, <code>Fs</code>, <code>Net</code>), <code>ffi</code> (own <code>ffi:</code> block), or <code>ffi (via dep)</code>.</li>
+<li>Already in <code>std</code> (no <code>pkg add</code>): <code>std.Redacted</code>, <code>std.sync.SingleFlight</code>, <code>std.tasks</code>, <code>std.tasks.SimClock</code>, <code>std.sim.SimClock</code>, <code>std.sys.Clock.{Test,Fixed}</code>, <code>std.sys.MemFs</code>, <code>std.Log</code>, <code>cli.Command</code>, <code>std.compress</code> (gzip, deflate, zstd), <code>std.json</code>, <code>std.url</code>, <code>std.SecureMap</code>.</li>
 </ul>
-<p>Some everyday tools are already in <code>std</code> and need no <code>pkg add</code>: <code>std.Redacted</code>, <code>std.sync.SingleFlight</code>, <code>std.tasks</code>, <code>std.tasks.SimClock</code> and <code>std.sim.SimClock</code>, <code>std.sys.Clock.{Test,Fixed}</code>, <code>std.sys.MemFs</code>, the <code>std.Log</code> service, <code>cli.Command</code>, <code>std.compress</code> (gzip, deflate, zstd), <code>std.json</code>, <code>std.url</code>, and <code>std.SecureMap</code>. The <a href="packages-dependencies-workspaces.html">packages lesson</a> explains capabilities, grants, and lockfiles; the <a href="std-tour.html">standard library tour</a> covers <code>std</code>.</p>
-<h2 id="data-formats-compression-and-databases">Data formats, compression, and databases</h2>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Data format</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>arrow</code> (early)</td>
-<td>Apache Arrow arrays, record batches, compute kernels, IPC files</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>cbor</code> (early)</td>
-<td>CBOR encoding and decoding</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>config</code></td>
-<td>Settings from <code>.env</code> and TOML, with secrets kept out of errors</td>
-<td><code>Env</code>, <code>Fs</code></td>
-</tr>
-<tr>
-<td><code>csv</code></td>
-<td>CSV and TSV reading and writing</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>gguf</code> (early)</td>
-<td>GGUF model headers, metadata, tensor tables</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>mermaid</code></td>
-<td>Mermaid diagrams laid out and exported as SVG</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>msgpack</code> (early)</td>
-<td>MessagePack encoding and decoding</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>parquet</code> (early)</td>
-<td>Reads and writes Parquet</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>pdf</code></td>
-<td>Reads, splits, merges PDFs, extracts raw text</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>proto</code>, <code>proto.gen</code></td>
-<td>Protobuf encoding, decoding, code generation</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>semver</code> (early)</td>
-<td>Semantic versions and requirements</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>toml</code></td>
-<td>Parses, edits, and formats TOML, keeping comments</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>xml</code></td>
-<td>Scans XML 1.0 a chunk at a time</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>yaml</code> (early)</td>
-<td>Parses and writes YAML 1.2.2</td>
-<td>pure</td>
-</tr>
-</tbody>
-</table></div></div>
-<p>Markdown and HTML are covered in the text table below.</p>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Compression and archives</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>brotli</code></td>
-<td>Brotli codec</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>lz4</code> (early)</td>
-<td>LZ4 blocks and frames</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>snappy</code> (early)</td>
-<td>Snappy blocks and frames</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>tar</code></td>
-<td>tar archives (USTAR, PAX, GNU)</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>xz</code> (early)</td>
-<td>XZ and LZMA2</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>zip</code></td>
-<td>ZIP archives</td>
-<td>pure</td>
-</tr>
-</tbody>
-</table></div></div>
-<p>Gzip, Deflate, and Zstandard are already in <code>std.compress</code>.</p>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Database</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bsqlite</code></td>
-<td>Reads and writes SQLite 3 files, plus C and Wasm bindings</td>
-<td><code>Clock</code>, <code>Fs</code>, <code>Random</code>, <code>Stdio</code></td>
-</tr>
-<tr>
-<td><code>bsqlite.cabi</code></td>
-<td>SQLite C ABI exports</td>
-<td>workspace-only, <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>kv</code></td>
-<td>Embedded key-value store</td>
-<td><code>Fs</code></td>
-</tr>
-<tr>
-<td><code>pg</code></td>
-<td>PostgreSQL client</td>
-<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>Random</code></td>
-</tr>
-<tr>
-<td><code>redis</code> (early)</td>
-<td>Redis client</td>
-<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>Random</code></td>
-</tr>
-<tr>
-<td><code>sql</code></td>
-<td>One interface for SQL databases on <code>bsqlite</code> or <code>pg</code>, with <code>@derive(sql.Row)</code></td>
-<td><code>Clock</code></td>
-</tr>
-<tr>
-<td><code>sql.sqlite</code></td>
-<td><code>sql</code> wired to <code>bsqlite</code></td>
-<td><code>Clock</code>, <code>Fs</code>, <code>Random</code>, <code>Stdio</code></td>
-</tr>
-<tr>
-<td><code>sql.pg</code></td>
-<td><code>sql</code> wired to <code>pg</code></td>
-<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>Random</code></td>
-</tr>
-</tbody>
-</table></div></div>
-<p>The typed SQL layer is shown in the <a href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">repository README</a>, and the <a href="capstone-json-api.html">JSON API capstone</a> builds a tested service with SQL persistence.</p>
-<h2 id="networking-tracing-text-and-interfaces">Networking, tracing, text, and interfaces</h2>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Networking and monitoring</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>http</code></td>
-<td>HTTP/1.1 and HTTP/2 clients and servers, routing, OpenAPI, SSE, WebSockets</td>
-<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>Process</code>, <code>Random</code>, <code>Scheduler</code></td>
-</tr>
-<tr>
-<td><code>http.tls</code></td>
-<td>HTTPS for <code>http</code> clients</td>
-<td>same caps; TLS is unaudited</td>
-</tr>
-<tr>
-<td><code>http.h3</code> (early)</td>
-<td>HTTP/3 over <code>quic</code></td>
-<td>networking caps plus <code>ffi</code> via dep</td>
-</tr>
-<tr>
-<td><code>grpc</code></td>
-<td>gRPC clients and servers</td>
-<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>Process</code>, <code>Random</code>, <code>Scheduler</code></td>
-</tr>
-<tr>
-<td><code>jsonrpc</code> (early)</td>
-<td>JSON-RPC 2.0 messages, clients, servers</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>mcp</code>, <code>mcp.client</code>, <code>mcp.events</code>, <code>mcp.http</code>, <code>mcp.oauth</code>, <code>mcp.process</code>, <code>mcp.skills</code>, <code>mcp.stdio</code>, <code>mcp.tasks</code>, <code>mcp.testing</code> (early)</td>
-<td>MCP server, client, and extensions</td>
-<td>pure except <code>mcp.http</code> (networking caps), <code>mcp.process</code> (<code>Clock</code>, <code>Process</code>), <code>mcp.stdio</code> (<code>Stdio</code>)</td>
-</tr>
-<tr>
-<td><code>quic</code> (early)</td>
-<td>QUIC through ngtcp2 and OpenSSL</td>
-<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>tls</code>, <code>tls.io</code></td>
-<td>TLS 1.3 and certificate checks; only <code>tls.io</code> uses sockets</td>
-<td><code>Fs</code>; <code>tls.io</code> adds <code>Net</code></td>
-</tr>
-<tr>
-<td><code>tls.awslc</code> (early)</td>
-<td>AWS-LC <code>tls.Tls</code></td>
-<td><code>Fs</code>, <code>Random</code>, <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>jwt</code> (early)</td>
-<td>Signs and verifies JSON Web Tokens</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>otel</code> (early)</td>
-<td>OpenTelemetry tracing and codecs</td>
-<td><code>Clock</code>, <code>Env</code>, <code>Random</code></td>
-</tr>
-<tr>
-<td><code>otel.grpc</code>, <code>otel.http</code> (early)</td>
-<td>OTLP export; <code>otel.http</code> also provides a <code>std.Log</code> sink</td>
-<td><code>otel.grpc</code>: <code>Clock</code>, <code>Env</code>, <code>Fs</code>, <code>Net</code>, <code>Process</code>, <code>Random</code>, <code>Scheduler</code>; <code>otel.http</code> adds <code>Stdio</code></td>
-</tr>
-<tr>
-<td><code>metrics</code> (early)</td>
-<td>Prometheus counters, gauges, histograms</td>
-<td>pure</td>
-</tr>
-</tbody>
-</table></div></div>
-<p><code>http</code> is covered by the <a href="capstone-json-api.html">JSON API capstone</a> and the <a href="capstone-web-framework.html">web framework capstone</a>.</p>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Text and markup</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ansi</code></td>
-<td>Finds terminal control sequences in text</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>diff</code></td>
-<td>Diffs, patches, three-way merges</td>
-<td><code>ffi</code></td>
-</tr>
-<tr>
-<td><code>fuzzy</code></td>
-<td>Scored fuzzy matching for pickers</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>grammar</code></td>
-<td>Constrains model output to a JSON Schema, regex, or EBNF grammar</td>
-<td><code>ffi</code></td>
-</tr>
-<tr>
-<td><code>html</code> (early)</td>
-<td>Entities, escaping, sealed HTML/CSS/JS/URL types</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>md</code></td>
-<td>Markdown and GFM to HTML or terminal text</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>regex</code></td>
-<td>Regular expressions, splitters, captures, PCRE engine</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>syntax</code></td>
-<td>Fast lexer for highlighting ten languages</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>text.font</code> (early)</td>
-<td>TrueType and OpenType parser</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>tree_sitter</code></td>
-<td>Runs Tree-sitter grammars with incremental edits</td>
-<td><code>Random</code></td>
-</tr>
-</tbody>
-</table></div></div>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Interface and terminal</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>ui</code></td>
-<td>Native windows on macOS, Linux, Windows, iOS, Android, and the web</td>
-<td><code>ffi</code></td>
-</tr>
-<tr>
-<td><code>ui.app</code></td>
-<td>Runs a desktop <code>ui</code> app</td>
-<td><code>ffi</code> via dep</td>
-</tr>
-<tr>
-<td><code>ui.desktop</code></td>
-<td>File dialogs, links, dock badges, notifications</td>
-<td><code>ffi</code></td>
-</tr>
-<tr>
-<td><code>ui.terminal</code></td>
-<td>Terminal pane for <code>ui</code></td>
-<td>networking caps plus <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>ui.android</code>, <code>ui.web</code></td>
-<td>Android and browser hosts</td>
-<td><code>ffi</code> via dep; <code>ui.web</code> pure</td>
-</tr>
-<tr>
-<td><code>tui</code></td>
-<td>Full-screen and inline terminal apps</td>
-<td><code>Env</code>, <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>terminal</code></td>
-<td>Terminal screens, input decoding, drawing under <code>tui</code></td>
-<td><code>Env</code>, <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>vt</code></td>
-<td>Terminal emulator without a window</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>pty</code></td>
-<td>Starts programs in a pseudo-terminal</td>
-<td><code>ffi</code></td>
-</tr>
-<tr>
-<td><code>ui.authority</code>, <code>ui.doc</code>, <code>ui.handoff</code>, <code>ui.render_plan</code>, <code>ui.tokens</code></td>
-<td>Parts <code>ui</code> and <code>tui</code> are built from</td>
-<td>pure</td>
-</tr>
-</tbody>
-</table></div></div>
-<p>The <a href="capstone-native-ui.html">native UI and terminal capstone</a> combines <code>ui</code>, <code>tui</code>, and <code>terminal</code>.</p>
-<h2 id="graphics-math-crypto-systems-and-time">Graphics, math, crypto, systems, and time</h2>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Graphics, audio, and time</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>audio</code>, <code>audio.sfx</code></td>
-<td>Sound synthesis, scores, ready-made effects</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>color</code></td>
-<td>Color spaces, corrections, <code>.cube</code> LUTs</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>ffv1</code> (early)</td>
-<td>Reads and writes FFV1 lossless video frames</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>flac</code> (early)</td>
-<td>Reads and writes FLAC audio</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>gpu</code></td>
-<td>Building blocks for GPU hosts with a simulator for tests</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>image</code>, <code>image.cabi</code></td>
-<td>Decodes, resizes, encodes images; also from C and Wasm</td>
-<td>pure; <code>image.cabi</code> uses <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>materials</code></td>
-<td>Twenty OpenPBR materials and procedural surfaces</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>motion</code></td>
-<td>Springs, easing curves, sequences</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>noise</code></td>
-<td>Seeded procedural noise</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>shader</code></td>
-<td>WGSL fragment shaders that also run on the CPU</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>svg</code></td>
-<td>Parses SVG and draws it on the CPU</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>time</code></td>
-<td>Time zones</td>
-<td><code>Fs</code></td>
-</tr>
-<tr>
-<td><code>timeline</code></td>
-<td>Frame and shutter timing for video</td>
-<td>pure</td>
-</tr>
-</tbody>
-</table></div></div>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Collections, numbers, and crypto</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bitmap</code> (early)</td>
-<td>Roaring bitmaps</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>blas</code>, <code>blas.cblas</code> (early)</td>
-<td>Vector and matrix routines in Blood or on Accelerate/OpenBLAS</td>
-<td>pure; <code>blas.cblas</code> uses <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>cache</code> (early)</td>
-<td>Bounded LRU/TinyLFU caches with TTL/TTI and single-flight loading</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>decimal</code> (early)</td>
-<td>Exact decimal arithmetic for money</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>graph</code> (early)</td>
-<td>Graphs, traversals, shortest paths</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>kmeans</code></td>
-<td>k-means clustering</td>
-<td><code>Scheduler</code></td>
-</tr>
-<tr>
-<td><code>math</code>, <code>math.tex</code></td>
-<td>2D/3D vectors, matrices, quaternions; LaTeX math layout</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>pool</code></td>
-<td>Bounded pools for connections and resources</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>ratelimit</code> (early)</td>
-<td>Token-bucket and GCRA rate limits</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>rational</code> (early)</td>
-<td>Exact fractions</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>schedule</code></td>
-<td>Retry/repeat schedules: backoff, jitter, 5-field cron</td>
-<td><code>Clock</code></td>
-</tr>
-<tr>
-<td><code>sketch</code> (early)</td>
-<td>Bloom/cuckoo filters, HyperLogLog, Count-Min, KLL</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>trie</code> (early)</td>
-<td>Radix tries and IP routing tables</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>uint</code> (early)</td>
-<td>128, 256, 512-bit unsigned integers</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>crypto</code>, <code>crypto.awslc</code> (early)</td>
-<td>Swappable <code>Crypto</code> service; AWS-LC and Argon2 implementation</td>
-<td>pure; <code>crypto.awslc</code> uses <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>bls</code>, <code>kzg</code>, <code>merkle</code>, <code>secp256k1</code> (early)</td>
-<td>BLS12-381, KZG commitments, Merkle proofs, ECDSA recovery</td>
-<td>pure or <code>ffi</code></td>
-</tr>
-</tbody>
-</table></div></div>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Systems, tools, and verification</th>
-<th scope="col">Purpose</th>
-<th scope="col">Needs or notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>abi</code></td>
-<td>C, Metal, WGSL, HLSL headers from Blood structs</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>binfmt</code></td>
-<td>ELF, Mach-O, PE, archives, DWARF line tables</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>blood_core</code></td>
-<td>Shared types for assets, snapshots, caches</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>git</code>, <code>git.config</code> (early)</td>
-<td>Reads local Git repositories; lexes config bytes</td>
-<td><code>Env</code>, <code>Fs</code>; <code>git.config</code> pure</td>
-</tr>
-<tr>
-<td><code>jni</code> (early, workspace-only)</td>
-<td>Java Native Interface bindings</td>
-<td><code>ffi</code></td>
-</tr>
-<tr>
-<td><code>objc</code> (workspace-only)</td>
-<td>Objective-C interop</td>
-<td><code>ffi</code></td>
-</tr>
-<tr>
-<td><code>lua</code> (early)</td>
-<td>Sandboxed Lua 5.1 interpreter</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>log</code></td>
-<td>Where <code>std.Log</code> output goes: stderr, files, memory</td>
-<td><code>Clock</code>, <code>Env</code>, <code>Fs</code>, <code>Stdio</code></td>
-</tr>
-<tr>
-<td><code>verify</code></td>
-<td>Property tests, model checking, linearizability, simulation</td>
-<td>pure</td>
-</tr>
-<tr>
-<td><code>walk</code></td>
-<td>Walks directories following <code>.gitignore</code></td>
-<td><code>Env</code>, <code>Fs</code>, <code>ffi</code></td>
-</tr>
-<tr>
-<td><code>watch</code>, <code>watch.cabi</code></td>
-<td>Watches a directory tree; also from C</td>
-<td><code>Clock</code>, <code>Env</code>, <code>Fs</code>, <code>ffi</code>; <code>watch.cabi</code> is workspace-only</td>
-</tr>
-</tbody>
-</table></div></div>
-<div class="callout callout--trap">
-  <span class="callout__rule" aria-hidden="true"></span>
-  <div>
-    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
-<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
-<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> Cryptography and TLS are unaudited</span>
-    <p><code>std.crypto</code>, BLAKE3 in <code>std.hash</code>, and the packages <code>bls</code>, <code>kzg</code>, <code>merkle</code>, <code>secp256k1</code>, <code>tls</code>, <code>tls.io</code>, and anything built on them such as <code>jwt</code> are early pre-alpha and unaudited. <code>pkg/tls</code> implements TLS 1.3 only and does not check certificate revocation. Do not use any of them in production.</p>
-
-  </div>
-</div>
-<h2 id="trying-a-package-from-its-readme">Trying a package from its README</h2>
-<p>Start with a small pure package such as <code>md</code>, which turns Markdown into HTML or terminal text with the same parser:</p>
+<h2 id="trying-a-package">Trying a package</h2>
 <div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">From pkg/md/README.md</span>
+    <span class="code-block__title">pkg/md</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1018,11 +390,9 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> html </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> md.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_html_with</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"# Notes"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> md.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Options</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">commonmark</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> tasks </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> md.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_html_with</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"- [x] Ship it"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> md.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Options</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">gfm</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> terminal </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> md.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_ansi</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"**Ready**"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 80</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span></code></pre></div>
-</div><p>Add it with <code>blood pkg add md</code>; because it is pure, no capability grants are needed. Use <code>md.Options.plain()</code>, <code>md.Options.commonmark()</code>, or <code>md.Options.gfm()</code> to choose the dialect independently of the HTML or ANSI output.</p>
-<p>For matching text without allocating a scanner per call, the <code>regex</code> README compiles a splitter once:</p>
-<div class="code-block">
+</div><div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">From pkg/regex/README.md</span>
+    <span class="code-block__title">pkg/regex</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1034,11 +404,9 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> word </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> regex.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">pattern</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">\\</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">s+|</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">\\</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">p{L}+|[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">\\</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">s</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">\\</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">S]"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> regex.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">ascii</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    regex.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">scanner</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">word</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p><code>blood pkg add regex</code> adds a pure package. Its README also covers the whole-input <code>Matcher</code>, ordered <code>Pike</code> captures, and the separate PCRE engine for backreferences and lookaround.</p>
-<p>CSV is similarly pure and works on bytes. The following fragment from the <code>csv</code> README sits inside a function with <code>data</code> in scope and returns TSV in <code>out</code>:</p>
-<div class="code-block">
+</div><div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">From pkg/csv/README.md</span>
+    <span class="code-block__title">pkg/csv</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1053,7 +421,371 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">while</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> cur.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">next_record</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">data</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> opts</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rec</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> is</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Some</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">fields </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">>=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> csv.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">write_record</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rec</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> csv.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Options</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">tsv</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>After adding any package, check your work with <code>blood check</code> and, once you write a test, <code>blood test</code>. Packages that need capabilities, FFI, or transitive grants print the exact flags and <code>Grant</code> lines during <code>blood pkg add</code>; add those grants first and rerun the command.</p>
+</div><p>All three above are pure (<code>caps: []</code>). Run <code>blood check</code> and <code>blood test</code> after adding a package.</p>
+<h2 id="data-formats-compression-and-databases">Data formats, compression, and databases</h2>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Data format</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>arrow</code> (early)</td>
+<td>Arrow arrays, batches, compute kernels, IPC</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>cbor</code> (early)</td>
+<td>CBOR codec</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>config</code></td>
+<td><code>.env</code> and TOML settings (redacts secrets)</td>
+<td><code>Env</code>, <code>Fs</code></td>
+</tr>
+<tr>
+<td><code>csv</code></td>
+<td>CSV and TSV reader/writer</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>gguf</code> (early)</td>
+<td>GGUF model headers, metadata, tensors</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>mermaid</code></td>
+<td>Mermaid diagram layout to SVG</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>msgpack</code> (early)</td>
+<td>MessagePack codec</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>parquet</code> (early)</td>
+<td>Parquet reader/writer</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>pdf</code></td>
+<td>Read, split, merge PDFs, extract text</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>proto</code>, <code>proto.gen</code></td>
+<td>Protobuf codec and codegen</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>semver</code> (early)</td>
+<td>Semantic versions and requirements</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>toml</code></td>
+<td>Parse, edit, format TOML (keeps comments)</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>xml</code></td>
+<td>Streaming XML 1.0 scanner</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>yaml</code> (early)</td>
+<td>YAML 1.2.2 reader/writer</td>
+<td>pure</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Compression / archive</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>brotli</code>, <code>tar</code>, <code>zip</code></td>
+<td>Brotli, tar (USTAR/PAX/GNU), ZIP</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>lz4</code>, <code>snappy</code>, <code>xz</code> (early)</td>
+<td>LZ4, Snappy, XZ/LZMA2</td>
+<td>pure</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Database</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bsqlite</code></td>
+<td>SQLite 3 files + C/Wasm bindings</td>
+<td><code>Clock</code>, <code>Fs</code>, <code>Random</code>, <code>Stdio</code></td>
+</tr>
+<tr>
+<td><code>bsqlite.cabi</code></td>
+<td>SQLite C ABI exports</td>
+<td>workspace-only, <code>ffi</code></td>
+</tr>
+<tr>
+<td><code>kv</code></td>
+<td>Embedded key-value store</td>
+<td><code>Fs</code></td>
+</tr>
+<tr>
+<td><code>pg</code> / <code>redis</code> (early)</td>
+<td>PostgreSQL / Redis clients</td>
+<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>Random</code></td>
+</tr>
+<tr>
+<td><code>sql</code> / <code>sql.sqlite</code> / <code>sql.pg</code></td>
+<td>Unified SQL (<code>@derive(sql.Row)</code>)</td>
+<td><code>Clock</code> (+ backend caps)</td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 id="networking-text-and-ui">Networking, text, and UI</h2>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Networking / observability</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>http</code>, <code>http.tls</code>, <code>http.h3</code> (early)</td>
+<td>HTTP/1.1, HTTP/2, HTTPS, HTTP/3, SSE, WS</td>
+<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>Process</code>, <code>Random</code>, <code>Scheduler</code></td>
+</tr>
+<tr>
+<td><code>grpc</code></td>
+<td>gRPC clients and servers</td>
+<td>same networking caps</td>
+</tr>
+<tr>
+<td><code>jsonrpc</code> (early)</td>
+<td>JSON-RPC 2.0</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>mcp*</code> (early)</td>
+<td>MCP server, client, extensions</td>
+<td>pure except <code>mcp.http</code>, <code>mcp.process</code>, <code>mcp.stdio</code></td>
+</tr>
+<tr>
+<td><code>quic</code> (early)</td>
+<td>QUIC (ngtcp2 + OpenSSL)</td>
+<td><code>Clock</code>, <code>Fs</code>, <code>Net</code>, <code>ffi</code></td>
+</tr>
+<tr>
+<td><code>tls</code>, <code>tls.io</code>, <code>tls.awslc</code> (early)</td>
+<td>TLS 1.3 (unaudited)</td>
+<td><code>Fs</code> (+ <code>Net</code> / <code>Random</code>+<code>ffi</code>)</td>
+</tr>
+<tr>
+<td><code>jwt</code> (early)</td>
+<td>JWT signing/verification (unaudited)</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>otel*</code>, <code>metrics</code> (early)</td>
+<td>OpenTelemetry, Prometheus</td>
+<td><code>otel</code>: <code>Clock</code>, <code>Env</code>, <code>Random</code>; <code>metrics</code>: pure</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Text / markup</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ansi</code>, <code>fuzzy</code>, <code>md</code>, <code>regex</code>, <code>syntax</code></td>
+<td>ANSI, fuzzy search, Markdown, regex/PCRE, lexing</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>html</code>, <code>text.font</code> (early)</td>
+<td>Sealed HTML/CSS/JS/URL; TTF/OTF parser</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>diff</code>, <code>grammar</code></td>
+<td>Diffs/merges; schema/regex/EBNF constraints</td>
+<td><code>ffi</code></td>
+</tr>
+<tr>
+<td><code>tree_sitter</code></td>
+<td>Incremental Tree-sitter grammars</td>
+<td><code>Random</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">UI / terminal</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ui</code>, <code>ui.app</code>, <code>ui.desktop</code>, <code>ui.terminal</code>, <code>ui.android</code></td>
+<td>Native desktop/mobile windows</td>
+<td><code>ffi</code> / <code>ffi via dep</code></td>
+</tr>
+<tr>
+<td><code>ui.web</code>, <code>ui.authority</code>, <code>ui.doc</code>, <code>ui.handoff</code>, <code>ui.render_plan</code>, <code>ui.tokens</code></td>
+<td>Web host and headless UI core</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>tui</code>, <code>terminal</code>, <code>pty</code></td>
+<td>Terminal apps and PTYs</td>
+<td><code>ffi</code> (<code>Env</code> for <code>tui</code>/<code>terminal</code>)</td>
+</tr>
+<tr>
+<td><code>vt</code></td>
+<td>Headless terminal emulator</td>
+<td>pure</td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 id="graphics-math-crypto-and-systems">Graphics, math, crypto, and systems</h2>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Graphics / audio / time</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>audio</code>, <code>audio.sfx</code>, <code>color</code>, <code>gpu</code>, <code>image</code>, <code>materials</code>, <code>motion</code>, <code>noise</code>, <code>shader</code>, <code>svg</code>, <code>timeline</code></td>
+<td>Synthesis, color, GPU sim, images, shaders, SVG</td>
+<td>pure (<code>image.cabi</code> uses <code>ffi</code>)</td>
+</tr>
+<tr>
+<td><code>ffv1</code>, <code>flac</code> (early)</td>
+<td>Lossless video/audio</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>Time zones</td>
+<td><code>Fs</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Math / collections / crypto</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bitmap</code>, <code>cache</code>, <code>decimal</code>, <code>graph</code>, <code>ratelimit</code>, <code>rational</code>, <code>sketch</code>, <code>trie</code>, <code>uint</code> (early)</td>
+<td>Roaring, LRU/TinyLFU, decimal, graphs, rate limits, sketches, tries, bigints</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>blas</code>, <code>blas.cblas</code> (early)</td>
+<td>Vector/matrix routines</td>
+<td>pure / <code>ffi</code></td>
+</tr>
+<tr>
+<td><code>kmeans</code>, <code>math</code>, <code>math.tex</code>, <code>pool</code>, <code>schedule</code></td>
+<td>Clustering, 2D/3D math, pooling, cron/backoff</td>
+<td><code>kmeans</code>: <code>Scheduler</code>; <code>schedule</code>: <code>Clock</code></td>
+</tr>
+<tr>
+<td><code>crypto</code>, <code>crypto.awslc</code> (early)</td>
+<td>Swappable <code>Crypto</code> service</td>
+<td>pure / <code>ffi</code></td>
+</tr>
+<tr>
+<td><code>bls</code>, <code>kzg</code>, <code>merkle</code>, <code>secp256k1</code> (early)</td>
+<td>Pairing/KZG/Merkle/ECDSA (unaudited)</td>
+<td>pure or <code>ffi</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Systems / verification</th>
+<th scope="col">Purpose</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>abi</code>, <code>binfmt</code>, <code>blood_core</code>, <code>lua</code> (early), <code>verify</code></td>
+<td>Headers, ELF/Mach-O/PE, shared types, Lua 5.1, verification</td>
+<td>pure</td>
+</tr>
+<tr>
+<td><code>git</code>, <code>git.config</code> (early)</td>
+<td>Local Git reader / config lexer</td>
+<td><code>Env</code>, <code>Fs</code> (<code>git.config</code> pure)</td>
+</tr>
+<tr>
+<td><code>jni</code> (early), <code>objc</code></td>
+<td>Java / Objective-C interop</td>
+<td>workspace-only, <code>ffi</code></td>
+</tr>
+<tr>
+<td><code>log</code></td>
+<td><code>std.Log</code> sinks</td>
+<td><code>Clock</code>, <code>Env</code>, <code>Fs</code>, <code>Stdio</code></td>
+</tr>
+<tr>
+<td><code>walk</code>, <code>watch</code> (<code>watch.cabi</code> workspace-only)</td>
+<td><code>.gitignore</code> dir walk / file watching</td>
+<td><code>Fs</code>, <code>Env</code>, <code>ffi</code> (+ <code>Clock</code> for <code>watch</code>)</td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="callout callout--trap">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Cryptography and TLS are unaudited</span>
+    <p><code>std.crypto</code>, BLAKE3 in <code>std.hash</code>, <code>bls</code>, <code>kzg</code>, <code>merkle</code>, <code>secp256k1</code>, <code>tls</code>, <code>tls.io</code>, and <code>jwt</code> are unaudited pre-alpha code. <code>pkg/tls</code> is TLS 1.3 only without revocation checking; do not use them in production.</p>
+
+  </div>
+</div>
 <div class="exercise">
   <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
@@ -1063,7 +795,7 @@
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">Preview a JSON-RPC dependency without editing files</h3>
-  <p>You want JSON-RPC messages in a service but have not decided to adopt an early package. Find the package in the offline catalog and preview the manifest change without modifying files. Then add it and list its public signatures.</p>
+  <p>Search for <code>jsonrpc</code>, preview the manifest change with <code>--dry-run</code>, add it, list its public API, and check the project.</p>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1083,13 +815,13 @@
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> add</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> jsonrpc</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --docs</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'jsonrpc.*'</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span></span></code></pre></div>
-</div><p><code>jsonrpc</code> is a pure package (<code>caps: []</code>), so the dry run should not ask for <code>--caps</code>, <code>--allow-ffi</code>, or a <code>Grant</code>. It is marked <code>(early)</code> in the catalog, so review its README and tests before depending on it in a project you intend to maintain.</p>
+</div><p><code>jsonrpc</code> is pure (<code>caps: []</code>) and marked <code>(early)</code>.</p>
 </div>
 </details>
 
 </div>
 <h2 id="what-comes-next">What comes next</h2>
-<p>You have the map of first-party packages and a repeatable way to discover, preview, and inspect them. Next, learn how to move projects between compiler releases in <a href="toolchain-versions-upgrades.html">toolchain versions, updates, and rewrites</a>, and apply the conventions in <a href="style-naming-structure.html">style, naming, and project structure</a>. For a full project that uses <code>http</code> and <code>sql</code>, continue with the <a href="capstone-json-api.html">JSON API capstone</a>.</p>
+<p>Continue with <a href="toolchain-versions-upgrades.html">toolchain versions, updates, and rewrites</a>, <a href="style-naming-structure.html">style, naming, and project structure</a>, or the <a href="capstone-json-api.html">JSON API capstone</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -1121,11 +853,11 @@
 <aside class="toc" aria-label="On this page">
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
-      <li><a class="toc__link" href="#discover-packages-before-you-add-them">Discover packages before you add them</a></li>
+      <li><a class="toc__link" href="#discover-packages-offline">Discover packages offline</a></li>
+      <li><a class="toc__link" href="#trying-a-package">Trying a package</a></li>
       <li><a class="toc__link" href="#data-formats-compression-and-databases">Data formats, compression, and databases</a></li>
-      <li><a class="toc__link" href="#networking-tracing-text-and-interfaces">Networking, tracing, text, and interfaces</a></li>
-      <li><a class="toc__link" href="#graphics-math-crypto-systems-and-time">Graphics, math, crypto, systems, and time</a></li>
-      <li><a class="toc__link" href="#trying-a-package-from-its-readme">Trying a package from its README</a></li>
+      <li><a class="toc__link" href="#networking-text-and-ui">Networking, text, and UI</a></li>
+      <li><a class="toc__link" href="#graphics-math-crypto-and-systems">Graphics, math, crypto, and systems</a></li>
       <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
   </ul>
 </aside>

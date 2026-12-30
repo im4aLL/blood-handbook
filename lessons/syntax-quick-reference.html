@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Syntax quick reference","description":"A compact reference for Blood syntax, declarations, types, ownership modes, effects, pattern matching, and loops.","url":"https://blood-handbook.habibhadi.com/lessons/syntax-quick-reference.html","dateModified":"2026-12-30","timeRequired":"PT12M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Syntax quick reference","description":"A compact reference for Blood syntax, declarations, types, ownership modes, effects, pattern matching, and loops.","url":"https://blood-handbook.habibhadi.com/lessons/syntax-quick-reference.html","dateModified":"2026-12-30","timeRequired":"PT6M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Reference","item":"https://blood-handbook.habibhadi.com/#part-reference"},{"@type":"ListItem","position":3,"name":"Syntax quick reference","item":"https://blood-handbook.habibhadi.com/lessons/syntax-quick-reference.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 12 min read</span>
+</svg> About 6 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,37 +353,36 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>This page compresses the Blood 0.0.27 language into lookup form: declaration syntax, types, ownership modes, effects, patterns, attributes, and the traps that produce most refusals. Use it beside <code>blood guide language</code>, <code>blood guide ownership</code>, <code>blood guide effects</code>, <code>blood guide bytes</code>, and <code>blood guide naming</code>, which remain the long-form cards.</p>
-<p>Every signature here was checked against the compiler guides and <code>std</code> source in the repository. Blood is pre-alpha, so treat this as the 0.0.27 snapshot rather than a permanent contract.</p>
+<p>Compact Blood 0.0.27 lookup sheet covering syntax, types, ownership, effects, patterns, and common refusals. Pair with <code>blood guide language</code>, <code>ownership</code>, <code>effects</code>, <code>bytes</code>, and <code>naming</code>.</p>
 <h2 id="files-namespaces-and-visibility">Files, namespaces, and visibility</h2>
-<p>Each <code>.blood</code> file belongs to one package. <code>namespace a.b</code> applies from that line to the next <code>namespace</code> or the end of the file. There are no imports: reach another package or namespace with a qualified dot path (<code>p.thing</code>), and only <code>@prelude</code> items resolve bare (<code>Vec</code>, <code>Box</code>, <code>Option</code>, <code>Result</code>, <code>Map</code>, <code>Set</code>, <code>Ordering</code>, <code>NotFound</code>, <code>Eq</code>, <code>Copy</code>, <code>Shared</code>, <code>Mutex</code>, <code>Atomic</code>). Comments are <code>//</code> and <code>///</code> only; <code>/* */</code> is refused. Semicolons are optional, and canonical code omits them. Dot paths, never <code>::</code>.</p>
+<p>No imports; use dot paths (never <code>::</code>). Only <code>@prelude</code> names resolve bare (<code>Vec</code>, <code>Box</code>, <code>Option</code>, <code>Result</code>, <code>Map</code>, <code>Set</code>, <code>Ordering</code>, <code>NotFound</code>, <code>Eq</code>, <code>Copy</code>, <code>Shared</code>, <code>Mutex</code>, <code>Atomic</code>). Comments are <code>//</code> and <code>///</code> only (<code>/* */</code> is refused). Semicolons are optional.</p>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Declaration</th>
-<th scope="col">Meaning</th>
+<th scope="col">Visibility</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>pub</code> on an item or field</td>
-<td>Exported; other files and packages may use it</td>
+<td><code>pub</code></td>
+<td>Exported across files and packages</td>
 </tr>
 <tr>
-<td><code>priv</code> on an item</td>
-<td>Visible to its file and, by bare name, to other files of its namespace and package</td>
+<td><code>priv</code></td>
+<td>File + bare name in same namespace/package</td>
 </tr>
 <tr>
 <td><code>priv fn T.f</code></td>
-<td>Companion function visible only in its own file, even through <code>x.f()</code></td>
+<td>Own file only (even via <code>x.f()</code>)</td>
 </tr>
 <tr>
-<td>Bare item or field</td>
-<td>Public today; the planned rule makes bare items package-private, so write <code>pub</code> or <code>priv</code></td>
+<td>Bare item/field</td>
+<td>Public today; prefer explicit <code>pub</code>/<code>priv</code></td>
 </tr>
 <tr>
 <td><code>priv</code> field</td>
-<td>Readable only inside its package; construction, updates, patterns, writes, and <code>mut</code> borrows stay in the type's namespace</td>
+<td>Reads inside package; writes/patterns/<code>mut</code> in type's namespace</td>
 </tr>
 </tbody>
 </table></div></div>
@@ -399,21 +398,13 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> shop</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">cart</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">/// A line item.</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sku</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sku</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@derive</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Copy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Eq</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> enum</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Status</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Open</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Paid</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> at</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> enum</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Status</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Paid</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> at</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Line</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">l</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> l</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">qty </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">*</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
-</div><p>A <code>T.f</code> whose first parameter is <code>T</code> is a method, called <code>l.total()</code>. Constructors are named <code>T.new</code>, <code>T.from_*</code>, <code>T.with_*</code>, and resources open with <code>T.open</code>.</p>
-<h2 id="types-literals-and-variables">Types, literals, and variables</h2>
+</div><h2 id="types-literals-and-bindings">Types, literals, and bindings</h2>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -423,41 +414,45 @@
 </thead>
 <tbody>
 <tr>
-<td><code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code>, <code>i8</code>, <code>i16</code>, <code>i32</code>, <code>i64</code></td>
-<td>Fixed width; there is no <code>usize</code></td>
+<td><code>u8</code>..<code>u64</code>, <code>i8</code>..<code>i64</code></td>
+<td>Fixed width; no <code>usize</code></td>
 </tr>
 <tr>
 <td><code>f32</code>, <code>f64</code></td>
-<td><code>*</code> and <code>+</code> never fuse; call <code>std.f32.fma</code> or <code>std.f64.fma</code> for one rounding</td>
+<td>Never fuse; use <code>std.f32.fma</code> / <code>std.f64.fma</code></td>
 </tr>
 <tr>
 <td><code>bool</code>, <code>str</code></td>
-<td><code>str</code> is UTF-8 and occupies 24 bytes, with up to 23 bytes inline</td>
+<td><code>str</code> is UTF-8, 24 bytes (23 inline)</td>
 </tr>
 <tr>
 <td><code>[T; N]</code>, <code>[T]</code></td>
-<td>Fixed array and borrowed slice; auto-borrow from arrays, <code>str</code>, <code>Vec&lt;T&gt;</code>, <code>Bytes</code> to <code>[T]</code>/<code>[u8]</code> params</td>
+<td>Array &amp; slice; auto-borrow from arrays, <code>str</code>, <code>Vec</code>, <code>Bytes</code></td>
 </tr>
 <tr>
 <td><code>Vec&lt;T&gt;</code>, <code>Map&lt;K, V&gt;</code>, <code>Set&lt;T&gt;</code>, <code>Box&lt;T&gt;</code></td>
-<td><code>Vec</code> wraps a 24-byte <code>{ ptr, len, cap }</code> on 64-bit hosts; <code>Box&lt;T&gt;</code> is 8 bytes</td>
+<td><code>Vec</code>: 24 B <code>{ ptr, len, cap }</code>; <code>Box</code>: 8 B</td>
 </tr>
 <tr>
 <td><code>Option&lt;T&gt;</code>, <code>Result&lt;T, E&gt;</code></td>
-<td>Prelude enums built from <code>.Some(v)</code>/<code>.None</code> and <code>.Ok(v)</code>/<code>.Err(e)</code></td>
+<td><code>.Some(v)</code>/<code>.None</code>, <code>.Ok(v)</code>/<code>.Err(e)</code></td>
 </tr>
 <tr>
 <td><code>(A, B)</code>, <code>view T</code></td>
-<td>Tuple with <code>.0</code>/<code>.1</code>; <code>view T</code> is a read-only borrow</td>
+<td>Tuple <code>.0</code>/<code>.1</code>; read-only borrow</td>
 </tr>
 <tr>
 <td><code>fn(T) -&gt; R</code>, <code>A -&gt; B</code>, <code>() -&gt; R</code>, <code>(mut T) -&gt; R</code></td>
-<td>Stored function pointer and closure types; see Functions</td>
+<td>Function ptr &amp; closure types</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>Literals: <code>42</code>, <code>16_777_216</code>, <code>0xde</code>, <code>3.5</code>, <code>true</code>, <code>&quot;hi&quot;</code>, <code>'a'</code>, <code>'\n'</code>, <code>b&quot;AB\x00&quot;</code> (fixed <code>[u8; 3]</code>), <code>[]</code> (empty typed <code>Vec</code>, <code>Map</code>, or <code>Set</code>). <code>const NAME: u64 = 100</code> declares a constant. Use a suffix such as <code>0u8</code> only when context does not fix the type; an untyped literal is refused with <code>untyped_literal</code>.</p>
-<p><code>let</code> is mutable by default; <code>let mut</code> is old syntax and refused. There is no <code>as</code>: write <code>x.to_u64()</code>, <code>x.to_i64()</code>, <code>x.to_u8()</code>, and so on. Integer-to-integer conversions wrap the low bits; float-to-int conversions truncate and saturate, with <code>NaN</code> becoming 0. Clamp first with <code>std.num.clamp</code> when the range matters. A refinement type validates at construction: <code>type Percent = u64 where self &lt;= 100</code> traps on violation, while <code>Percent.check(n)</code> answers <code>Option</code>.</p>
+<ul>
+<li>Literals: <code>42</code>, <code>16_777_216</code>, <code>0xde</code>, <code>3.5</code>, <code>true</code>, <code>&quot;hi&quot;</code>, <code>'a'</code>, <code>b&quot;AB\x00&quot;</code> (<code>[u8; 3]</code>), <code>[]</code>. Use suffixes (<code>0u8</code>) to avoid <code>untyped_literal</code>.</li>
+<li><code>let</code> is mutable (<code>let mut</code> is refused). <code>const NAME: u64 = 100</code>.</li>
+<li>No <code>as</code>: use <code>x.to_u64()</code>, <code>x.to_i64()</code>, <code>x.to_u8()</code>. Int-to-int wraps; float-to-int truncates/saturates (<code>NaN</code> -&gt; <code>0</code>).</li>
+<li>Refinements: <code>type Percent = u64 where self &lt;= 100</code> (traps) or <code>Percent.check(n) -&gt; Option</code>.</li>
+</ul>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/literals_tests.blood</span>
@@ -471,18 +466,19 @@
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "bindings and conversions"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> count</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    count </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> gap</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u8</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> '?'</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ' '</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> count</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> count </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> raw</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"AB\x00"</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> count </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> gap </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 31</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> raw.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> count </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> (</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">'?'</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ' '</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 31u8</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> raw.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> (</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">-</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">4i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">MAX</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">num.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clamp</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">120</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 100</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 100</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
 </div><h2 id="operators-strings-and-control-flow">Operators, strings, and control flow</h2>
-<p>Precedence runs tightest to loosest, left-associative except right-associative <code>??</code> and <code>=</code>: <code>-x !x ~x</code>, <code>* / %</code>, <code>+ -</code>, <code>&lt;&lt; &gt;&gt;</code>, <code>&amp;</code>, <code>^</code>, <code>|</code>, <code>&lt; &lt;= &gt; &gt;=</code>, <code>== !=</code>, <code>is</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>??</code>, <code>=</code>. Binary operators normally require matching operand types. Two implicit widening rules apply to unsigned integers: comparisons zero-extend the narrower side, and shifts with an unsigned left operand zero-extend a narrower unsigned shift count. Arithmetic, bitwise operators, and signed operands do not widen. <code>/</code> truncates toward zero; <code>%</code> takes the sign of the left operand. <code>+ - *</code>, unary <code>-</code>, division by zero, and out-of-range shifts are checked in dev and release; <code>@overflow(wrap)</code> wraps arithmetic and masks shift counts, while <code>/ 0</code> and <code>MIN / -1</code> still trap.</p>
-<p>Ranges are <code>0..n</code> (exclusive) and <code>1..=n</code> (inclusive). <code>is</code> binds tighter than <code>??</code>, so write <code>(a ?? .None) is .Some(_)</code>. A statement-leading <code>-</code> or <code>|</code> starts a new statement; put a space after the operator to continue a line.</p>
-<p>Strings use interpolation inside double quotes: <code>&quot;$name&quot;</code> and <code>&quot;${user.name}&quot;</code>. <code>&quot;$user.name&quot;</code> is <code>$user</code> followed by the text <code>.name</code>; types need <code>Show</code>, and a derived one prints <code>Status.Open</code>. <code>$$</code> emits a dollar. Keywords cannot be interpolated (<code>&quot;$if&quot;</code> is refused; use <code>&quot;${r#if}&quot;</code>), and <code>&quot;$_&quot;</code> is refused. Raw strings (<code>r&quot;...&quot;</code>, <code>r#&quot;..&quot;#</code>) are verbatim. Triple-quoted block strings still interpolate. There is no <code>+</code> on <code>str</code>: build text with <code>s.push(t)</code>, <code>std.text.push_u64(mut s, n)</code>, or an interpolation.</p>
+<p>Precedence (tightest -&gt; loosest, left-assoc except right-assoc <code>??</code>, <code>=</code>): <code>-x !x ~x</code>, <code>* / %</code>, <code>+ -</code>, <code>&lt;&lt; &gt;&gt;</code>, <code>&amp;</code>, <code>^</code>, <code>|</code>, <code>&lt; &lt;= &gt; &gt;=</code>, <code>== !=</code>, <code>is</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>??</code>, <code>=</code>.</p>
+<ul>
+<li>Implicit unsigned widening only on comparisons and shift counts (never arithmetic, bitwise, or signed ops).</li>
+<li><code>+ - *</code>, unary <code>-</code>, <code>/ 0</code>, out-of-range shifts trap in dev and release. <code>@overflow(wrap)</code> wraps arithmetic and masks shifts (<code>/ 0</code> and <code>MIN / -1</code> still trap).</li>
+<li>Ranges: <code>0..n</code>, <code>1..=n</code>. <code>is</code> binds tighter than <code>??</code>: write <code>(a ?? .None) is .Some(_)</code>.</li>
+<li>Strings: <code>&quot;$name&quot;</code>, <code>&quot;${user.name}&quot;</code>, <code>$$</code> (literal <code>$</code>), <code>r&quot;...&quot;</code>/<code>r#&quot;..&quot;#</code> (raw). No <code>+</code> on <code>str</code>; use <code>s.push(t)</code> or interpolation. Avoid <code>&quot;$if&quot;</code> (use <code>&quot;${r#if}&quot;</code>) and <code>&quot;$_&quot;</code>.</li>
+</ul>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -501,14 +497,14 @@
 </tr>
 <tr>
 <td>For</td>
-<td><code>for i in 0..n { }</code>, <code>for x in xs { }</code>, <code>for x in mut xs { }</code>, <code>for x in move xs { }</code></td>
+<td><code>for i in 0..n { }</code>, <code>for x in xs { }</code> (also <code>mut xs</code>, <code>move xs</code>)</td>
 </tr>
 <tr>
 <td>For else</td>
 <td><code>let found = for x in xs { if x == want { break true } } else { false }</code></td>
 </tr>
 <tr>
-<td>Stateful loop</td>
+<td>Loop</td>
 <td><code>loop (i: u64 = 0, acc: u64 = 0) { if i &gt; n { break acc } continue(i + 1, acc + i) }</code></td>
 </tr>
 <tr>
@@ -517,8 +513,10 @@
 </tr>
 </tbody>
 </table></div></div>
-<p><code>if</code> and <code>match</code> are expressions. A <code>break</code> value is the loop value; bare <code>break</code> and <code>return</code> yield <code>()</code>. A <code>loop</code> must exit through <code>break</code> or <code>return</code> (<code>infinite_loop_without_type</code>), and <code>continue(..)</code> passes all of its state. <code>for</code> walks ranges, arrays, slices, <code>Vec</code>s, and <code>std.Iter</code>s. For map entries, call <code>map.entries()</code> (clones), <code>map.keys_view()</code>, or <code>set.items_view()</code>. There is no guaranteed tail-call elimination; express unbounded dispatch with <code>loop</code> and <code>continue</code>.</p>
-<p>Pattern matching: <code>match</code> is exhaustive. <code>Row { a, .. }</code> ignores remaining fields; <code>..</code> can also match a variant payload. There are no range or slice patterns. <code>is</code> takes a single pattern, not a tuple; <code>match (a, b) { (.Some(x), .Some(y)) =&gt; x + y, _ =&gt; 0 }</code> matches tuples. <code>let .Some(v) = x else { return }</code> unwraps with an else block. Guards (<code>pat if cond =&gt; ...</code>) must be pure and read-only: no assignment, mutation, move, <code>defer</code>, <code>fail</code>, or <code>needs</code> call. <code>if x is .Some(v) &amp;&amp; cond</code> binds <code>v</code> in <code>cond</code>; keep <code>is</code> on the left of <code>&amp;&amp;</code>. <code>if mut ... is ...</code> is unsupported.</p>
+<ul>
+<li><code>loop</code> must exit via <code>break</code>/<code>return</code> (<code>infinite_loop_without_type</code>); <code>continue(..)</code> passes all state. No guaranteed tail calls.</li>
+<li><code>match</code> is exhaustive; <code>..</code> skips fields/payloads; no range or slice patterns. Guards must be pure/read-only. <code>is</code> takes one pattern (not tuples) and stays left of <code>&amp;&amp;</code>.</li>
+</ul>
 <h2 id="functions-ownership-and-effects">Functions, ownership, and effects</h2>
 <div class="code-block">
   <div class="code-block__bar">
@@ -532,7 +530,10 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> f</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> T</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> U</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> needs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> S</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fails</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> E</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> checked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fails</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> TooBig</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> requires</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> ensures</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> r </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> r </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
-</div><p>The return type comes before <code>needs</code> and <code>fails</code>. <code>needs { S }</code> names services or composite layers; <code>fails { E }</code> names error types (structs or enums satisfying <code>Discard</code>). <code>fail .Bad { code: 42 }</code> and <code>fail .Bad(42)</code> infer the type from the unique <code>fails</code> variant. <code>requires cond</code> and <code>ensures { r =&gt; cond }</code> are runtime contracts on free functions; they are unsupported on traits, impls, services, layers, and intrinsics. A failed <code>requires</code> traps with <code>requires_violation</code> blaming the caller; a failed <code>ensures</code> traps with <code>ensures_violation</code> blaming the callee and is skipped on <code>fail</code>.</p>
+</div><ul>
+<li><code>requires</code> traps <code>requires_violation</code> (caller); <code>ensures</code> traps <code>ensures_violation</code> (callee, skipped on <code>fail</code>). Free functions only.</li>
+<li><code>fail .Bad { code: 42 }</code> / <code>fail .Bad(42)</code> infer the error type from <code>fails</code>.</li>
+</ul>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -550,23 +551,27 @@
 <tr>
 <td><code>mut x: T</code></td>
 <td><code>f(mut x)</code></td>
-<td>Exclusive borrow, may write; a dot receiver supplies <code>mut</code> automatically</td>
+<td>Exclusive borrow (dot receiver auto-<code>mut</code>)</td>
 </tr>
 <tr>
 <td><code>move x: T</code></td>
 <td><code>f(move x)</code></td>
-<td>Takes ownership; <code>move s</code> is gone until reassigned</td>
+<td>Takes ownership</td>
 </tr>
 <tr>
-<td><code>x: T</code> with <code>@derive(Copy)</code></td>
+<td><code>x: T</code> (<code>Copy</code>)</td>
 <td><code>f(x)</code></td>
-<td>Bitwise copy; no move</td>
+<td>Bitwise copy</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>let</code> bindings are owning locals and mutable. Params borrow by default. Sinks (<code>Vec.push</code>, <code>Map.insert</code>) store by <code>move</code>. A slice <code>s[a..b]</code> is a view, even as a <code>str</code>; return <code>view T</code> to lend, or <code>.clone()</code>/<code>.to_owned()</code>/<code>.to_vec()</code> to keep an owned value. <code>.to_owned()</code> owns what a <code>view str</code> or <code>view T</code> shows; <code>.to_vec()</code> owns a slice. <code>.clone()</code> duplicates an owner, and views do not keep buffers alive. A <code>view T</code> field keeps its lender live through the holder's move or clone. <code>linear</code> types must be consumed once (<code>linear_not_consumed</code>); other types are affine. <code>@derive(Copy)</code> types copy bitwise. <code>Shared&lt;T&gt;</code>, <code>std.os.Fd</code>, <code>DirFd</code>, <code>Task&lt;T, E&gt;</code>, and <code>kv.KvDb</code> are linear.</p>
-<p>Closures go straight into calls: <code>xs.filter { x =&gt; x.ok }</code>, <code>{ (a: T, b: T) -&gt; Ordering =&gt; b.n.cmp(a.n) }</code>, and zero-arg <code>retry() { refresh() }</code> or <code>schedule({ =&gt; refresh() })</code>. A capturing closure cannot be stored; only a function or a closure with no captures, <code>needs</code>, or <code>fails</code> can be a <code>fn(T) -&gt; R</code> value. Closure types are right-associative <code>A -&gt; B</code>, <code>() -&gt; R</code>, <code>(A, B) -&gt; R</code>, <code>(mut T) -&gt; R</code>, <code>(move T) -&gt; R</code>, with optional <code>from { .. }</code> then <code>fails E</code>. Inside an <code>if</code>, <code>while</code>, <code>match</code>, or <code>for</code> header, parenthesize a callback or call: <code>if (xs.any { x =&gt; x &gt; 0 }) { ... }</code>.</p>
-<p>Failures propagate with <code>?</code>, default with <code>??</code> (right-associative), and handle with <code>catch</code>:</p>
+<ul>
+<li><code>linear</code> types must be consumed once (<code>linear_not_consumed</code>); e.g. <code>Shared&lt;T&gt;</code>, <code>Fd</code>, <code>DirFd</code>, <code>Task&lt;T, E&gt;</code>, <code>kv.KvDb</code>.</li>
+<li>Views (<code>view T</code>, <code>s[a..b]</code>) do not keep buffers alive; <code>.to_owned()</code> / <code>.to_vec()</code> own a view; <code>.clone()</code> duplicates an owner.</li>
+<li>Closures: <code>xs.filter { x =&gt; x.ok }</code>, <code>retry() { refresh() }</code>. Capturing closures cannot be stored in <code>fn(T) -&gt; R</code>. Parenthesize inside <code>if</code>/<code>while</code>/<code>match</code>/<code>for</code> headers.</li>
+<li><code>defer</code> runs in reverse on structured exits (not traps); <code>errdefer</code> runs only on failure and cannot fail.</li>
+<li><code>try f()</code> without <code>catch</code> yields <code>Result&lt;T, E&gt;</code>. Postfix <code>expr catch { .. }</code> wraps the operand like <code>try</code>.</li>
+</ul>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/checked.blood</span>
@@ -586,20 +591,16 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 100</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fail</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> TooBig</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> else</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> use</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> try</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> checked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> catch</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> TooBig</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ..</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 100</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    a </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> (</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">checked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ??</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 100</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> main</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u8</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> needs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Stdio</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    try</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> _ </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> checked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">200</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> catch</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> e </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Stdio</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">eprintln</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"app: </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">$e</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">);</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>A <code>catch</code> must cover every failure the body can raise, or end with <code>_ =&gt; ?</code> or <code>_ =&gt; v</code>. Name an enum error's variant; join patterns across error types with <code>|</code>. Postfix <code>expr catch { .. }</code> on the same line wraps the whole operand like <code>try</code>, so bind arguments before the call when you want to catch only the outer failure. <code>try f()</code> or <code>try { .. }</code> without a <code>catch</code> turns one error type into <code>Result&lt;T, E&gt;</code>.</p>
-<p><code>defer action</code> runs in reverse order on fallthrough, <code>return</code>, <code>?</code>, <code>fail</code>, <code>break</code>, and <code>continue</code>; traps skip defers. <code>errdefer action</code> runs only on failure and cannot fail. A <code>defer</code> action may not jump out (<code>?</code> early return included). <code>main</code> returns <code>()</code> or a <code>u8</code> exit status: <code>pub fn main() -&gt; u8</code>. Uncaught failures print <code>blood failure:</code> and exit 1; catch them to print a real message.</p>
-<h2 id="data-modeling-attributes-and-tests">Data modeling, attributes, and tests</h2>
-<p>Structs may declare defaults, be built with shorthand (<code>Row { next, n: 0 }</code>), and updated from another value with <code>Row { n: 6, ..old }</code> (moving non-<code>Copy</code> fields). Recursive structs use <code>Vec</code> or <code>Box</code>; a struct cannot contain itself inline, and wrapping the field in <code>Option</code> alone is not enough. Enums can recurse directly. Variant rules: tuple variants are <code>Shape.Pt(3, 4)</code> or <code>.Pt(3, 4)</code>; a sole named field sits at position 0 (<code>Option.Some(x)</code>, <code>.Ok(v)</code>, <code>.Err(e)</code>); multi-field variants use braces (<code>.Note { tag: &quot;ok&quot; }</code>); units are <code>.None</code>, <code>.Empty</code>. Bare <code>Some(x)</code> and <code>Ok(x)</code> are refused in expressions; write <code>.Some(x)</code> when the expected type is known, otherwise <code>Option.Some(x)</code>. In <code>match</code>, <code>is</code>, and <code>let ... else</code>, bare variants, leading-dot variants, and qualified variants all work. Labels after the normal arguments fill one struct parameter: <code>list(&quot;ab&quot;, offset: 5)</code> is <code>list(&quot;ab&quot;, .{ offset: 5 })</code>; a label never names a parameter.</p>
-<p>Generics infer from arguments and the expected type; write <code>Vec.with_capacity&lt;Line&gt;(8)</code> only when nothing constrains them. Plain <code>&lt;T&gt;</code> on <code>fn</code>, <code>impl</code>, and <code>trait</code> requires <code>Discard</code> and rejects linear arguments; write <code>&lt;T: ?Discard&gt;</code> for linear values. Struct and enum headers have no implicit <code>Discard</code>; <code>&lt;T: Discard&gt;</code> opts in. <code>==</code>/<code>!=</code> dispatch through <code>std.Eq</code> and <code>&lt; &lt;= &gt; &gt;=</code> through <code>std.Ord</code>, the only operator traits. Arithmetic stays built in. <code>.clone()</code> is built in: never derive <code>Clone</code> and never write <code>impl std.Clone</code>, <code>std.Copy</code>, <code>std.Discard</code>, <code>std.Storable</code>, <code>std.Portable</code>, or <code>std.Shareable</code>. There is no <code>dyn</code>, no associated types, and no generic trait methods.</p>
-<p>Traits look like:</p>
+</div><h2 id="data-modeling-generics-attributes-and-tests">Data modeling, generics, attributes, and tests</h2>
+<ul>
+<li>Structs: defaults, shorthand (<code>Row { next, n: 0 }</code>), update (<code>Row { n: 6, ..old }</code>). Recursion needs <code>Vec</code> or <code>Box</code> (<code>Option</code> alone is not enough).</li>
+<li>Enums: recurse directly. Expressions require <code>.Some(x)</code> / <code>Option.Some(x)</code> (bare <code>Some(x)</code> is refused); <code>match</code>/<code>is</code>/<code>let ... else</code> accept bare, dot, or qualified.</li>
+<li>Labels after args fill one struct param: <code>list(&quot;ab&quot;, offset: 5)</code> = <code>list(&quot;ab&quot;, .{ offset: 5 })</code>.</li>
+<li>Generics: <code>&lt;T&gt;</code> on <code>fn</code>/<code>impl</code>/<code>trait</code> requires <code>Discard</code>; use <code>&lt;T: ?Discard&gt;</code> for linear types. Operator traits: <code>std.Eq</code>, <code>std.Ord</code> only. Never derive <code>Clone</code> or impl <code>std.Clone</code>/<code>Copy</code>/<code>Discard</code>/<code>Storable</code>/<code>Portable</code>/<code>Shareable</code>. No <code>dyn</code>, associated types, or generic trait methods.</li>
+</ul>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Blood</span>
@@ -612,71 +613,15 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> trait</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Named</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> label</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Self</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> greet</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">T</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Named</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> T</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "hello, </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">${x.label</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">}</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
-</div><p>Attributes start with <code>@</code>. Common ones: <code>@derive(Copy, Eq, Ord, Hash, Show, Default, std.Json, std.Draw, std.SoA, bind.Pack, cli.Command, abi.C, abi.Metal)</code>; <code>@inline</code>, <code>@overflow(wrap)</code>, <code>@budget(max_heap_allocs: 0)</code>, <code>@repr(C)</code>, <code>@align(N)</code>, <code>@ptr</code>; per-field <code>@std.Json(omit_empty: true)</code>; test attributes <code>@tag(&quot;slow&quot;)</code>, <code>@skip(&quot;why&quot;)</code>, <code>@timeout(ms: 500)</code>, <code>@target(os: &quot;macos&quot;)</code>. A <code>derive</code> writes impls from the type and a hand-written switch over the same enum drifts.</p>
-<p>Tests are <code>test &quot;what it checks&quot; { assert cond }</code> beside the code or in a sibling <code>*_tests.blood</code> file. Each <code>assert</code> is one check. Tests may use <code>provide</code> and <code>?</code>; <code>(seed: u64)</code> runs seeds 0 through 7, and <code>(seed: u64, mut t: std.Tape)</code> draws generated input for shrinking.</p>
-<p>Everyday signatures:</p>
+</div><ul>
+<li>Attributes: <code>@derive(Copy, Eq, Ord, Hash, Show, Default, std.Json, std.Draw, std.SoA, bind.Pack, cli.Command, abi.C, abi.Metal)</code>, <code>@inline</code>, <code>@overflow(wrap)</code>, <code>@budget(max_heap_allocs: 0)</code>, <code>@repr(C)</code>, <code>@align(N)</code>, <code>@ptr</code>, <code>@std.Json(omit_empty: true)</code>.</li>
+<li>Tests: <code>test &quot;name&quot; { assert cond }</code>, <code>@tag</code>, <code>@skip</code>, <code>@timeout(ms: 500)</code>, <code>@target(os: &quot;macos&quot;)</code>, <code>(seed: u64)</code>, <code>(seed: u64, mut t: std.Tape)</code>.</li>
+</ul>
+<h2 id="common-refusals-and-fixes">Common refusals and fixes</h2>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
-<th scope="col">Call</th>
-<th scope="col">Signature</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>s.len()</code>, <code>s.trim()</code>, <code>s.split(sep)</code></td>
-<td><code>len() -&gt; u64</code>, <code>trim() -&gt; str</code> (owned), <code>split(str) -&gt; Vec&lt;str&gt;</code></td>
-</tr>
-<tr>
-<td><code>s.find(needle)</code></td>
-<td><code>find(str) -&gt; u64 fails { NotFound }</code></td>
-</tr>
-<tr>
-<td><code>s.push(t)</code></td>
-<td><code>mut s: str</code>, <code>push(str)</code></td>
-</tr>
-<tr>
-<td><code>Vec.new&lt;T&gt;()</code>, <code>v.push(x)</code>, <code>v.pop()</code></td>
-<td><code>pop() -&gt; T fails { NotFound }</code></td>
-</tr>
-<tr>
-<td><code>v.get_view(i)</code>, <code>v.get_cloned(i)</code>, <code>v.get(i)</code></td>
-<td><code>Option&lt;view T&gt;</code>, <code>Option&lt;T&gt;</code>, <code>T fails { NotFound }</code></td>
-</tr>
-<tr>
-<td><code>xs.sort()</code>, <code>xs.sort_by { a, b =&gt; ... }</code></td>
-<td><code>sort()</code> in place; <code>sort_by((T, T) -&gt; Ordering fails E) fails E</code></td>
-</tr>
-<tr>
-<td><code>Map.new&lt;K, V&gt;()</code>, <code>m.insert(move k, move v)</code></td>
-<td><code>insert(move K, move V)</code></td>
-</tr>
-<tr>
-<td><code>m.get(k)</code>, <code>m.get_view(k)</code>, <code>m.lookup(k)</code></td>
-<td><code>V fails { NotFound }</code>, <code>Option&lt;view V&gt;</code>, <code>Option&lt;V&gt;</code></td>
-</tr>
-<tr>
-<td><code>std.os.args()</code></td>
-<td><code>Vec&lt;str&gt; needs { std.sys.Env }</code>; arguments after the program name</td>
-</tr>
-<tr>
-<td><code>std.sys.Fs.read_text(path)</code></td>
-<td><code>str fails { std.sys.IoError, std.Malformed }</code> in <code>needs { std.sys.Fs }</code></td>
-</tr>
-<tr>
-<td><code>std.sys.Stdio.write_out(bytes)</code></td>
-<td><code>[u8] fails { std.sys.IoError }</code> in <code>needs { std.sys.Stdio }</code></td>
-</tr>
-<tr>
-<td><code>std.json.encode(x)</code>, <code>std.json.decode&lt;T&gt;(s)</code></td>
-<td><code>T: std.Json</code>; decode fails <code>std.json.Bad</code></td>
-</tr>
-</tbody>
-</table></div></div>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Trap or refusal</th>
+<th scope="col">Refusal / trap</th>
 <th scope="col">Fix</th>
 </tr>
 </thead>
@@ -687,35 +632,35 @@
 </tr>
 <tr>
 <td><code>/* */</code>, <code>::</code>, <code>let mut</code>, <code>Some(x)</code></td>
-<td>Use <code>//</code>, dot paths, plain <code>let</code>, <code>.Some(x)</code>/<code>.None</code></td>
+<td><code>//</code>, dot paths, plain <code>let</code>, <code>.Some(x)</code>/<code>.None</code></td>
 </tr>
 <tr>
 <td><code>syntax_error</code> near <code>region</code>, <code>recur</code>, <code>test</code></td>
-<td>They are keywords; write <code>r#region</code>, use <code>loop</code>/<code>continue</code>, rename the identifier</td>
+<td><code>r#region</code>, <code>loop</code>/<code>continue</code>, rename</td>
 </tr>
 <tr>
 <td><code>loop_arity_mismatch</code>, <code>infinite_loop_without_type</code></td>
-<td>Pass all state to <code>continue(..)</code> and exit with <code>break</code> or <code>return</code></td>
+<td>Pass all state to <code>continue(..)</code> and add <code>break</code>/<code>return</code></td>
 </tr>
 <tr>
 <td><code>moved_read_param</code>, <code>region_escape_return</code></td>
-<td>Take <code>move</code> or clone; arena slices cannot leave <code>provide { std.mem.Arena }</code></td>
+<td>Take <code>move</code>/clone; keep arena slices inside <code>provide { std.mem.Arena }</code></td>
 </tr>
 <tr>
 <td><code>unreachable_catch_arm</code>, <code>unhandled_failure</code></td>
-<td>Delete impossible arms; catch the failure or add it to <code>fails</code></td>
+<td>Drop dead arms; catch or add to <code>fails</code></td>
 </tr>
 <tr>
 <td><code>service_wiring</code>, <code>missing_provider</code></td>
-<td>Declare <code>needs { .. }</code> on helpers and provide at the root</td>
+<td>Declare <code>needs { .. }</code> on helpers; <code>provide</code> at root</td>
 </tr>
 <tr>
 <td>Unseeded <code>Map</code>, <code>Set</code>, <code>OrderedMap</code></td>
 <td>Use <code>std.SecureMap&lt;K, V&gt;</code> for untrusted keys</td>
 </tr>
 <tr>
-<td><code>match</code> on a recursive enum clones tails</td>
-<td>Use <code>Box&lt;T&gt;</code> with <code>.take()</code> or a <code>Vec</code> index arena</td>
+<td>Recursive enum <code>match</code> clones tails</td>
+<td>Use <code>Box&lt;T&gt;</code> with <code>.take()</code> or a <code>Vec</code> arena</td>
 </tr>
 </tbody>
 </table></div></div>
@@ -728,18 +673,17 @@
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">Predict the refusals</h3>
-  <p>Explain what Blood refuses in each line: <code>let mut x: u64 = 0</code>, <code>let s = &quot;a&quot; + &quot;b&quot;</code>, <code>match opt { Some(v) =&gt; v, None =&gt; 0 }</code>, and <code>fn f() { loop { continue() } }</code>.</p>
+  <p>What does Blood refuse in: <code>let mut x: u64 = 0</code>, <code>let s = &quot;a&quot; + &quot;b&quot;</code>, <code>match opt { Some(v) =&gt; v, None =&gt; 0 }</code>, and <code>fn f() { loop { continue() } }</code>?</p>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Show the answers</summary>
-  <div class="exercise__answer"><p><code>let mut</code> is old syntax because <code>let</code> is already mutable. <code>+</code> does not apply to <code>str</code>; use <code>&quot;$a$b&quot;</code> or <code>s.push(t)</code>. Bare <code>Some(v)</code> in an expression is <code>unbound_name</code>; write <code>.Some(v)</code> when the type is known, or <code>Option.Some(v)</code>. The <code>loop</code> only continues and never exits, so it fails <code>infinite_loop_without_type</code>; add a <code>break</code>/<code>return</code> or use <code>while true</code>.</p>
+  <div class="exercise__answer"><p><code>let mut</code> is refused (plain <code>let</code> is mutable). No <code>+</code> on <code>str</code> (use <code>&quot;$a$b&quot;</code> or <code>s.push</code>). Bare <code>Some(v)</code> in an expression is <code>unbound_name</code> (use <code>.Some(v)</code> or <code>Option.Some(v)</code>). <code>loop</code> without exit fails <code>infinite_loop_without_type</code> (add <code>break</code>/<code>return</code> or use <code>while true</code>).</p>
 </div>
 </details>
 
 </div>
-<h2 id="related-lessons">Related lessons</h2>
-<p>For deeper treatment, start with <a href="files-namespaces-visibility.html">files, namespaces, and visibility</a>, <a href="values-types-variables.html">values, types, and variables</a>, and <a href="functions-methods-closures.html">functions, methods, and closures</a>. Keep the <a href="std-cheat-sheet.html">standard library cheat sheet</a> nearby for signatures, and use <a href="diagnostics-traps-gotchas.html">diagnostics, traps, and gotchas</a> when a refusal needs decoding. To see everything combined, continue to <a href="../index.html#capstones">the capstones</a> or revisit <a href="../index.html#curriculum">the curriculum</a>.</p>
+<p>See <a href="files-namespaces-visibility.html">files, namespaces, and visibility</a>, <a href="values-types-variables.html">values, types, and variables</a>, <a href="functions-methods-closures.html">functions, methods, and closures</a>, <a href="std-cheat-sheet.html">standard library cheat sheet</a>, <a href="diagnostics-traps-gotchas.html">diagnostics, traps, and gotchas</a>, <a href="../index.html#capstones">the capstones</a>, and <a href="../index.html#curriculum">the curriculum</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -772,11 +716,11 @@
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
       <li><a class="toc__link" href="#files-namespaces-and-visibility">Files, namespaces, and visibility</a></li>
-      <li><a class="toc__link" href="#types-literals-and-variables">Types, literals, and variables</a></li>
+      <li><a class="toc__link" href="#types-literals-and-bindings">Types, literals, and bindings</a></li>
       <li><a class="toc__link" href="#operators-strings-and-control-flow">Operators, strings, and control flow</a></li>
       <li><a class="toc__link" href="#functions-ownership-and-effects">Functions, ownership, and effects</a></li>
-      <li><a class="toc__link" href="#data-modeling-attributes-and-tests">Data modeling, attributes, and tests</a></li>
-      <li><a class="toc__link" href="#related-lessons">Related lessons</a></li>
+      <li><a class="toc__link" href="#data-modeling-generics-attributes-and-tests">Data modeling, generics, attributes, and tests</a></li>
+      <li><a class="toc__link" href="#common-refusals-and-fixes">Common refusals and fixes</a></li>
   </ul>
 </aside>
 <!-- End: On This Page Rail -->

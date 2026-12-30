@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Capstone: Run Blood in the browser with WebAssembly","description":"Compile a Blood module to WebAssembly and drive a canvas visualization from the browser.","url":"https://blood-handbook.habibhadi.com/lessons/capstone-wasm-browser.html","dateModified":"2026-12-30","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Capstone: Run Blood in the browser with WebAssembly","description":"Compile a Blood module to WebAssembly and drive a canvas visualization from the browser.","url":"https://blood-handbook.habibhadi.com/lessons/capstone-wasm-browser.html","dateModified":"2026-12-30","timeRequired":"PT2M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Capstones","item":"https://blood-handbook.habibhadi.com/#capstones"},{"@type":"ListItem","position":3,"name":"Capstone: Run Blood in the browser with WebAssembly","item":"https://blood-handbook.habibhadi.com/lessons/capstone-wasm-browser.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 8 min read</span>
+</svg> About 2 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,17 +353,15 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>This capstone compiles a Blood module to freestanding WebAssembly and drives a canvas animation from plain JavaScript with no bundler, no npm packages, and no host imports. You will define exported functions, cross the wasm C ABI with typed slices, load the module in the browser, measure its raw and gzip size, and debug the cases where normal Blood habits such as <code>dbg</code> or <code>std.sys.Clock.Live</code> stop working.</p>
-<p>The wiring here follows verified repository sources: <code>docs/targets.md</code>, the WebAssembly section of <code>docs/guide/ffi.md</code>, the benchmarks in <code>bench/wasm</code> (manifest, <code>@export</code> kernels, ABI notes, and JavaScript loader), and the build commands in <code>site/build.sh</code>. The Blood demo module is derived line by line from those patterns; the exact byte sizes you get will differ from the recorded benchmarks, so measure your own build.</p>
-<h2 id="choose-a-webassembly-target">Choose a WebAssembly target</h2>
-<p>Blood supports two WebAssembly targets, and they serve different jobs.</p>
+<p>Compile a Blood module to freestanding WebAssembly and drive a canvas animation from plain JavaScript with zero host imports and no bundler.</p>
+<h2 id="1-choose-a-webassembly-target">1. Choose a WebAssembly target</h2>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Short name</th>
 <th scope="col">LLVM triple</th>
 <th scope="col">Outputs</th>
-<th scope="col">Use</th>
+<th scope="col">Notes</th>
 </tr>
 </thead>
 <tbody>
@@ -371,20 +369,18 @@
 <td><code>wasm32-unknown</code></td>
 <td><code>wasm32-unknown-unknown</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>ir</code></td>
-<td>Browser and freestanding hosts; <code>--emit cdylib</code> adds <code>--export-memory</code>, and the module has zero host imports by default</td>
+<td>Browser/freestanding; <code>--emit cdylib</code> adds <code>--export-memory</code>, zero imports by default</td>
 </tr>
 <tr>
 <td><code>wasm32-wasi</code></td>
 <td><code>wasm32-wasip1</code></td>
 <td><code>exe</code>, <code>cdylib</code>, <code>ir</code></td>
-<td>WASI hosts with <code>std.sys.Stdio</code>; cross-compile, no syscalls linked</td>
+<td>WASI hosts with <code>std.sys.Stdio</code>; no syscalls linked</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>wasm32</code> maps to <code>wasm32-unknown-unknown</code>; <code>wasi</code> and <code>wasip1</code> map to <code>wasm32-wasip1</code>. Both need <code>wasm-ld</code>: WebAssembly links (<code>exe</code> and <code>cdylib</code>, not <code>ir</code>) require the <code>wasm32</code> Clang and <code>wasm-ld</code>. On macOS install them with <code>brew install llvm lld</code> or point <code>BLOOD_CC</code> and <code>BLOOD_WASM_LD</code> at your toolchain. The benchmark README records its own requirement as the compiler plus <code>clang-23</code> and <code>wasm-ld</code>.</p>
-<p>On both targets tasks run inline on one thread (<code>Tasks.width() == 1</code>, <code>PoolTasks</code> inline), and SIMD128 is on by default (<code>BLOOD_CPU=-mno-simd128</code> turns it off). Freestanding <code>wasm32-unknown-unknown</code> has no clock: <code>std.sys.Clock.Live</code> fails to link on <code>__wasi_clock_time_get</code>, and <code>std.sys.Random.Live</code> has the same problem. Pure computation, byte buffers, <code>std.json</code>, <code>std.hash</code>, <code>std.crypto</code>, and the pure-Blood first-party packages work without host services. If you need time or randomness, import them from JavaScript as an <code>extern service</code> and provide your own layer over it, as <code>std/sys.blood</code> describes.</p>
-<h2 id="write-the-module">Write the module</h2>
-<p>Create a package with one pure module. The particle state is interleaved <code>x, y, vx, vy</code> as <code>f32</code> values in normalized coordinates, so JavaScript only has to scale by the canvas size.</p>
+<p>Linking requires <code>wasm32</code> Clang and <code>wasm-ld</code> (on macOS: <code>brew install llvm lld</code>, or set <code>BLOOD_CC</code> / <code>BLOOD_WASM_LD</code>). Tasks run inline (<code>Tasks.width() == 1</code>); SIMD128 is on by default (<code>BLOOD_CPU=-mno-simd128</code> disables). <code>std.sys.Clock.Live</code> and <code>Random.Live</code> fail to link on <code>wasm32-unknown-unknown</code> (<code>__wasi_clock_time_get</code>); import them via <code>extern service</code> if needed.</p>
+<h2 id="2-create-the-package-and-helpers">2. Create the package and helpers</h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -414,7 +410,8 @@
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    caps</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> []</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    ffi</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Ffi</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> symbols</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_*"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><div class="code-block">
+</div><p>State is interleaved <code>[x, y, vx, vy]</code> <code>f32</code> values. <code>@overflow(wrap)</code> disables overflow traps in the math helpers.</p>
+<div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/main.blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -458,37 +455,32 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> f32</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> +</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> *</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> dt</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> vx</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> f32</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> vy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> f32</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">vx</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">        }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> else</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">-</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">vx</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">        }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> else</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">        }</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">vy</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">        }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> else</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">-</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">vy</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">        }</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> else</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">        }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">vx </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        else</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">-</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">vx </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        else</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">vy </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        else</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">-</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">vy </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        else</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    n.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_reset"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_reset</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">],</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> seed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    reset_inner</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> seed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><h2 id="3-export-the-abi-and-keep-alive-root">3. Export the ABI and keep-alive root</h2>
+<p><code>@export</code> functions must be non-generic, non-failing, and use only non-<code>@indirect</code> extern services. <code>[T]</code> crosses as <code>(ptr, element_count)</code>. <code>root</code> references every export so the linker keeps them alive.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/main.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_reset"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_reset</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">],</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> seed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> reset_inner</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> seed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_step"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_step</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">],</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> dt</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    step_inner</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> dt</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_step</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">],</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> dt</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> step_inner</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> dt</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_root"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> root</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">flag</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
@@ -503,17 +495,11 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "reset fills particles and step keeps the count"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0.0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_reset</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 7u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u32</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1.0</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> _ </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_step</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.016</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> &#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>Several rules from <code>docs/guide/ffi.md</code> shape this file. <code>@export(&quot;name&quot;)</code> functions must be non-generic, must not <code>fails</code>, and may <code>needs</code> only non-<code>@indirect</code> extern services; these are needs-free, so they are pure exports. A <code>[T]</code> slice crosses the wasm C ABI as <code>(ptr, size_t)</code>, and a <code>mut [T]</code> is the same pair with exclusive access. <code>[f32]</code> therefore arrives as a pointer to the first <code>f32</code> plus a length in elements, not bytes. The return type <code>u32</code> becomes a wasm <code>i32</code> in JavaScript, and any <code>u64</code> return would arrive as a signed BigInt that you normalize with <code>BigInt.asUintN(64, value)</code>.</p>
-<p>Arithmetic overflow traps by default. <code>@overflow(wrap)</code> on the helpers gives wrapping shifts and additions, matching the unchecked arithmetic a rendering kernel wants. Keep the exported wrappers thin and let the helpers carry the attribute, as <code>bench/wasm/blood/bench.blood</code> does.</p>
-<p>The <code>root</code> export is the keep-alive anchor. A cdylib rooted at one function closes only over what that function calls, so reference every export from the root or the linker may drop it. The benchmark uses the same pattern with a tag value <code>0x424c_4431</code>; the <code>0x5041_5254</code> tag here is <code>&quot;PART&quot;</code> and lets a host check that the module is alive. <code>Ffi { symbols: [&quot;particle_*&quot;] }</code> admits the exported symbols; wildcard patterns are allowed in the manifest.</p>
-<p>Run <code>blood check</code> and <code>blood test</code> on the host first. The test exercises the same functions natively, so the math is verified before wasm enters the picture.</p>
-<h2 id="build-the-webassembly-module">Build the WebAssembly module</h2>
-<p>Build a stripped cdylib for the browser target. The <code>--opt z</code> flag optimizes for size; omit it or use the default for speed.</p>
+</div><h2 id="4-build-and-verify-size">4. Build and verify size</h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -524,13 +510,23 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> particles.root</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --emit</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cdylib</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --target</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> wasm32-unknown-unknown</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --opt</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> z</span></span></code></pre></div>
-</div><p>The <code>--emit cdylib</code> form is the one used by <code>site/build.sh</code>, which builds the site's page, worker, and animation modules with <code>blood build bl_app.root -o target/page.wasm --emit cdylib --target wasm32-unknown-unknown --opt z</code> and sets <code>BLOOD_CALLS=off</code>. The benchmark README uses the equivalent <code>--cdylib</code> spelled as a flag. <code>docs/guide/ffi.md</code> notes that <code>wasm32-unknown-unknown --emit cdylib</code> adds <code>--export-memory</code> and defaults to zero imports; <code>ld_flags</code> such as <code>--allow-undefined</code> are only needed when you add your own <code>extern service</code>.</p>
-<p>To inspect generated LLVM IR without linking, use <code>--emit ir</code>; that path does not need <code>wasm-ld</code>. To keep symbols and source lines for debugging, add <code>--symbols</code>, but expect a larger module and a <code>name</code> custom section. The benchmark explicitly asserts that its modules have no <code>name</code> section.</p>
-<h2 id="load-it-in-the-browser">Load it in the browser</h2>
-<p>Put the module next to an HTML page and a small module script. <code>WebAssembly.Module.imports(module).length === 0</code> is a useful assertion because this module should need no imports at all, so <code>new WebAssembly.Instance(module, {})</code> is enough.</p>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> &#x26;&#x26;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> particles.root</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --emit</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cdylib</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --target</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> wasm32-unknown-unknown</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --opt</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> z</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">wc</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">gzip</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -9</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> |</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> wc</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span></span></code></pre></div>
+</div><p>Omit <code>--opt z</code> for speed builds; use <code>--emit ir</code> to inspect LLVM IR without <code>wasm-ld</code>; add <code>--symbols</code> only when debugging (adds a <code>name</code> custom section).</p>
+<div class="callout callout--tip">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--check-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Keep the module small</span>
+    <p>Keep <code>@export</code> roots narrow, avoid <code>std.sys.Host</code> and native FFI packages, omit <code>--symbols</code>, and pass <code>--opt z</code> when size matters more than peak speed.</p>
+
+  </div>
+</div>
+<h2 id="5-load-and-animate-in-javascript">5. Load and animate in JavaScript</h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">dist/index.html <span class="code-block__lang">html</span></span>
@@ -545,7 +541,6 @@
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
   &lt;meta charset=&quot;utf-8&quot;&gt;
-  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
   &lt;title&gt;Particles&lt;/title&gt;
   &lt;style&gt;
     html, body { height: 100%; margin: 0; background: #0e0f12; }
@@ -557,7 +552,8 @@
   &lt;script type=&quot;module&quot; src=&quot;./app.js&quot;&gt;&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;</code></pre></div>
-</div><div class="code-block">
+</div><p>Instantiate the module, verify zero imports, and allocate scratch memory with <code>blood_alloc(bytes, align)</code>:</p>
+<div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">dist/app.js <span class="code-block__lang">javascript</span></span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -567,33 +563,22 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki"><code>const COUNT = 600;
-const STRIDE = 4;
-const BYTES = COUNT * STRIDE * 4;
-
+  <div class="code-block__pre"><pre class="shiki"><code>const COUNT = 600, STRIDE = 4, LEN = COUNT * STRIDE, BYTES = LEN * 4;
 const canvas = document.getElementById(&quot;stage&quot;);
 const ctx = canvas.getContext(&quot;2d&quot;);
 
-const response = await fetch(&quot;./particles.wasm&quot;);
-if (!response.ok) throw new Error(`fetch failed: ${response.status}`);
-const moduleBytes = await response.arrayBuffer();
-if (!WebAssembly.validate(moduleBytes)) throw new Error(&quot;invalid wasm module&quot;);
+const bytes = await (await fetch(&quot;./particles.wasm&quot;)).arrayBuffer();
+if (!WebAssembly.validate(bytes)) throw new Error(&quot;invalid wasm module&quot;);
+const mod = new WebAssembly.Module(bytes);
+if (WebAssembly.Module.imports(mod).length !== 0) throw new Error(&quot;unexpected host imports&quot;);
 
-const module = new WebAssembly.Module(moduleBytes);
-if (WebAssembly.Module.imports(module).length !== 0) {
-  throw new Error(&quot;unexpected host imports&quot;);
-}
-const instance = new WebAssembly.Instance(module, {});
-const ex = instance.exports;
+const ex = new WebAssembly.Instance(mod, {}).exports;
 if (typeof ex.__wasm_call_ctors === &quot;function&quot;) ex.__wasm_call_ctors();
 
 const ptr = ex.blood_alloc(BYTES, 16) &gt;&gt;&gt; 0;
 if (ptr === 0) throw new Error(&quot;blood_alloc failed&quot;);
-
-// A [f32] parameter crosses as (ptr, element_count), not bytes.
-const len = COUNT * STRIDE;
-ex.particle_reset(ptr, len, 7);</code></pre></div>
-</div><p>The runtime exports <code>blood_alloc(len, align)</code> and <code>blood_free(ptr, len)</code> for scratch buffers; the benchmark's loader chooses the module's allocator dynamically because Rust exports a different name. Refresh views on <code>memory.grow</code>: a <code>Float32Array</code> created from <code>ex.memory.buffer</code> becomes detached when the buffer grows, so check the buffer identity before reading. Continue the same <code>dist/app.js</code> file with the render loop:</p>
+ex.particle_reset(ptr, LEN, 7);</code></pre></div>
+</div><p>Refresh the <code>Float32Array</code> view whenever <code>memory.grow</code> detaches <code>ex.memory.buffer</code>:</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">dist/app.js <span class="code-block__lang">javascript</span></span>
@@ -604,44 +589,28 @@ ex.particle_reset(ptr, len, 7);</code></pre></div>
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki"><code>let view = new Float32Array(ex.memory.buffer, ptr, len);
-
-function particles() {
-  if (view.buffer !== ex.memory.buffer) {
-    view = new Float32Array(ex.memory.buffer, ptr, len);
-  }
-  return view;
-}
+  <div class="code-block__pre"><pre class="shiki"><code>let view = new Float32Array(ex.memory.buffer, ptr, LEN);
+const particles = () =&gt; (view.buffer === ex.memory.buffer ? view : (view = new Float32Array(ex.memory.buffer, ptr, LEN)));
 
 let last = performance.now();
-
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
-
-  const count = ex.particle_step(ptr, len, dt) &gt;&gt;&gt; 0;
+  const count = ex.particle_step(ptr, LEN, dt) &gt;&gt;&gt; 0;
   const data = particles();
-
   ctx.fillStyle = &quot;#0e0f12&quot;;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-
   ctx.fillStyle = &quot;#7cc4ff&quot;;
   for (let i = 0; i &lt; count; i++) {
     const b = i * STRIDE;
-    const x = data[b] * canvas.width;
-    const y = data[b + 1] * canvas.height;
     ctx.beginPath();
-    ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+    ctx.arc(data[b] * canvas.width, data[b + 1] * canvas.height, 1.6, 0, Math.PI * 2);
     ctx.fill();
   }
-
   requestAnimationFrame(frame);
 }
-
 requestAnimationFrame(frame);</code></pre></div>
-</div><p>The <code>(ptr, len)</code> convention is the whole bridge. <code>blood_alloc(600 * 4 * 4, 16)</code> reserves 9,600 bytes. <code>particle_reset(ptr, 2400, 7)</code> writes 600 particles, and <code>particle_step(ptr, 2400, dt)</code> updates them in place. JavaScript reads the same memory as a <code>Float32Array</code> of 2,400 values. If you prefer DOM output to canvas, expose a scalar export such as total kinetic energy and write it into an element with <code>textContent</code>; the data crosses as an ordinary JavaScript number for <code>f32</code> and as a BigInt for <code>u64</code>. For larger point clouds, the same <code>Float32Array</code> views can feed a WebGL2 vertex buffer; the wasm side does not change.</p>
-<p>Serve the folder over HTTP, because module scripts and <code>fetch</code> do not work reliably from <code>file://</code>:</p>
-<div class="code-block">
+</div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -652,52 +621,12 @@ requestAnimationFrame(frame);</code></pre></div>
 </svg></span></button>
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">python3</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -m</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> http.server</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 8000</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --directory</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist</span></span></code></pre></div>
-</div><p>Open <code>http://localhost:8000/</code> and you should see particles drifting and wrapping at the canvas edges. If the page is blank, open the browser console: the explicit validation, import-count, and <code>blood_alloc</code> checks print a specific error before the loop starts.</p>
-<h3 id="measure-module-size">Measure module size</h3>
-<p>Measure the exact bytes you ship, both raw and gzip. This is the same method the benchmark uses with <code>gzip -9 -n</code>.</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">wc</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">gzip</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -9</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> |</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> wc</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span></span></code></pre></div>
-</div><p>Compare the default optimization with <code>--opt z</code>:</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> particles.root</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles-fast.wasm</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --emit</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cdylib</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --target</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> wasm32-unknown-unknown</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> particles.root</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles-small.wasm</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --emit</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cdylib</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --target</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> wasm32-unknown-unknown</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --opt</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> z</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">wc</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles-fast.wasm</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles-small.wasm</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">gzip</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -9</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles-small.wasm</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> |</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> wc</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span></span></code></pre></div>
-</div><p>For calibration, the <code>bench/wasm/README.md</code> size ledger measured six real workloads with Blood 0.0.18 on 2026-12-22: the speed build was 228,558 bytes raw and 70,195 bytes gzip; <code>--opt z</code> was 154,361 raw and 56,040 gzip; running Binaryen <code>wasm-opt -Oz</code> on top gave 140,377 raw and 52,093 gzip. Those are benchmark numbers for a much larger module and an older compiler, not a promise for this demo; always report the version and machine with your own measurements. The benchmark also notes it uses <code>gzip -9 -n</code> for both sides and no <code>wasm-opt</code> in its timed comparison. If you do post-process with <code>wasm-opt</code>, the benchmark's invocation enables SIMD, bulk memory, nontrapping float-to-int, sign extension, mutable globals, multivalue, and reference types.</p>
-<div class="callout callout--tip">
-  <span class="callout__rule" aria-hidden="true"></span>
-  <div>
-    <span class="callout__label"><svg class="icon icon--check-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> Keep the module small</span>
-    <p>Keep <code>@export</code> roots narrow, avoid unused dependencies, and do not pull in <code>std.sys.Host</code> or any native FFI package. <code>Ffi { symbols: [&quot;particle_*&quot;] }</code> scopes exports to the prefix you name. Strip by omitting <code>--symbols</code>; the benchmark even checks that no <code>name</code> custom section is present. Optimize for size with <code>--opt z</code> only when the size win matters more than peak speed.</p>
-
-  </div>
-</div>
-<h2 id="debug-and-harden-wasm-builds">Debug and harden wasm builds</h2>
-<p><code>dbg(expr)</code> returns <code>expr</code> and prints to stderr only in a <code>--dev</code> or <code>--symbols</code> build; it is silent on Wasm, in release builds, in <code>--emit ir</code> even with <code>--dev</code>, and in any <code>blood build</code> without <code>--dev</code>. So a <code>dbg</code> call inside a wasm module tells you nothing in the browser. Return the value you want to inspect or write it into the buffer JavaScript already holds, and read it there.</p>
-<p>Traps are not recoverable exceptions. A trap prints nothing useful to the page and exits the call. After a trap, the module's exported functions, <code>main</code>, <code>blood_alloc</code>, and <code>blood_free</code> reject re-entry, so discard the <code>WebAssembly.Instance</code> and reload the module rather than retrying a half-dead instance. <code>docs/guide/ffi.md</code> adds that there is no Wasm exception handling, so a throw from an imported host function stays unlatched. Guard untrusted numbers with checked operations and explicit bounds checks before they can trap.</p>
-<p>Several platform facts save time. <code>wasm32-unknown-unknown</code> has no clock or system randomness unless you import them; WASI is the target with standard streams. Threads are not available: task pools run inline with width one. SIMD128 is enabled by default. Deep recursion can exhaust the wasm stack; the resolver regression in <code>bench/wasm/resolver-probe</code> exists because an old 64 KiB default stack trapped a roughly 71 KiB resolver call chain, and current builds use an explicit 1 MiB stack. The compiler accepts <code>--wasm-stack-size</code> with a wasm target to set the stack budget when your module needs more. Check <code>WebAssembly.Module.imports</code> and <code>WebAssembly.Module.exports</code> in the browser console when an export seems missing, and remember that <code>blood_alloc</code> returns a pointer you must convert with <code>&gt;&gt;&gt; 0</code>.</p>
+</div><h2 id="6-debugging-and-hardening">6. Debugging and hardening</h2>
+<ul>
+<li><code>dbg(expr)</code> is silent on Wasm and release builds; return values or write them to shared memory instead.</li>
+<li>A trap permanently poisons the <code>WebAssembly.Instance</code>; discard and reload on trap. Use checked ops to prevent traps.</li>
+<li>Default stack is 1 MiB; pass <code>--wasm-stack-size</code> if recursion needs more. Convert <code>blood_alloc</code> pointers with <code>&gt;&gt;&gt; 0</code>, and <code>u64</code> returns with <code>BigInt.asUintN(64, v)</code>.</li>
+</ul>
 <div class="callout callout--trap">
   <span class="callout__rule" aria-hidden="true"></span>
   <div>
@@ -706,7 +635,7 @@ requestAnimationFrame(frame);</code></pre></div>
 <path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
 <path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Browser API does not import Blood</span>
-    <p><code>@export</code> is the documented mechanism for exposing Blood functions to host JavaScript, and <code>extern service</code> is the documented mechanism for calling JavaScript from Blood. There is no automatic binding generator here; <code>wasm-bindgen</code> is not part of the toolchain, and the benchmark instantiates with <code>new WebAssembly.Instance(mod, {})</code> and zero imports. Plan the ABI yourself: scalar arguments, <code>(ptr, length)</code> slices, and returned scalars or BigInts.</p>
+    <p>There is no <code>wasm-bindgen</code> here: expose Blood with <code>@export</code> and call JS with <code>extern service</code>, passing scalars and <code>(ptr, len)</code> slices.</p>
 
   </div>
 </div>
@@ -719,13 +648,12 @@ requestAnimationFrame(frame);</code></pre></div>
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">Expose kinetic energy to the page</h3>
-  <p>Add an exported <code>particle_energy(state: [f32]) -&gt; f32</code> that sums <code>vx * vx + vy * vy</code> across particles. Reference it from the <code>root</code> anchor so the linker keeps it, then call it from JavaScript every few frames and show the number in a DOM element.</p>
+  <p>Add <code>@export(&quot;particle_energy&quot;) pub fn particle_energy(state: [f32]) -&gt; f32</code> summing <code>vx * vx + vy * vy</code>, reference it from <code>root</code>, and display it in a DOM element.</p>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Show solution</summary>
-  <div class="exercise__answer"><p>Add the export to the Blood module and call it from both the keep-alive anchor and a test:</p>
-<div class="code-block">
+  <div class="exercise__answer"><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -747,14 +675,8 @@ requestAnimationFrame(frame);</code></pre></div>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    total</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">// In root, inside the tag check:</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> _ </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_energy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">);</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">// In the test:</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_energy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">buf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span></span></code></pre></div>
-</div><p>In JavaScript, <code>f32</code> crosses as a number, so no <code>&gt;&gt;&gt; 0</code> is needed. Add <code>&lt;p id=&quot;energy&quot;&gt;&lt;/p&gt;</code> to the page and update it inside <code>frame</code>:</p>
-<div class="code-block">
+<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">// In root: let _ = particle_energy(buf)</span></span></code></pre></div>
+</div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">JAVASCRIPT</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -764,19 +686,13 @@ requestAnimationFrame(frame);</code></pre></div>
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki"><code>const energyEl = document.getElementById(&quot;energy&quot;);
-
-function frame(now) {
-  // ... existing dt and particle_step code ...
-  energyEl.textContent = ex.particle_energy(ptr, len).toFixed(3);
-  // ... existing drawing code ...
-}</code></pre></div>
+  <div class="code-block__pre"><pre class="shiki"><code>document.getElementById(&quot;energy&quot;).textContent = ex.particle_energy(ptr, LEN).toFixed(3);</code></pre></div>
 </div></div>
 </details>
 
 </div>
 <h2 id="what-comes-next">What comes next</h2>
-<p>You have a size-measured Blood module running in the browser with a JS canvas loop and a documented ABI. Read <a href="wasm-browser-targets.html">WebAssembly and browser targets</a> for the broader target matrix, then <a href="ffi-c-abi-libraries.html">FFI, C ABI, and libraries</a> when you need to import JavaScript functions or build a native library from the same code. For the package and manifest rules behind <code>caps: []</code> and <code>ffi: Ffi { symbols: ... }</code>, see <a href="packages-dependencies-workspaces.html">Packages, dependencies, and workspaces</a>, and for the desktop and terminal draw-and-update counterpart, see <a href="capstone-native-ui.html">Capstone: Build a native UI and terminal app</a>.</p>
+<p>Read <a href="wasm-browser-targets.html">WebAssembly and browser targets</a>, <a href="ffi-c-abi-libraries.html">FFI, C ABI, and libraries</a>, <a href="packages-dependencies-workspaces.html">Packages, dependencies, and workspaces</a>, or <a href="capstone-native-ui.html">Capstone: Build a native UI and terminal app</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -808,11 +724,12 @@ function frame(now) {
 <aside class="toc" aria-label="On this page">
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
-      <li><a class="toc__link" href="#choose-a-webassembly-target">Choose a WebAssembly target</a></li>
-      <li><a class="toc__link" href="#write-the-module">Write the module</a></li>
-      <li><a class="toc__link" href="#build-the-webassembly-module">Build the WebAssembly module</a></li>
-      <li><a class="toc__link" href="#load-it-in-the-browser">Load it in the browser</a></li>
-      <li><a class="toc__link" href="#debug-and-harden-wasm-builds">Debug and harden wasm builds</a></li>
+      <li><a class="toc__link" href="#1-choose-a-webassembly-target">1. Choose a WebAssembly target</a></li>
+      <li><a class="toc__link" href="#2-create-the-package-and-helpers">2. Create the package and helpers</a></li>
+      <li><a class="toc__link" href="#3-export-the-abi-and-keep-alive-root">3. Export the ABI and keep-alive root</a></li>
+      <li><a class="toc__link" href="#4-build-and-verify-size">4. Build and verify size</a></li>
+      <li><a class="toc__link" href="#5-load-and-animate-in-javascript">5. Load and animate in JavaScript</a></li>
+      <li><a class="toc__link" href="#6-debugging-and-hardening">6. Debugging and hardening</a></li>
       <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
   </ul>
 </aside>

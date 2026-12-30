@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Unit tests, asserts, and dbg","description":"Write test blocks, use assert and dbg, target tests with filters and seeds, and read test runner output.","url":"https://blood-handbook.habibhadi.com/lessons/unit-tests-asserts-dbg.html","dateModified":"2026-12-30","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Unit tests, asserts, and dbg","description":"Write test blocks, use assert and dbg, target tests with filters and seeds, and read test runner output.","url":"https://blood-handbook.habibhadi.com/lessons/unit-tests-asserts-dbg.html","dateModified":"2026-12-30","timeRequired":"PT2M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Testing and verification","item":"https://blood-handbook.habibhadi.com/#part-testing-verification"},{"@type":"ListItem","position":3,"name":"Unit tests, asserts, and dbg","item":"https://blood-handbook.habibhadi.com/lessons/unit-tests-asserts-dbg.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 7 min read</span>
+</svg> About 2 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,10 +353,8 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>A test block in Blood is a root: it can declare local values, wire services with <code>provide</code>, use <code>?</code>, and stop at the first failed assertion. Tests are ordinary <code>.blood</code> declarations, so you can keep a small test beside the function it checks or move a larger suite into a sibling <code>*_tests.blood</code> file. This lesson covers test layout, assertion behavior, <code>dbg</code>, test attributes, and the <code>blood test</code> flags that choose what runs.</p>
-<h2 id="test-blocks-and-where-they-live">Test blocks and where they live</h2>
-<p>A test is written with <code>test &quot;sentence title&quot; { ... }</code>. Inline tests work in any <code>.blood</code> file, including the file that defines the function under test. Larger suites usually live in a sibling file such as <code>math_tests.blood</code>, <code>math_spec.blood</code>, or <code>tests.blood</code> in the same package and namespace. Without a <code>batches</code> entry in <code>package.blood</code>, test files get their own batch and are skipped by ordinary builds. Inline tests still compile with the file that holds them.</p>
-<p>Tests are roots, so they can wire services with <code>provide</code> and propagate failures with <code>?</code>. That makes file, clock, environment, and random tests self-contained without changing the production function. Test blocks infer their <code>fails</code> row, so a test that uses <code>?</code> reports the failure when it happens.</p>
+<p>A <code>test</code> block is a root declaration that can wire services with <code>provide</code>, propagate errors with <code>?</code>, and stop at the first failed <code>assert</code>. Keep short tests inline or place larger suites in sibling <code>*_tests.blood</code> files.</p>
+<h2 id="test-blocks-and-running-them">Test blocks and running them</h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/note_tests.blood</span>
@@ -375,28 +373,10 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Fs</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">read_text</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"note.txt"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "hi"</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>The <a href="deterministic-tests-services.html">deterministic services lesson</a> covers the service layers in detail.</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">src/lib.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> greet</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">    "hello </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">$name</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "greets by name"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> greet</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"blood"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "hello blood"</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>Test titles are sentences that state the expected behavior, such as <code>test &quot;a failed lookup returns NotFound&quot;</code> or <code>test &quot;empty input keeps the previous value&quot;</code>. The title appears in reports, is matched by <code>-k</code>, and is used by <code>--trace</code> and replay tokens. Keep titles stable once a seeded test has saved a <code>bt1_</code> replay token, because the runner matches the token to the exact test root name.</p>
-<p>Run an inline or sibling file directly, or let <code>blood test</code> discover tests in the package:</p>
+</div><ul>
+<li><code>test</code> blocks infer their <code>fails</code> row. Sibling <code>*_tests.blood</code> / <code>*_spec.blood</code> / <code>tests.blood</code> get their own batch and are skipped by ordinary builds.</li>
+<li>Keep titles stable once a seeded test saves a <code>bt1_</code> replay token.</li>
+</ul>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -411,13 +391,14 @@
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -k</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> greets</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> math_tests.blood</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> demo.math.add</span></span></code></pre></div>
-</div><p>When the target is a non-test file or symbol, <code>blood test</code> runs its sibling <code>*_tests.blood</code> plus one-hop callers. <code>--all-reaching</code> widens that search to every test that reaches the target. A bare name that selects more than 500 tests, or widening by more than 500, requires <code>--all-reaching</code> or <code>BLOOD_TEST_ALL_REACHING=1</code>. No test matching the filters exits 2.</p>
+</div><ul>
+<li>Non-test targets run sibling <code>*_tests.blood</code> plus one-hop callers (<code>--all-reaching</code> widens; &gt;500 tests requires <code>--all-reaching</code> or <code>BLOOD_TEST_ALL_REACHING=1</code>). No match exits 2.</li>
+<li>See <a href="deterministic-tests-services.html">deterministic services</a> for test layers.</li>
+</ul>
 <h2 id="assertions-asserts-and-helpers">Assertions, Asserts, and helpers</h2>
-<p>Inside a test block, <code>assert expr</code> uses the built-in test check. It records the check, reports the failing site, and can show both operands when <code>==</code> fails. A failed test assertion ends the test immediately: it does not unwind, run <code>defer</code> or <code>errdefer</code>, or continue to later statements. In the VM this is a trap with <code>AssertionFailed</code>; native code writes the diagnostic to standard error and exits the test process.</p>
-<p>A helper function called from a test does not automatically use the test check. If you want its <code>assert</code> to report through the harness, declare <code>needs { std.test.Asserts }</code>, or provide the service lexically:</p>
 <div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">src/range.blood</span>
+    <span class="code-block__title">Blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -425,30 +406,21 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> within</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> lo</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hi</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bool</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">>=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> lo </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x26;&#x26;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hi</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">priv</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> check_window</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> needs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Asserts</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    if</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> !</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">within</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 10</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 20</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">priv</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> check_window</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> needs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Asserts</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 10</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ||</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 20</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">fail_msg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"expected 10 &#x3C;= n &#x3C;= 20, got </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">$n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "window check accepts its bounds"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "helpers report through the harness"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    check_window</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">10</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    check_window</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">20</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "assert helpers label the failure"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">assert_eq</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"double 21"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 21u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> *</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 42u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">assert_eq_str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"phrase"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "hello blood"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "hello blood"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">assert_msg_tag</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">true</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "ignored"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ""</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>The built-in service is <code>std.test.Asserts</code>, whose <code>check(site: u64, ok: bool)</code> is called by a wired <code>assert</code>. The test runner provides <code>std.r#test.RecordAsserts</code>, which counts checks and records the failing site. A custom <code>Asserts</code> layer does not intercept a failed <code>assert</code> or a <code>std.test.expect</code> mismatch; the compiler keeps those on the built-in path. In ordinary production code, outside a test root and without the service in <code>needs</code>, <code>assert</code> lowers to a conditional trap (<code>assertion_failed</code>) and needs no service at all.</p>
-<p>Useful helpers in <code>std.test</code>:</p>
+</div><ul>
+<li>Failed <code>assert</code> stops the test immediately without unwinding (<code>defer</code>/<code>errdefer</code> do not run).</li>
+<li><code>std.r#test.RecordAsserts</code> backs <code>std.test.Asserts</code> inside tests; production <code>assert</code> traps with <code>assertion_failed</code>.</li>
+</ul>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -459,36 +431,49 @@
 <tbody>
 <tr>
 <td><code>assert_eq(label, got, want)</code></td>
-<td>Compares two <code>Eq</code> values and prints <code>label</code> on failure.</td>
+<td>Compares <code>Eq</code> values, prints <code>label</code> on failure.</td>
 </tr>
 <tr>
 <td><code>assert_eq_str(label, got, want)</code></td>
-<td>Compares strings and prints <code>label</code>, <code>got</code>, and <code>want</code> on failure.</td>
+<td>Compares strings, prints <code>label</code>, <code>got</code>, <code>want</code>.</td>
 </tr>
 <tr>
 <td><code>assert_msg(ok, label)</code></td>
-<td>Fails with the full <code>label</code> when <code>ok</code> is false.</td>
+<td>Fails with <code>label</code> when false.</td>
 </tr>
 <tr>
 <td><code>fail_msg(label)</code></td>
-<td>Fails the calling test with <code>label</code>.</td>
+<td>Fails the test with <code>label</code>.</td>
 </tr>
 <tr>
 <td><code>expect(got, content)</code></td>
-<td>Compares against an inline snapshot; <code>blood test --update</code> can rewrite <code>content</code> in place.</td>
+<td>Inline snapshot (<code>blood test --update</code> rewrites in place).</td>
 </tr>
 <tr>
 <td><code>skip(reason)</code></td>
-<td>Skips the test at runtime; an empty or whitespace-only reason fails.</td>
+<td>Runtime skip (non-empty reason required).</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>std.test.skip</code> is the runtime form of <code>@skip</code>. In a <code>prop</code> or multi-seed test it skips the whole test on the first trial that calls it; call <code>std.Gen.reject</code> or <code>std.Tape.reject</code> if you only want to discard one generated input.</p>
+<ul>
+<li>In <code>prop</code> / multi-seed tests, use <code>std.Gen.reject</code> or <code>std.Tape.reject</code> to discard one input instead of <code>std.test.skip</code>.</li>
+</ul>
+<div class="callout callout--trap">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Helper assert traps without Asserts</span>
+    <p>A helper with <code>assert</code> but no <code>needs { std.test.Asserts }</code> lowers to a production trap (<code>assertion_failed</code>), losing operand reporting. Add <code>needs { std.test.Asserts }</code> to test helpers.</p>
+
+  </div>
+</div>
 <h2 id="debugging-with-dbg">Debugging with dbg</h2>
-<p><code>dbg(expr)</code> evaluates <code>expr</code>, prints a line to standard error on native targets, and returns the value unchanged. It does not clone, does not require a service or <code>.Stdio</code>, and works for any type that has <code>std.Show</code>; <code>@derive(std.Show)</code> adds that to your own structs and enums. On native targets with source coordinates the line is prefixed with <code>file:line</code>.</p>
 <div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">src/double.blood</span>
+    <span class="code-block__title">Blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -496,20 +481,20 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> double</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> double</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">*</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    dbg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    dbg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                               // prints file:line in --dev; returns out</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "double keeps the value"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> dbg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">21u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> double</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 42u64</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> double</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">dbg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">21u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">))</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 42u64</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>The output appears under <code>blood test --dev</code> (the default unoptimized test run) or <code>blood run --dev</code>. Release builds strip <code>dbg</code> while still evaluating and returning the expression: <code>blood build</code> without <code>--dev</code>, <code>blood run --release</code>, <code>blood test --release</code>, and <code>--emit ir</code> even with <code>--dev</code>. They also emit a <code>dbg_in_release</code> warning. The value is still computed in an optimized build; only the <code>Show</code> call and stderr write disappear. Wasm targets discard the output too. A dependency cannot call unshadowed <code>dbg</code> or <code>std.dbg</code> (<code>dbg_in_external</code>); dependencies should accept <code>needs { std.Log }</code> and log through <code>std.Log</code>.</p>
-<p>In tests, output from passing tests is captured by default. Add <code>--show-output</code> to print it; this is useful when <code>dbg</code> is inside a passing test. <code>blood test --release</code> strips <code>dbg</code> altogether, so use the default <code>--dev</code> test run when debugging.</p>
+</div><ul>
+<li>Needs no service or <code>.Stdio</code>, works on any <code>std.Show</code> type, does not clone.</li>
+<li>Output appears in <code>--dev</code> (use <code>--show-output</code> on passing tests). Release builds and <code>--emit ir</code> strip the print while evaluating <code>expr</code> and warn <code>dbg_in_release</code>. Wasm discards output.</li>
+<li>External dependencies cannot call unshadowed <code>dbg</code>/<code>std.dbg</code> (<code>dbg_in_external</code>); use <code>needs { std.Log }</code>.</li>
+</ul>
 <div class="callout callout--tip">
   <span class="callout__rule" aria-hidden="true"></span>
   <div>
@@ -517,15 +502,14 @@
 <path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Put dbg where you can delete it</span>
-    <p><code>dbg(expr)</code> is a debugging tool, not logging. It returns the value so it can wrap an expression in place, but remember that release builds remove the print. For messages a program should keep, use <code>std.sys.Stdio.eprintln</code> or a log sink instead.</p>
+    <p><code>dbg</code> is temporary inspection, not logging. Use <code>std.sys.Stdio.eprintln</code> or <code>std.Log</code> for messages you keep.</p>
 
   </div>
 </div>
-<h2 id="attributes-filters-and-test-runs">Attributes, filters, and test runs</h2>
-<p>Test attributes sit above the <code>test</code> declaration and can be stacked. The allowed attributes on a test are <code>@tag</code>, <code>@skip</code>, <code>@timeout</code>, and <code>@target</code>:</p>
+<h2 id="attributes-and-cli-flags">Attributes and CLI flags</h2>
 <div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">src/attrs_tests.blood</span>
+    <span class="code-block__title">Blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -533,29 +517,20 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@tag</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"fast"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "unit"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "tags group related checks"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@tag</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"fast"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "unit"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@timeout</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">ms</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 500</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "bounded check"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> +</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 4u64</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@timeout</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">ms</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 500</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "bounded work finishes quickly"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">double</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">21</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 42u64</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@target</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">os</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "linux"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> os</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "macos"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "runs only on selected hosts"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> true</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "unix only"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> assert</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> true</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@skip</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"waiting on a behavior change"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "known gap"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> false</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p><code>@tag(&quot;slow&quot;)</code> or <code>@tag(&quot;fast&quot;, &quot;unit&quot;)</code> attaches one or more tags. <code>@skip(&quot;why&quot;)</code> skips the test and records the reason; the reason is required. <code>@timeout(ms: 500)</code> bounds one test in milliseconds; use the <code>key: value</code> form, not <code>ms = 500</code>. <code>@target(os: &quot;macos&quot;)</code> accepts <code>macos</code>, <code>linux</code>, <code>windows</code>, or <code>wasm</code>, and repeating <code>os:</code> in one attribute selects either host. Outside the test block, <code>std.test.skip(&quot;why&quot;)</code> gives you the same skip verdict at runtime.</p>
-<p><code>blood test</code> accepts a broad set of filters and modes:</p>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "known gap"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> assert</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> false</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
+</div><ul>
+<li><code>@timeout(ms: 500)</code> uses <code>:</code> (not <code>=</code>). <code>@target</code> accepts <code>macos</code>, <code>linux</code>, <code>windows</code>, <code>wasm</code>.</li>
+</ul>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -566,51 +541,46 @@
 <tbody>
 <tr>
 <td><code>TARGET...</code></td>
-<td>Run named tests, files, or symbols. A non-test target uses sibling <code>*_tests.blood</code> plus one-hop callers; <code>--all-reaching</code> widens.</td>
+<td>Run named tests, files, or symbols (<code>--all-reaching</code> widens).</td>
 </tr>
 <tr>
 <td><code>-k TEXT</code>, <code>--list</code></td>
-<td>Filter by test title substring; <code>--list</code> only prints the selection.</td>
+<td>Substring title filter; <code>--list</code> prints selection only.</td>
 </tr>
 <tr>
 <td><code>--tag A,B</code>, <code>--skip-tag A</code></td>
-<td>Select tests tagged with any comma-separated tag, or exclude named tags. Repeating <code>--tag</code> requires all named tags.</td>
+<td>Any comma-separated tag; repeat <code>--tag</code> for AND.</td>
 </tr>
 <tr>
 <td><code>--seed S</code>, <code>--seeds START:COUNT</code>, <code>--fuzz N|Ns</code></td>
-<td>Run one seed, sweep a range (or <code>--seeds N</code> for <code>0:N</code>), or search for a failure. <code>--fuzz</code> takes a VM candidate count or a duration ending in <code>s</code>.</td>
+<td>Seeded runs or VM fuzzing.</td>
 </tr>
 <tr>
 <td><code>--replay TOKEN</code></td>
-<td>Replay one runner <code>bt1_</code> token by itself; it cannot be combined with targets, <code>-k</code>, or tags.</td>
+<td>Replay one <code>bt1_</code> token alone (cannot combine with filters).</td>
 </tr>
 <tr>
 <td><code>--engine vm|native</code></td>
-<td>Use the VM interpreter or native code. Fibers, extra-parameter tapes, taped replay, <code>--fuzz</code>, and <code>--trace</code> need <code>vm</code>; <code>--release</code>, <code>--guard</code>, <code>--update</code>, <code>--show-output</code>, and sanitizers are native-only.</td>
+<td>VM (fibers, tapes, fuzz, trace) or native (release, update, show-output).</td>
 </tr>
 <tr>
 <td><code>--dev</code>, <code>--release</code></td>
-<td>Test at <code>-O0</code> (default) or <code>-O3</code>.</td>
+<td><code>-O0</code> (default) or <code>-O3</code>.</td>
 </tr>
 <tr>
 <td><code>--trace TEST|TOKEN</code></td>
-<td>Run one VM case and print its verdict, frames, and last 256 events. For a seeded test, add <code>--seed S</code>.</td>
+<td>VM verdict, frames, and last 256 events (add <code>--seed S</code> if seeded).</td>
 </tr>
 <tr>
 <td><code>--show-output</code>, <code>--slowest N</code></td>
-<td>Show captured output; list the <code>N</code> slowest freshly executed tests.</td>
+<td>Show captured output; print <code>N</code> slowest tests.</td>
 </tr>
 <tr>
-<td><code>--last</code>, <code>--failed</code></td>
-<td>Print the last saved report, or rerun the last failures.</td>
-</tr>
-<tr>
-<td><code>--update</code></td>
-<td>May edit source files to update <code>std.test.expect</code> snapshots; review the diff.</td>
+<td><code>--last</code>, <code>--failed</code>, <code>--update</code></td>
+<td>Last report, rerun failures, update <code>expect</code> snapshots.</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>--tag smoke,fast</code> selects tests with either tag, while <code>--tag smoke --tag fast</code> selects tests with both; <code>--skip-tag slow</code> removes tests carrying that tag. If the selected engine cannot run a test, the report uses <code>test_engine_unavailable</code>; drop <code>--engine</code> or use <code>--engine vm</code> when the test needs fibers, tapes, tracing, or fuzzing.</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -623,23 +593,9 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --tag</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> fast,unit</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --list</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -k</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> double</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -k</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "assert helpers"</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --show-output</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --slowest</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 5</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --failed</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --last</span></span></code></pre></div>
-</div><div class="callout callout--trap">
-  <span class="callout__rule" aria-hidden="true"></span>
-  <div>
-    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
-<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
-<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> A helper assert that traps instead of reporting</span>
-    <p>If a helper called from a test has an <code>assert</code> but no <code>needs { std.test.Asserts }</code> and no lexical provider, the assert lowers to a production trap. The test stops with <code>assertion_failed</code> and you lose the test harness report, including the operands. Add <code>needs { std.test.Asserts }</code> to helper functions whose assertions should report through the test.</p>
-
-  </div>
-</div>
-<div class="exercise">
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --failed</span></span></code></pre></div>
+</div><div class="exercise">
   <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
 <path d="M16 4L8 4" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
@@ -648,7 +604,7 @@
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">A tagged test with helpers</h3>
-  <p>Write a sibling test file for a <code>clamp_percent(n: u64) -&gt; u64</code> function that caps values at 100. Include a tagged test that uses <code>dbg</code>, an <code>assert_eq</code> helper, and a timeout attribute. Then run it with a tag filter.</p>
+  <p>Write a test file for <code>clamp_percent(n: u64) -&gt; u64</code> (caps at 100) using <code>@tag(&quot;unit&quot;)</code>, <code>@timeout(ms: 500)</code>, <code>dbg</code>, and a <code>needs { std.test.Asserts }</code> helper.</p>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -670,8 +626,7 @@
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">priv</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> expect_percent</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">input</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> want</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> needs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Asserts</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> got </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> dbg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clamp_percent</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">input</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">))</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">assert_eq</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"clamp_percent(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">$input</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">)"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> got</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> want</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">assert_eq</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"clamp_percent(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">$input</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">)"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> dbg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clamp_percent</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">input</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)),</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> want</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@tag</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"unit"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
@@ -681,30 +636,14 @@
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    expect_percent</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">42</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 42</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    expect_percent</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">101</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 100</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    expect_percent</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">9999</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 100</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@skip</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"demonstrates a skipped case"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "negative percent is out of scope"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> false</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --tag</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> unit</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --show-output</span></span></code></pre></div>
-</div><p>The helper declares <code>needs { std.test.Asserts }</code>, so its <code>assert_eq</code> failure reports through the test harness. <code>dbg</code> prints each clamped value during a <code>--dev</code> run and returns it to <code>assert_eq</code>. <code>@skip</code> keeps the skipped case out of the run with a visible reason.</p>
+</div><p>Run with <code>blood test --tag unit --show-output</code>.</p>
 </div>
 </details>
 
 </div>
 <h2 id="what-comes-next">What comes next</h2>
-<p>You can now place tests, route helper assertions through <code>std.test.Asserts</code>, debug with <code>dbg</code>, and select tests by tags and names. Continue with <a href="property-tests-shrinking.html">Property-based tests and shrinking</a> to generate inputs from a <code>std.Tape</code>, then <a href="deterministic-tests-services.html">Deterministic tests with services and MemFs</a> to remove the real clock, environment, and file system from your suite. For a complete tested program, see the <a href="capstone-cli.html">command-line capstone</a>.</p>
+<p>Next: <a href="property-tests-shrinking.html">Property-based tests and shrinking</a>, <a href="deterministic-tests-services.html">Deterministic tests with services and MemFs</a>, and the <a href="capstone-cli.html">command-line capstone</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -736,10 +675,10 @@
 <aside class="toc" aria-label="On this page">
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
-      <li><a class="toc__link" href="#test-blocks-and-where-they-live">Test blocks and where they live</a></li>
+      <li><a class="toc__link" href="#test-blocks-and-running-them">Test blocks and running them</a></li>
       <li><a class="toc__link" href="#assertions-asserts-and-helpers">Assertions, Asserts, and helpers</a></li>
       <li><a class="toc__link" href="#debugging-with-dbg">Debugging with dbg</a></li>
-      <li><a class="toc__link" href="#attributes-filters-and-test-runs">Attributes, filters, and test runs</a></li>
+      <li><a class="toc__link" href="#attributes-and-cli-flags">Attributes and CLI flags</a></li>
       <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
   </ul>
 </aside>

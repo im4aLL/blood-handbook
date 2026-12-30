@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Tour the toolchain","description":"Learn the verbs that drive daily work: new, check, test, run, build, lint, show, map, bench, profile, pkg, and guide.","url":"https://blood-handbook.habibhadi.com/lessons/tour-the-toolchain.html","dateModified":"2026-12-30","timeRequired":"PT11M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Tour the toolchain","description":"Learn the verbs that drive daily work: new, check, test, run, build, lint, show, map, bench, profile, pkg, and guide.","url":"https://blood-handbook.habibhadi.com/lessons/tour-the-toolchain.html","dateModified":"2026-12-30","timeRequired":"PT5M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Start here","item":"https://blood-handbook.habibhadi.com/#part-start-here"},{"@type":"ListItem","position":3,"name":"Tour the toolchain","item":"https://blood-handbook.habibhadi.com/lessons/tour-the-toolchain.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 11 min read</span>
+</svg> About 5 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,166 +353,132 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>The <code>blood</code> command is the whole toolchain: one binary handles scaffolding, checking, linting, testing, building, running, inspecting symbols, benchmarking, profiling, packages, caches, compiler versions, updates, the language server, offline guides, and source rewrites. Knowing which verb to reach for, and which global flags change its behavior, is most of the daily workflow.</p>
-<p>This lesson tours all eighteen verbs, then walks the loop you will repeat while developing, the query commands that answer questions about existing code, and the maintenance commands that keep projects and the shared cache healthy.</p>
-<h2 id="the-verbs-at-a-glance">The verbs at a glance</h2>
-<p>Run <code>blood --help</code> for the twelve everyday verbs, <code>blood --help-all</code> for every synopsis grouped by task, and <code>blood &lt;verb&gt; -h</code> for one verb's usage and accepted global flags.</p>
+<p>The single <code>blood</code> binary covers scaffolding, checking, linting, testing, building, querying, profiling, packages, caches, toolchains, LSP, offline guides, and source rewrites.</p>
+<h2 id="the-18-verbs">The 18 verbs</h2>
+<p>Run <code>blood --help</code> for everyday verbs, <code>blood --help-all</code> for all synopses, or <code>blood &lt;verb&gt; -h</code> for flags.</p>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Verb</th>
 <th scope="col">Common form</th>
-<th scope="col">What it does</th>
+<th scope="col">Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>new</code></td>
 <td><code>blood new [PATH] [--name PKG] [--lib | --workspace]</code></td>
-<td>Scaffold a binary package, library, or workspace without overwriting existing files.</td>
+<td>Scaffold package, library, or workspace</td>
 </tr>
 <tr>
 <td><code>load</code></td>
 <td><code>blood load [--stage-only] DIR</code></td>
-<td>Stage and check a package or workspace root, or only stage it with <code>--stage-only</code>.</td>
+<td>Stage and check a package/workspace root</td>
 </tr>
 <tr>
 <td><code>check</code></td>
 <td><code>blood check [PATH | SYM...]</code></td>
-<td>Typecheck and ownership-check the workspace; <code>--json</code> gives a structured report.</td>
+<td>Typecheck and ownership-check</td>
 </tr>
 <tr>
 <td><code>lint</code></td>
-<td><code>blood lint [--fix [--dry-run]] [--dead [--entry NAME]...] [NAME | FILE...]</code></td>
-<td>Run soundness, style, and dead-code lints.</td>
+<td><code>blood lint [--fix [--dry-run]] [--dead [--entry NAME]...]</code></td>
+<td>Soundness, style, and dead-code lints</td>
 </tr>
 <tr>
 <td><code>test</code></td>
 <td><code>blood test [TARGET...] [-k TEXT]... [flags]</code></td>
-<td>Build and run tests, with filtering, seeds, fuzzing, replay, tracing, and reports.</td>
+<td>Build and run tests, fuzz, replay, trace</td>
 </tr>
 <tr>
 <td><code>run</code></td>
 <td><code>blood run [--dev | --release] [ENTRY | FILE.blood] [-- ARGS...]</code></td>
-<td>Build and execute a package entry or a standalone script.</td>
+<td>Build and execute entry or script</td>
 </tr>
 <tr>
 <td><code>build</code></td>
 <td><code>blood build [ENTRY] [-o OUT] [--dev | --release] [flags]</code></td>
-<td>Compile a binary, shared library, static library, dynamic library, or LLVM IR.</td>
+<td>Compile exe, dylib, cdylib, staticlib, or IR</td>
 </tr>
 <tr>
 <td><code>show</code></td>
 <td><code>blood show [--sig [--docs] | --docs | --callers | --expanded] SYM...</code></td>
-<td>Print a definition's source, signature, docs, callers, or derive expansions.</td>
+<td>Inspect source, signature, callers, derives</td>
 </tr>
 <tr>
 <td><code>map</code></td>
-<td><code>blood map [PATH | GLOB...] [--sig] [--docs] [--deps] [--outline] [flags]</code></td>
-<td>Print the workspace tree, module dependencies, outlines, public signatures, and more.</td>
+<td><code>blood map [PATH | GLOB...] [--sig] [--docs] [--deps] [--outline]</code></td>
+<td>Workspace tree, outlines, deps, index</td>
 </tr>
 <tr>
 <td><code>bench</code></td>
-<td><code>blood bench [-k SUBSTR] [--samples N] [--compare REF] [TARGET...]</code></td>
-<td>Time every public <code>bench_*</code> function and compare runs.</td>
+<td><code>blood bench [-k SUBSTR] [--samples N] [--compare REF]</code></td>
+<td>Time <code>pub fn bench_*</code> functions</td>
 </tr>
 <tr>
 <td><code>profile</code></td>
 <td><code>blood profile [ENTRY | TARGET...] [flags]</code></td>
-<td>Diagnose runtime and compiler performance in one screen.</td>
+<td>Runtime and compiler perf diagnosis</td>
 </tr>
 <tr>
 <td><code>pkg</code></td>
 <td><code>blood pkg add|remove|update|lock|fetch|why|info|search</code></td>
-<td>Manage dependencies, lockfiles, and the offline package catalog.</td>
+<td>Dependencies, lockfiles, offline catalog</td>
 </tr>
 <tr>
 <td><code>cache</code></td>
 <td><code>blood cache prune [--max-gb N] [--dry-run]</code></td>
-<td>Trim rebuildable entries in the shared host cache and the active store.</td>
+<td>Trim rebuildable cache/store entries</td>
 </tr>
 <tr>
 <td><code>toolchain</code></td>
-<td><code>blood toolchain install &lt;ver&gt; | list | default &lt;ver&gt; | use &lt;ver&gt;</code></td>
-<td>Download, list, default, and pin compiler versions.</td>
+<td><code>blood toolchain install|list|default|use &lt;ver&gt;</code></td>
+<td>Manage compiler versions and pins</td>
 </tr>
 <tr>
 <td><code>update</code></td>
 <td><code>blood update [--check] [--offline]</code></td>
-<td>Check for or install the latest stable compiler.</td>
+<td>Check for or install latest compiler</td>
 </tr>
 <tr>
 <td><code>lsp</code></td>
 <td><code>blood lsp [--stdio]</code></td>
-<td>Run the read-only language server over stdin and stdout.</td>
+<td>Read-only LSP over stdin/stdout</td>
 </tr>
 <tr>
 <td><code>guide</code></td>
 <td><code>blood guide [topic | list]</code></td>
-<td>Print offline reference cards: overview, <code>std</code>, or a topic.</td>
+<td>Offline reference cards (<code>std</code>, topics)</td>
 </tr>
 <tr>
 <td><code>rewrite</code></td>
-<td><code>blood rewrite (--to VERSION [--from VERSION] | --pass NAME | RULES.blood) [--apply]</code></td>
-<td>Preview or apply release migrations and built-in source rewrites.</td>
+<td><code>blood rewrite (--to VER | --pass NAME | RULES.blood) [--apply]</code></td>
+<td>Preview or apply source migrations</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>Global flags may appear before the verb or after it where the verb accepts them: <code>--db DIR</code>, <code>--store-branch NAME</code> (not accepted by <code>test</code>), <code>--json</code>, <code>--format=tty|compact|json</code>, <code>--color WHEN</code>, <code>--no-color</code>, <code>--frozen</code>, <code>--read-only-store</code>, <code>--all-errors</code>, and <code>--self-profile</code> with its JSON and trace variants. Output defaults to compact formatting when stdout is not a terminal or when the environment looks like CI or an agent harness. <code>run</code> and <code>lsp</code> reserve stdout for the child process or protocol, so they reject <code>--json</code> and accept only the non-JSON formats.</p>
-<h2 id="the-everyday-loop-load-check-lint-test-run-build">The everyday loop: load, check, lint, test, run, build</h2>
-<p>You rarely need to think about staging. <code>check</code>, <code>test</code>, <code>lint</code>, and <code>build</code> automatically synchronize disk edits into the workspace's store before running. <code>blood load .</code> exists to bind a checkout up front and check the whole workspace; <code>blood load --stage-only .</code> skips checking and is useful in compiler work or before read-only runs. Pass a package or workspace root, not a member directory inside a workspace.</p>
-<p><code>blood check</code> is the fast correctness gate: it typechecks and checks ownership, prints a clean verdict (<code>ok: check</code> in compact output) on success, and exits 1 on diagnostics. Running outside a <code>package.blood</code> or <code>workspace.blood</code> tree exits 2. You can narrow it to paths or symbol names, and <code>blood check --json</code> returns <code>ok</code> plus a diagnostics list for tooling.</p>
-<p><code>blood lint</code> checks soundness, style, and dead code. <code>blood lint</code> alone reports without editing; <code>blood lint --fix --dry-run</code> previews machine-applicable fixes, and <code>blood lint --fix</code> applies them to the named targets or the whole tree. <code>blood lint --dead</code> lists definitions nothing reaches, with <code>--entry NAME</code> marking additional roots. Exit codes are 0 when clean or advice-only, 1 when warnings, dead findings, check failures, or refusals were reported, and 2 for invalid config, usage errors, missing targets, or a missing project. Optional rules live in <code>blood-lint.json</code>, including the <code>lexicon</code> naming rules.</p>
-<p><code>blood test</code> is where the inner loop lives. Write <code>test &quot;name&quot; { assert ... }</code> beside the code or in a sibling <code>*_tests.blood</code> file, then filter and inspect:</p>
-<div class="table"><div class="table__scroll"><table class="table__el">
-<thead>
-<tr>
-<th scope="col">Flag</th>
-<th scope="col">Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>TARGET...</code></td>
-<td>Limit to files, packages, or a symbol; non-test targets run their sibling tests and one-hop callers. <code>--all-reaching</code> widens the search.</td>
-</tr>
-<tr>
-<td><code>-k TEXT</code>, <code>--exact</code>, <code>--list</code></td>
-<td>Filter by test name, require an exact name match (<code>--exact</code> needs <code>-k</code>), or list without running.</td>
-</tr>
-<tr>
-<td><code>--tag A,B</code>, <code>--skip-tag A</code></td>
-<td>Select or exclude tagged tests.</td>
-</tr>
-<tr>
-<td><code>-x</code>, <code>--fail-fast</code>, <code>--show-output</code>, <code>--update</code></td>
-<td>Stop on first failure, show captured output, or update <code>expect</code> snapshots.</td>
-</tr>
-<tr>
-<td><code>--dev</code>, <code>--release</code></td>
-<td>Run at <code>-O0</code> (default) or <code>-O3</code>.</td>
-</tr>
-<tr>
-<td><code>--guard[=underflow]</code>, <code>--asan</code>, <code>--tsan</code>, <code>--ubsan</code></td>
-<td>Enable overflow guards or one sanitizer.</td>
-</tr>
-<tr>
-<td><code>--seed N</code>, <code>--seeds N|START:COUNT</code>, <code>--fuzz N|Ns</code>, <code>--replay TOKEN</code></td>
-<td>Control generated inputs, search for a failing input, or replay a token.</td>
-</tr>
-<tr>
-<td><code>--engine vm|native</code>, <code>--trace TEST|TOKEN</code>, <code>--timeout SEC|TEST=SEC</code></td>
-<td>Choose the execution engine, trace one test case, or set timeouts.</td>
-</tr>
-<tr>
-<td><code>--slowest N</code>, <code>--last</code>, <code>--failed</code></td>
-<td>Show the slowest tests, print the last report, or rerun the last failures.</td>
-</tr>
-</tbody>
-</table></div></div>
-<p>A test run prints a summary with <code>listed</code>, <code>picked</code>, <code>executed</code>, <code>passed</code>, <code>failed</code>, <code>skipped</code>, and <code>refused</code> counts, plus <code>cached</code> when results came from the store; it starts with <code>ok</code> when clean. No test matching the filters exits 2. <code>dbg(expr)</code> is the quick debugging tool: it prints to stderr with a <code>file:line</code> prefix, returns the value unchanged, and needs no service. Release builds and <code>--emit ir</code> strip <code>dbg</code>, so it never slows a shipped binary.</p>
-<p><code>blood run</code> builds a development binary by default and executes it. With no operand it runs the package's <code>entry</code>; you can name another entry or a single <code>.blood</code> file, and arguments after <code>--</code> go to the program. <code>--release</code>, <code>--symbols</code>, <code>--target TRIPLE</code>, and <code>--offline</code> are available. <code>blood build</code> produces a release binary by default; <code>blood build hello.main -o ./hello-bin</code> is the everyday form, and <code>--dev</code> gives an unoptimized build. Build flags cover <code>--opt 0|1|2|3|s|z</code>, <code>--lto off|thin|full</code>, <code>--pgo off|generate[=DIR]|use=PATH</code>, <code>--asan</code>/<code>--tsan</code>/<code>--ubsan</code>, <code>--symbols</code>, <code>--emit exe|dylib|cdylib|staticlib|ir</code>, <code>--emit-header PATH</code>, <code>--rt-prefix NAME</code>, <code>--state-type TYPE</code>, <code>--target TRIPLE</code>, <code>--wasm-stack-size BYTES</code>, and <code>--offline</code>. Builds and checks never edit source files.</p>
+<ul>
+<li><strong>Global flags:</strong> <code>--db DIR</code>, <code>--store-branch NAME</code> (not <code>test</code>), <code>--json</code>, <code>--format=tty|compact|json</code>, <code>--color WHEN</code>, <code>--no-color</code>, <code>--frozen</code>, <code>--read-only-store</code>, <code>--all-errors</code>, <code>--self-profile</code>.</li>
+<li><code>run</code> and <code>lsp</code> reject <code>--json</code>. Piped/CI/agent stdout defaults to compact format.</li>
+</ul>
+<h2 id="the-everyday-loop">The everyday loop</h2>
 <div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                            # ok: check (exit 1 on errors, 2 outside project)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --fix</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">             # preview autofixes; drop --dry-run to apply</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dead</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --entry</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> app.main</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">     # find unreachable definitions</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -k</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> double</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                   # run matching tests</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> run</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> arg1</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> arg2</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                 # dev build + run with args</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.main</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./hello-bin</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">  # release build</span></span></code></pre></div>
+</div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">demo.blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -522,23 +488,75 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> double</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> double</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">*</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    dbg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    dbg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">   // prints file:line + value to stderr; returns out; stripped in release</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "doubles a number"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> double</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">21</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 42</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>With that file in a package, <code>blood test -k double</code> runs one test, and <code>dbg(out)</code> writes a line to stderr while returning <code>42</code>. Use <code>--show-output</code> if you want captured output shown on passing runs.</p>
-<h3 id="the-store-and-read-only-runs">The store and read-only runs</h3>
-<p>Since v0.0.23, Blood keeps its store and caches outside your project, in <code>~/.cache/blood</code> (<code>$XDG_CACHE_HOME/blood</code> when set; <code>%LOCALAPPDATA%\blood\cache</code> on Windows). <code>BLOOD_CACHE_DIR</code> overrides the cache root, and <code>--db DIR</code> (or <code>BLOOD_DB</code>) points at another store. The project gains no <code>.blood</code> directory; old <code>.blood/store*</code> folders are unused.</p>
-<p><code>--read-only-store</code> disables automatic disk synchronization and refuses changed files. It requires an accepted head, so if Blood answers <code>--read-only-store needs an accepted head</code>, run <code>blood check</code> first. <code>--frozen</code> means locked plus offline with caching enabled; it is the flag for reproducible CI runs.</p>
-<h2 id="query-code-and-learn-the-language-show-map-guide">Query code and learn the language: show, map, guide</h2>
-<p><code>blood show</code> answers &quot;what is this and who uses it&quot; in one call, and accepts several names at once to amortize opening the store:</p>
+</div><ul>
+<li><code>check</code>, <code>test</code>, <code>lint</code>, and <code>build</code> auto-sync disk edits into the store; <code>blood load .</code> binds upfront (<code>--stage-only</code> skips checking). Pass a package/workspace root, not a member folder.</li>
+<li><code>blood lint</code> exits <code>0</code> (clean/advice), <code>1</code> (warnings/dead/refusals), or <code>2</code> (config/usage error). Optional config: <code>blood-lint.json</code>.</li>
+<li><code>blood build</code> flags: <code>--opt 0|1|2|3|s|z</code>, <code>--lto off|thin|full</code>, <code>--pgo off|generate[=DIR]|use=PATH</code>, <code>--asan</code>/<code>--tsan</code>/<code>--ubsan</code>, <code>--symbols</code>, <code>--emit exe|dylib|cdylib|staticlib|ir</code>, <code>--emit-header PATH</code>, <code>--rt-prefix NAME</code>, <code>--state-type TYPE</code>, <code>--target TRIPLE</code>, <code>--wasm-stack-size BYTES</code>, <code>--offline</code>.</li>
+</ul>
+<h3 id="common-blood-test-flags">Common <code>blood test</code> flags</h3>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Flag</th>
+<th scope="col">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TARGET...</code></td>
+<td>Files, packages, or symbol (sibling tests + 1-hop callers; <code>--all-reaching</code> widens)</td>
+</tr>
+<tr>
+<td><code>-k TEXT</code>, <code>--exact</code>, <code>--list</code></td>
+<td>Filter by name, exact match (with <code>-k</code>), or list only</td>
+</tr>
+<tr>
+<td><code>--tag A,B</code>, <code>--skip-tag A</code></td>
+<td>Include or exclude tags</td>
+</tr>
+<tr>
+<td><code>-x</code>, <code>--fail-fast</code>, <code>--show-output</code>, <code>--update</code></td>
+<td>Stop on first failure, show stdout/stderr, update <code>expect</code> snapshots</td>
+</tr>
+<tr>
+<td><code>--dev</code>, <code>--release</code>, <code>--guard[=underflow]</code></td>
+<td><code>-O0</code> (default) or <code>-O3</code>; overflow guards</td>
+</tr>
+<tr>
+<td><code>--asan</code>, <code>--tsan</code>, <code>--ubsan</code></td>
+<td>Enable one sanitizer</td>
+</tr>
+<tr>
+<td><code>--seed N</code>, <code>--seeds N|START:COUNT</code>, <code>--fuzz N|Ns</code>, <code>--replay TOKEN</code></td>
+<td>Generated inputs, fuzzing, replay</td>
+</tr>
+<tr>
+<td><code>--engine vm|native</code>, <code>--trace TEST|TOKEN</code>, <code>--timeout SEC|TEST=SEC</code></td>
+<td>Execution engine, trace, timeouts</td>
+</tr>
+<tr>
+<td><code>--slowest N</code>, <code>--last</code>, <code>--failed</code></td>
+<td>Slowest tests, last report, rerun failures</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Summary prints <code>listed</code>, <code>picked</code>, <code>executed</code>, <code>passed</code>, <code>failed</code>, <code>skipped</code>, <code>refused</code> (plus <code>cached</code>). No matching tests exits <code>2</code>.</p>
+<h3 id="store-and-read-only-runs">Store and read-only runs</h3>
+<ul>
+<li>Store/cache live outside your repo at <code>~/.cache/blood</code> (<code>$XDG_CACHE_HOME/blood</code>; <code>%LOCALAPPDATA%\blood\cache</code> on Windows). Override with <code>BLOOD_CACHE_DIR</code> or <code>--db DIR</code> / <code>BLOOD_DB</code>.</li>
+<li><code>--read-only-store</code> disables disk sync and refuses changed files (run <code>blood check</code> first if it asks for an accepted head).</li>
+<li><code>--frozen</code> means locked + offline + cached (ideal for CI).</li>
+</ul>
+<h2 id="query-and-offline-docs">Query and offline docs</h2>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
@@ -549,33 +567,19 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.greet</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --docs</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> std.text.join</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --callers</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.greet</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --callers</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --kind</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> calls</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --all</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.greet</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --expanded</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> std.Malformed</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'std.Vec.*'</span></span></code></pre></div>
-</div><p>Without a mode flag, <code>show</code> prints the full source. <code>--sig</code> prints one-line signature headers, <code>--docs</code> adds stripped <code>///</code> docs, <code>--callers</code> finds uses (narrow with <code>--kind calls|types|traits|impls|all</code> and widen with <code>--all</code>), and <code>--expanded</code> prints the code a <code>@derive</code> generates. Only one of <code>--sig</code>/<code>--docs</code>, <code>--callers</code>, and <code>--expanded</code> may be used at a time.</p>
-<p><code>blood map</code> is the structural view. By default it prints a workspace tree; <code>--outline</code> shows definitions, <code>--deps</code> shows module dependencies, <code>--hotspots</code> and <code>--smells</code> flag maintenance signals, <code>--kind fn|type|trait|impl|test</code> filters, and <code>--names</code> prints bare qualified names. <code>--sig</code> and <code>--docs</code> make it an index of public signatures or summaries:</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'std.text.*'</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'hello.*'</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --outline</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> .</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --deps</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> std/bytes.blood</span></span></code></pre></div>
-</div><p><code>map</code> accepts symbol globs, filesystem paths, <code>.blood</code> files, and globs such as <code>pkg/**/*.blood</code>; add <code>--in DIR</code> to scope a query and <code>--all</code> to include private definitions that the default listing hides. Both <code>show</code> and <code>map</code> cover <code>std</code>, workspace members, and added packages.</p>
-<p><code>blood guide</code> is the offline manual. With no argument it prints a one-screen overview: a minimal package, the core laws of the language, the workflow, and the verb list. <code>blood guide std</code> prints a compact card of everyday <code>std</code> signatures. <code>blood guide list</code> lists every topic, and <code>blood guide &lt;topic&gt;</code> prints that topic's offline reference card. The topics include <code>language</code>, <code>ownership</code>, <code>effects</code>, <code>bytes</code>, <code>packages</code>, <code>concurrency</code>, <code>testing</code>, <code>ui</code>, <code>perf</code>, <code>ffi</code>, <code>style</code>, <code>naming</code>, <code>traps</code>, and <code>upgrading</code>.</p>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.greet</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                  # one-line header</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --docs</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> std.text.join</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">               # header + /// docs</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --callers</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --kind</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> calls</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.greet</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic"> # find uses (--all widens)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --expanded</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> std.Malformed</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">           # @derive output</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'std.text.*'</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                  # public index (--all adds private)</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --outline</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> .</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                         # definitions; --deps for module graph</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> guide</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> std</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                               # offline std card (also: blood guide list)</span></span></code></pre></div>
+</div><ul>
+<li><code>show</code> modes (<code>--sig</code>/<code>--docs</code>, <code>--callers</code>, <code>--expanded</code>) are mutually exclusive; <code>--kind</code> takes <code>calls|types|traits|impls|all</code>.</li>
+<li><code>map</code> accepts symbol globs, paths, or <code>pkg/**/*.blood</code>, plus <code>--in DIR</code>, <code>--kind fn|type|trait|impl|test</code>, <code>--names</code>, <code>--hotspots</code>, <code>--smells</code>.</li>
+<li><code>guide</code> topics include <code>language</code>, <code>ownership</code>, <code>effects</code>, <code>bytes</code>, <code>packages</code>, <code>concurrency</code>, <code>testing</code>, <code>ui</code>, <code>perf</code>, <code>ffi</code>, <code>style</code>, <code>naming</code>, <code>traps</code>, and <code>upgrading</code>.</li>
+</ul>
 <h2 id="measure-package-and-maintain">Measure, package, and maintain</h2>
-<p><code>blood bench</code> runs every public <code>bench_*</code> function with the signature <code>mut b: std.perf.Bencher -&gt; u64</code>. Benchmarks must be free of <code>needs</code>, <code>fails</code>, <code>requires</code>, and type parameters; a matched benchmark declaring <code>needs</code> exits 1 before anything runs. Use <code>-k SUBSTR</code> to filter, <code>--samples N</code>, <code>--warmup-ms MS</code>, and <code>--min-ms MS</code> to control sampling, <code>--hw</code> to report machine details, <code>--save TAG</code> and <code>--compare REF</code> to store and compare a baseline, and <code>--sums TSV</code> or <code>--twin NAME</code> for external reporting.</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">bench_demo.blood</span>
@@ -588,17 +592,18 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bench_sum</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">perf.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Bencher</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> acc</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    while</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">step</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        acc </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> acc.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">wrapping_add</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    while</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">step</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> acc </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> acc.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">wrapping_add</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    acc</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p><code>blood profile ENTRY</code> produces a one-screen runtime and compiler performance diagnosis. <code>--lines</code> attributes time to source lines, <code>--callers SUBSTR</code> shows callers of a function, <code>--alloc</code> and <code>--heap-live</code> report allocations and surviving heap, <code>--static</code> and <code>--prove</code> inspect checks left in the code, <code>--fn SUBSTR --asm</code> prints a function's assembly, <code>--save</code> and <code>--compare</code> detect regressions, and <code>--against CMD</code> runs two programs in pairs. Profile checks program stdout across runs unless you pass <code>--no-checksum</code>. The <a href="performance-bench-profiling.html">performance lesson</a> covers benchmarks, budgets, and profiling in more detail.</p>
-<p><code>blood pkg</code> manages dependencies without a central registry. <code>blood pkg search [QUERY...]</code> queries the built-in first-party catalog offline and works outside a project; <code>blood pkg add NAME --dry-run</code> previews a dependency change; <code>blood pkg add csv</code> adds a first-party package; <code>blood pkg add github:owner/repo@v1.0.0</code> adds a Git dependency; <code>blood pkg remove</code>, <code>update</code>, <code>lock</code>, <code>fetch</code>, <code>why NAME</code>, and <code>info NAME</code> round out the set. <code>blood pkg add</code> prints missing <code>Grant</code>s and flags without editing, and <code>info</code> reads <code>package.lock</code> and workspace data only. <code>--frozen</code> and <code>--offline</code> keep package operations reproducible. See <a href="packages-dependencies-workspaces.html">packages, dependencies, and workspaces</a> for manifest and workspace details.</p>
-<p><code>blood cache prune [--max-gb N] [--dry-run]</code> trims the shared host cache and the active store's rebuildable objects, generated caches, and eligible package downloads; <code>--max-gb 0</code> clears all eligible entries and <code>--dry-run</code> only reports. Automatic pruning trims the oldest eligible entries to 85 percent once the cache exceeds 10 GiB; set <code>BLOOD_CACHE_MAX_GB</code> to a whole number, or <code>0</code>, <code>off</code>, or <code>none</code> to disable it. The automatic pass skips the package cache, run scratch space, PGO profiles, dev object caches, external overrides, and <code>--db</code> stores; the manual <code>cache prune</code> can clear more of those.</p>
-<p><code>blood toolchain</code> manages installed compilers: <code>install &lt;X.Y.Z&gt;</code>, <code>list</code>, <code>default &lt;X.Y.Z&gt;</code>, and <code>use &lt;X.Y.Z&gt;</code> to write a manifest pin. Versions have no <code>v</code> prefix. <code>blood update [--check] [--offline]</code> checks for or installs the latest stable compiler; <code>--check</code> exits 0 when current or newer (or when a rollout pauses or excludes this install), 1 when an update is available, and 2 on error or offline. On Windows, <code>update</code> prints installer steps instead of installing.</p>
-<p><code>blood lsp [--stdio]</code> runs the read-only language server: errors while typing, hover, go to definition, symbols, and folding, without completion, rename, or find references yet. It speaks over stdin and stdout and is how the Neovim setup gets diagnostics.</p>
-<p><code>blood rewrite</code> migrates source safely by previewing first. <code>blood rewrite --list</code> shows built-in passes; <code>blood rewrite --pass NAME</code> previews one pass; <code>blood rewrite --to X.Y.Z [--from A.B.C]</code> composes bundled release migrations in <code>(from, to]</code>, stops at a bridge release, and updates an existing root <code>toolchain:</code> pin unless <code>--in DIR</code> is given; and <code>blood rewrite RULES.blood</code> runs a declarative <code>Migration</code> file. Add <code>--apply</code> to write. Applying requires a clean Git tree including <code>package.lock</code> and untracked files, unless you pass <code>--allow-dirty</code>. Live rewrites run on macOS and Linux; <code>--list</code> only reports the built-in passes and rejects other flags. The <a href="toolchain-versions-upgrades.html">toolchain versions lesson</a> walks through the full upgrade workflow.</p>
+</div><ul>
+<li><strong><code>blood bench</code>:</strong> runs <code>pub fn bench_*(mut b: std.perf.Bencher) -&gt; u64</code> (no <code>needs</code>, <code>fails</code>, <code>requires</code>, or generics). Flags: <code>-k</code>, <code>--samples</code>, <code>--warmup-ms</code>, <code>--min-ms</code>, <code>--hw</code>, <code>--save</code>, <code>--compare</code>, <code>--sums TSV</code>, <code>--twin</code>.</li>
+<li><strong><code>blood profile ENTRY</code>:</strong> <code>--lines</code>, <code>--callers SUBSTR</code>, <code>--alloc</code>, <code>--heap-live</code>, <code>--static</code>, <code>--prove</code>, <code>--fn SUBSTR --asm</code>, <code>--save</code>, <code>--compare</code>, <code>--against CMD</code>, <code>--no-checksum</code>. See <a href="performance-bench-profiling.html">performance</a>.</li>
+<li><strong><code>blood pkg</code>:</strong> <code>search [QUERY...]</code> (offline), <code>add NAME [--dry-run]</code>, <code>add github:owner/repo@v1.0.0</code>, <code>remove</code>, <code>update</code>, <code>lock</code>, <code>fetch</code>, <code>why NAME</code>, <code>info NAME</code>. Flags: <code>--frozen</code>, <code>--offline</code>. See <a href="packages-dependencies-workspaces.html">packages</a>.</li>
+<li><strong><code>blood cache prune [--max-gb N] [--dry-run]</code>:</strong> auto-prunes oldest eligible entries to 85% above 10 GiB (<code>BLOOD_CACHE_MAX_GB=N</code> or <code>0</code>/<code>off</code>/<code>none</code>).</li>
+<li><strong><code>blood toolchain</code> / <code>update</code>:</strong> <code>install</code>, <code>list</code>, <code>default</code>, <code>use</code> (no <code>v</code> prefix). <code>update --check</code> exits <code>0</code> current/paused, <code>1</code> available, <code>2</code> error/offline.</li>
+<li><strong><code>blood lsp [--stdio]</code>:</strong> diagnostics, hover, go to definition, symbols, folding (no completion/rename/references yet).</li>
+<li><strong><code>blood rewrite</code>:</strong> <code>--list</code>, <code>--pass NAME</code>, <code>--to X.Y.Z [--from A.B.C]</code>, or <code>RULES.blood</code>. Previews by default; <code>--apply</code> requires a clean Git tree (or <code>--allow-dirty</code>). See <a href="toolchain-versions-upgrades.html">toolchain versions</a>.</li>
+</ul>
 <div class="exercise">
   <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
@@ -608,7 +613,7 @@
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">Query, test, and build without guessing</h3>
-  <p>In a fresh <code>hello</code> package, find every public symbol in the package, inspect the signature and callers of <code>hello.greet</code>, run only the <code>greets</code> test, and build a release binary at <code>./hello-release</code> without opening any source file.</p>
+  <p>In a fresh <code>hello</code> package, list public signatures, inspect <code>hello.greet</code>'s signature and callers, run only <code>greets</code>, and build <code>./hello-release</code>.</p>
 <details class="exercise__details">
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -623,21 +628,20 @@
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> new</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">cd</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./hello</span></span>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> new</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> &#x26;&#x26;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> cd</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./hello</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'hello.*'</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.greet</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --callers</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.greet</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -k</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> greets</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> hello.main</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ./hello-release</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">./hello-release</span></span></code></pre></div>
-</div><p><code>blood map --sig 'hello.*'</code> lists the package's public signatures, <code>show --sig</code> prints <code>greet</code>'s header, <code>--callers</code> finds its uses (including <code>main</code> and the test), <code>test -k greets</code> runs one test, and the built binary prints <code>hello from hello</code>. Add <code>--format=json</code> to <code>show</code> or <code>map</code> when you want those results in a script.</p>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">./hello-release</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                        # hello from hello</span></span></code></pre></div>
+</div><p>Add <code>--format=json</code> to <code>show</code> or <code>map</code> for scripts.</p>
 </div>
 </details>
 
 </div>
-<h2 id="what-comes-next">What comes next</h2>
-<p>You now know what every verb does, how the everyday loop moves from disk to store to binary, and how read-only stores, caches, packages, and toolchains fit together. Continue with <a href="blood-project-layout.html">understand a Blood project</a> to see every file a package can contain, then <a href="files-namespaces-visibility.html">files, namespaces, and visibility</a> for the language rules behind those files. For a full build using these verbs, try the <a href="capstone-cli.html">command-line capstone</a>.</p>
+<h2 id="next">Next</h2>
+<p>Read <a href="blood-project-layout.html">understand a Blood project</a>, <a href="files-namespaces-visibility.html">files, namespaces, and visibility</a>, or try the <a href="capstone-cli.html">command-line capstone</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -669,11 +673,11 @@
 <aside class="toc" aria-label="On this page">
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
-      <li><a class="toc__link" href="#the-verbs-at-a-glance">The verbs at a glance</a></li>
-      <li><a class="toc__link" href="#the-everyday-loop-load-check-lint-test-run-build">The everyday loop: load, check, lint, test, run, build</a></li>
-      <li><a class="toc__link" href="#query-code-and-learn-the-language-show-map-guide">Query code and learn the language: show, map, guide</a></li>
+      <li><a class="toc__link" href="#the-18-verbs">The 18 verbs</a></li>
+      <li><a class="toc__link" href="#the-everyday-loop">The everyday loop</a></li>
+      <li><a class="toc__link" href="#query-and-offline-docs">Query and offline docs</a></li>
       <li><a class="toc__link" href="#measure-package-and-maintain">Measure, package, and maintain</a></li>
-      <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
+      <li><a class="toc__link" href="#next">Next</a></li>
   </ul>
 </aside>
 <!-- End: On This Page Rail -->

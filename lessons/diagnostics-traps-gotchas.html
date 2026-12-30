@@ -52,7 +52,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
   <script src="../js/main.js?v=a9de2c59" defer></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostics, traps, and gotchas","description":"Read Blood diagnostics, understand traps versus failures, and avoid the everyday mistakes listed in the official traps guide.","url":"https://blood-handbook.habibhadi.com/lessons/diagnostics-traps-gotchas.html","dateModified":"2026-12-30","timeRequired":"PT10M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Diagnostics, traps, and gotchas","description":"Read Blood diagnostics, understand traps versus failures, and avoid the everyday mistakes listed in the official traps guide.","url":"https://blood-handbook.habibhadi.com/lessons/diagnostics-traps-gotchas.html","dateModified":"2026-12-30","timeRequired":"PT4M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Effects and errors","item":"https://blood-handbook.habibhadi.com/#part-effects-errors"},{"@type":"ListItem","position":3,"name":"Diagnostics, traps, and gotchas","item":"https://blood-handbook.habibhadi.com/lessons/diagnostics-traps-gotchas.html"}]}</script>
 </head>
 <body>
@@ -342,7 +342,7 @@
           <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> About 10 min read</span>
+</svg> About 4 min read</span>
           <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -353,10 +353,23 @@
 
       <!-- Start: Lesson Body -->
       <div class="article__body">
-<p>Blood tries to tell you exactly what went wrong, where, and what to write instead. The compiler reports structured diagnostics with a code, a span, and often the expression to use in place of the one it refused. At runtime, a trap and a failure are different things: a failure is typed data you can propagate or catch, while a trap stops execution immediately. This lesson shows how to read both, walks through the mistakes that trip people up most often, and ends with the pre-alpha gaps you should not fight.</p>
+<p>Blood reports compiler diagnostics with a snake_case error code and span, separates typed <code>fails</code> errors from uncatchable runtime traps, and exposes quick CLI inspection tools.</p>
 <h2 id="reading-compiler-diagnostics">Reading compiler diagnostics</h2>
-<p>Run <code>blood check</code> while editing, and <code>blood check PATH</code> or <code>blood check SYMBOL</code> when you want a narrow result. Every checker error carries a snake_case code such as <code>type_mismatch</code>, <code>unbound_name</code>, <code>service_wiring</code>, or <code>unhandled_failure</code>. The printed message can include a hint, the expression to write instead, and labels that name the places that explain the refusal: the broken <code>where</code> rule, the unhandled failure, the parameter, or the call site. A syntax error stops at the first refusal; a checker refusal can report several errors at once.</p>
-<p><code>blood --json check</code> emits a JSON report for tools:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">                    # check package</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'std.Vec.*'</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">    # look up missing method signatures</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --docs</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> std.sys.Fs</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">   # inspect service docs</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> guide</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> traps</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">              # offline traps card</span></span></code></pre></div>
+</div><p><code>blood --json check</code> emits sorted compact diagnostic strings (same for <code>load</code>, pre-lint <code>lint</code>, and <code>build</code>):</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">blood --json check <span class="code-block__lang">json</span></span>
@@ -369,144 +382,141 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">  "</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">ok</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> false</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">  "</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">diagnostics</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span></span>
-<span class="line"><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">    "error[unbound_name] ..."</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">  ]</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">  "</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">diagnostics</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"error[unbound_name] ..."</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>The diagnostics list contains sorted compact strings; there are no separate <code>code</code>, <code>span</code>, or <code>fix</code> fields. <code>blood --json load .</code>, pre-lint <code>lint</code>, and <code>build</code> load or check diagnostics use the same shape. <code>blood --json lint</code> has its own shape with <code>schema_version: 1</code>, <code>count</code>, <code>errors</code>, <code>warnings</code>, <code>advice</code>, and <code>findings</code>.</p>
-<p>When a diagnostic names a missing method, look up the owner before guessing:</p>
-<div class="code-block">
-  <div class="code-block__bar">
-    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></span></button>
-  </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> map</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --sig</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> 'std.Vec.*'</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> show</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --docs</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> std.sys.Fs</span></span>
-<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> guide</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> traps</span></span></code></pre></div>
-</div><p>If <code>callee_facts</code> or another lowering error appears, fix the first refusal. Later errors can be echoes of a callee that was already refused.</p>
-<h2 id="failures-traps-and-exit-behavior">Failures, traps, and exit behavior</h2>
-<p>A failure is part of a function signature: <code>fails { E }</code> names the error types, <code>fail</code> raises one, and <code>?</code> propagates it. Uncaught failures print <code>blood failure: &lt;Type&gt;</code> to standard error and exit with status 1. A <code>main</code> may declare <code>fails { .. }</code>, or catch its failures to print a better message.</p>
-<p>A trap is a hard runtime stop. It is not catchable, it skips <code>defer</code> and <code>errdefer</code>, and the process exits. Native <code>blood test</code> reports a trap as <code>fail cases=1: blood trap: &lt;code&gt; in &lt;fn&gt; at &lt;file&gt;:&lt;line&gt;</code> and exits 1. Built programs exit 101 on traps and 1 on uncaught failures. A failed <code>assert</code> in a test ends that test immediately without unwinding, running cleanups, or continuing.</p>
+</div><ul>
+<li><code>blood --json lint</code> uses its own schema: <code>schema_version: 1</code>, <code>count</code>, <code>errors</code>, <code>warnings</code>, <code>advice</code>, <code>findings</code>.</li>
+<li>Fix the first refusal when <code>callee_facts</code> or other lowering errors cascade.</li>
+<li>Common checker codes: <code>type_mismatch</code>, <code>unbound_name</code>, <code>service_wiring</code>, <code>unhandled_failure</code>, <code>undeclared_failure</code>, <code>effect_kind_mismatch</code>, <code>convention_mismatch</code>, <code>invalid_inout_argument</code>, <code>use_after_move</code>, <code>derive_attr</code>, <code>untyped_literal</code>, <code>loop_arity_mismatch</code>, <code>infinite_loop_without_type</code>, <code>moved_read_param</code>, <code>region_escape_return</code>, <code>totality_violation</code>.</li>
+</ul>
+<h2 id="failures-vs-traps">Failures vs traps</h2>
+<ul>
+<li>A <strong>failure</strong> (<code>fails { E }</code>, <code>fail</code>, <code>?</code>) is typed data. Uncaught failures print <code>blood failure: &lt;Type&gt;</code> and exit <code>1</code>.</li>
+<li>A <strong>trap</strong> is an uncatchable hard stop that skips <code>defer</code>/<code>errdefer</code>. Built programs exit <code>101</code>; <code>blood test</code> reports <code>fail cases=1: blood trap: &lt;code&gt; in &lt;fn&gt; at &lt;file&gt;:&lt;line&gt;</code> and exits <code>1</code>.</li>
+</ul>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Trap code</th>
-<th scope="col">Trigger and fix</th>
+<th scope="col">Cause and fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>integer_overflow</code></td>
-<td>Checked <code>+</code>, <code>-</code>, <code>*</code>, and unary <code>-</code>. <code>@overflow(wrap)</code> wraps these and masks shift counts; <code>checked_add</code> or <code>wrapping_add</code> work per operation. <code>/ 0</code>, signed <code>MIN / -1</code>, and <code>MIN % -1</code> still trap.</td>
+<td>Checked <code>+</code>, <code>-</code>, <code>*</code>, unary <code>-</code>. Use <code>@overflow(wrap)</code>, <code>checked_add</code>, or <code>wrapping_add</code>.</td>
 </tr>
 <tr>
 <td><code>division_by_zero</code></td>
-<td>Applies even under <code>@overflow(wrap)</code>. Guard the divisor.</td>
+<td>Traps even under <code>@overflow(wrap)</code>. Guard the divisor.</td>
 </tr>
 <tr>
 <td><code>shift_out_of_bounds</code></td>
-<td>A checked shift by the bit width or more. <code>@overflow(wrap)</code> masks the count.</td>
+<td>Checked shift &gt;= bit width (<code>@overflow(wrap)</code> masks).</td>
 </tr>
 <tr>
 <td><code>bounds_check</code></td>
-<td><code>v[i]</code> or <code>xs[i]</code> past the end. Use <code>get_view(i)</code> or <code>get(i)?</code> when absence is expected.</td>
+<td><code>v[i]</code> / <code>xs[i]</code> out of range. Use <code>get_view(i)</code> or <code>get(i)?</code>.</td>
 </tr>
 <tr>
 <td><code>utf8_boundary</code></td>
-<td><code>s[a..b]</code> split a UTF-8 scalar, or bad UTF-8 arrived from C. Use <code>.chars()</code> or <code>.is_char_boundary(i)</code>; collect external bytes in <code>std.bytes.Bytes</code>, then <code>bytes.to_str()?</code>.</td>
+<td><code>s[a..b]</code> splits UTF-8 or bad UTF-8 from C. Use <code>.chars()</code>, <code>.is_char_boundary(i)</code>, or <code>Bytes.to_str()?</code>.</td>
 </tr>
 <tr>
 <td><code>requires_violation</code> / <code>ensures_violation</code></td>
-<td>A runtime contract failed. <code>requires</code> blames the caller and call site; <code>ensures</code> blames the callee and is skipped when the body exits through <code>fail</code>.</td>
+<td>Runtime contract failed (<code>ensures</code> skipped on <code>fail</code>).</td>
 </tr>
 <tr>
 <td><code>assertion_failed</code></td>
-<td>An <code>assert</code> was false. Production assertions trap without a test service.</td>
+<td>False <code>assert</code> (traps even without a test service).</td>
 </tr>
 <tr>
-<td><code>empty_read</code>, <code>use_after_free</code>, <code>double_free</code>, <code>change_under_view</code></td>
-<td>Ownership traps: reading never-written storage, using released storage, releasing twice, or using a view after a conflicting write or move.</td>
+<td><code>empty_read</code> / <code>use_after_free</code> / <code>double_free</code> / <code>change_under_view</code></td>
+<td>Ownership violations.</td>
 </tr>
 <tr>
-<td><code>step_budget_exceeded</code>, <code>heap_budget_exceeded</code>, <code>buffer_copy_budget_exceeded</code></td>
-<td>Runtime <code>@budget</code> limits. Put <code>@budget(max_heap_allocs: 0)</code> on a private test wrapper or outer loop, not on a hot leaf that crosses units.</td>
+<td><code>step_budget_exceeded</code> / <code>heap_budget_exceeded</code> / <code>buffer_copy_budget_exceeded</code></td>
+<td><code>@budget</code> limit hit. Put <code>@budget</code> on a private wrapper.</td>
 </tr>
 </tbody>
 </table></div></div>
-<p>Integer conversions wrap: <code>(-4i64).to_u64()</code> is <code>std.u64.MAX - 3</code>. Clamp first with <code>std.num.max</code> or <code>std.num.clamp</code>. Float-to-int conversions saturate, and NaN becomes 0. Blood has no guaranteed tail-call elimination, so unbounded dispatch should use a stateful <code>loop</code> with <code>continue(...)</code>. Unseeded <code>Map</code>, <code>Set</code>, and <code>OrderedMap</code> use a predictable hash; use <code>std.SecureMap&lt;K, V&gt;</code> for untrusted keys.</p>
-<h2 id="everyday-syntax-and-call-mistakes">Everyday syntax and call mistakes</h2>
-<p>These refusals are common when moving from Rust or C-style languages:</p>
+<ul>
+<li>Integer conversions wrap (<code>(-4i64).to_u64() == std.u64.MAX - 3</code>); float-to-int saturates (NaN -&gt; <code>0</code>).</li>
+<li>Use <code>std.SecureMap</code> for untrusted keys; use <code>loop</code> with <code>continue(...)</code> instead of relying on tail-call elimination.</li>
+</ul>
+<div class="callout callout--trap">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Traps are not failures</span>
+    <p><code>try { .. } catch { .. }</code> cannot catch a trap; execution stops before any <code>catch</code> or <code>defer</code> runs.</p>
+
+  </div>
+</div>
+<h2 id="common-syntax-and-call-mistakes">Common syntax and call mistakes</h2>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Mistake</th>
-<th scope="col">What Blood says or expects</th>
+<th scope="col">Fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>let mut x = 0</code></td>
-<td><code>let</code> is mutable by default; <code>let mut</code> is refused as old syntax. Write <code>let x: u64 = 0</code>. <code>mut</code> belongs on parameters and call sites.</td>
+<td><code>let x: u64 = 0</code> (<code>let</code> is mutable by default)</td>
 </tr>
 <tr>
 <td><code>s.len</code></td>
-<td>Write <code>s.len()</code>, <code>v.len()</code>, <code>xs.len()</code>. The field form still parses on text, slices, and arrays, but is not canonical. <code>std.sys.Stat</code> is different: <code>st.len</code> is a <code>u64</code> field, read without parentheses.</td>
+<td><code>s.len()</code>, <code>v.len()</code>, <code>xs.len()</code> (exception: <code>std.sys.Stat.len</code> is a field)</td>
 </tr>
 <tr>
-<td><code>u64::MAX</code>, <code>Vec::new</code>, <code>Option::Some</code></td>
-<td>Blood uses dot paths, never <code>::</code>. Write <code>std.u64.MAX</code>, <code>Vec.new&lt;T&gt;()</code>, <code>Option.Some(x)</code>.</td>
+<td><code>u64::MAX</code>, <code>Vec::new</code></td>
+<td>Dot paths: <code>std.u64.MAX</code>, <code>Vec.new&lt;T&gt;()</code>, <code>Option.Some(x)</code></td>
 </tr>
 <tr>
-<td>bare <code>Some(x)</code> or <code>Ok(x)</code></td>
-<td>Refused as <code>unbound_name</code> in expressions. Write <code>.Some(x)</code> when the expected type is known, otherwise <code>Option.Some(x)</code>; use <code>.None</code> or <code>Option.None</code>. Bare variants still work in <code>match</code>, <code>is</code>, and <code>let ... else</code> patterns.</td>
+<td>Bare <code>Some(x)</code> / <code>Ok(x)</code></td>
+<td><code>.Some(x)</code> / <code>Option.Some(x)</code> in expressions (bare works in patterns)</td>
 </tr>
 <tr>
 <td><code>&quot;a&quot; + &quot;b&quot;</code></td>
-<td>There is no <code>+</code> on <code>str</code>. Use <code>&quot;$a$b&quot;</code> or <code>&quot;${user.name}&quot;</code>, or mutate with <code>s.push(t)</code>.</td>
+<td><code>&quot;$a$b&quot;</code>, <code>&quot;${user.name}&quot;</code>, or <code>s.push(t)</code></td>
 </tr>
 <tr>
-<td><code>@derive</code> in the wrong place</td>
-<td>Place one <code>@derive(...)</code> directly above the declaration it decorates, with every trait in one list: <code>@derive(Copy, Eq, Show) pub struct Row { .. }</code>. A duplicate <code>@derive</code> is refused (<code>derive_attr</code>); traits cannot carry <code>@derive</code>, <code>@derive(Copy)</code> is only for structs and enums, and <code>@derive(Clone)</code> or <code>@derive(std.Clone)</code> is refused because <code>.clone()</code> is automatic for non-linear types. <code>@derive(abi.C)</code> also works on <code>extern service</code> and <code>@export</code> functions.</td>
+<td>Multiple <code>@derive</code> / <code>@derive(Clone)</code></td>
+<td>Single <code>@derive(Copy, Eq, Show)</code> above decl (no traits; <code>.clone()</code> is automatic)</td>
 </tr>
 <tr>
 <td><code>fn f() needs { S } fails { E } -&gt; U</code></td>
-<td>Return type first: <code>fn f(x: T) -&gt; U needs { S } fails { E }</code>. <code>needs</code> names services or layers; naming a concrete layer or fn is <code>effect_kind_mismatch</code>. A <code>fail</code> type not in <code>fails</code> is <code>undeclared_failure</code>; an unhandled one is <code>unhandled_failure</code>.</td>
+<td>Return type first: <code>fn f() -&gt; U needs { S } fails { E }</code></td>
 </tr>
 <tr>
-<td>calling <code>f(x)</code> when <code>f(mut x: T)</code></td>
-<td>Write <code>f(mut x)</code>. Write <code>f(move x)</code> for a <code>move</code> parameter; the argument is gone afterward (<code>use_after_move</code>). A dot call supplies the receiver's <code>mut</code> itself: <code>v.push(x)</code>. A mismatch is <code>convention_mismatch</code>; a <code>mut</code> argument that is not a place is <code>invalid_inout_argument</code>.</td>
+<td><code>f(x)</code> for <code>mut</code>/<code>move</code> param</td>
+<td><code>f(mut x)</code> / <code>f(move x)</code> (dot calls supply receiver <code>mut</code>)</td>
 </tr>
 <tr>
-<td>labels as named parameters</td>
-<td>A label never names a parameter. Labels after the positional arguments fill one trailing struct parameter: <code>list(&quot;ab&quot;, offset: 5)</code> is <code>list(&quot;ab&quot;, .{ offset: 5 })</code>.</td>
+<td>Named parameter labels</td>
+<td>Labels fill one trailing struct arg: <code>list(&quot;ab&quot;, offset: 5)</code></td>
 </tr>
 <tr>
-<td>closure syntax</td>
-<td>Prefer brace closures <code>{ x =&gt; body }</code> and arrow types <code>A -&gt; B</code>. Parenthesize a trailing closure or call inside <code>if</code>, <code>while</code>, <code>for</code>, and <code>match</code> headers. A stored closure is <code>fn(T) -&gt; R</code> and cannot capture, need services, or fail; pass capturing closures straight into calls. Zero-argument calls use <code>retry() { refresh() }</code> or <code>{ =&gt; refresh() }</code> in argument position.</td>
+<td><code>|x| x + 1</code> or <code>x as u64</code></td>
+<td><code>{ x =&gt; x + 1 }</code>, <code>A -&gt; B</code>, <code>x.to_u64()</code></td>
 </tr>
 <tr>
-<td><code>x as u64</code></td>
-<td>No <code>as</code>. Use conversion methods such as <code>x.to_u64()</code>, <code>x.to_u8()</code>, and <code>x.to_f32()</code>.</td>
+<td><code>import</code> / <code>use</code></td>
+<td>No imports; use full paths outside <code>@prelude</code></td>
 </tr>
 <tr>
-<td><code>import</code>, <code>use</code></td>
-<td>There are no imports. Only <code>@prelude</code> items resolve bare (<code>Vec</code>, <code>Option</code>, <code>Result</code>, <code>Map</code>, <code>Set</code>, <code>Ordering</code>, <code>NotFound</code>, <code>Eq</code>, <code>Copy</code>, <code>Shared</code>, <code>Mutex</code>, <code>Atomic</code>). Use full paths for <code>std</code>, <code>bind</code>, <code>cli</code>, <code>abi</code>, and <code>ws</code>.</td>
-</tr>
-<tr>
-<td>trailing semicolons</td>
-<td><code>;</code> is not needed at statement ends and is not canonical. Use one statement per line. Old <code>namespace foo;</code> and other legacy forms still parse, but <code>blood rewrite --pass namespace-semicolon</code> and the style guide remove them.</td>
+<td><code>/* */</code> or trailing <code>;</code></td>
+<td><code>//</code> / <code>///</code> only; one statement per line (<code>blood rewrite --pass namespace-semicolon</code>)</td>
 </tr>
 </tbody>
 </table></div></div>
-<p><code>/* */</code> block comments are refused; use <code>//</code> comments and <code>///</code> docs. <code>region</code>, <code>recur</code>, and <code>test</code> are keywords, so name an identifier <code>r#region</code>, <code>r#recur</code>, or <code>r#test</code>.</p>
-<h2 id="indexing-gets-and-clone-traps">Indexing, gets, and clone traps</h2>
-<p>Indexing <code>v[i]</code> borrows and traps <code>bounds_check</code> when out of range. <code>v.get_view(i)</code> returns <code>Option&lt;view T&gt;</code> and borrows; <code>v.get_cloned(i)</code> returns <code>Option&lt;T&gt;</code> and clones; <code>v.get(i)</code> returns <code>T fails { std.NotFound }</code> and clones on a hit. <code>std.buf.get&lt;T&gt;(b, i)</code> borrows and traps <code>bounds_check</code>; it does not clone or fail. Using <code>v.get(i)?</code> in a function that does not declare <code>fails { std.NotFound }</code> is <code>unhandled_failure</code>; even when the failure row is declared, the hit clones, so prefer <code>get_view(i)</code> for reads and <code>get_cloned(i)</code> when you want an owned <code>Option&lt;T&gt;</code>.</p>
-<p>This table from the traps guide covers the shortest-name methods that allocate or clone:</p>
+<p><code>region</code>, <code>recur</code>, and <code>test</code> are keywords; escape identifiers as <code>r#region</code>, <code>r#recur</code>, <code>r#test</code>.</p>
+<h2 id="clone-and-indexing-traps">Clone and indexing traps</h2>
 <div class="table"><div class="table__scroll"><table class="table__el">
 <thead>
 <tr>
@@ -517,7 +527,7 @@
 <tbody>
 <tr>
 <td><code>Vec.append_cloned(mut v, more)</code></td>
-<td><code>Vec.append_move(mut v, move more)</code> or <code>Vec.append_copy(mut v, more)</code></td>
+<td><code>Vec.append_move</code> / <code>Vec.append_copy</code></td>
 </tr>
 <tr>
 <td><code>Vec.slice(v, a, b)</code></td>
@@ -525,7 +535,7 @@
 </tr>
 <tr>
 <td><code>v.get(i)</code>, <code>v.find(p)</code>, <code>v.filter(k)</code></td>
-<td><code>v.get_view(i)</code> or <code>v[i]</code>; <code>find_index(p)</code>; <code>v.retain(k)</code></td>
+<td><code>v.get_view(i)</code> / <code>v[i]</code>; <code>find_index(p)</code>; <code>v.retain(k)</code></td>
 </tr>
 <tr>
 <td><code>Map.get</code>, <code>get_str</code>, <code>lookup*</code></td>
@@ -536,7 +546,7 @@
 <td><code>keys_view()</code>, <code>values_view()</code>, <code>for_each</code>, <code>into_entries()</code></td>
 </tr>
 <tr>
-<td><code>m.at_index</code>, <code>key_at</code>, <code>value_at</code> on <code>OrderedMap</code></td>
+<td><code>OrderedMap.at_index</code>, <code>key_at</code>, <code>value_at</code></td>
 <td><code>key_view_at(i)</code>, <code>value_view_at(i)</code></td>
 </tr>
 <tr>
@@ -545,26 +555,19 @@
 </tr>
 </tbody>
 </table></div></div>
-<p>Two related gotchas: <code>b.to_str()?</code> already returns an owned <code>str</code>, so do not add <code>.clone()</code>. And <code>let tail = s[a..b]</code> usually produces an owned <code>str</code>; keep the annotation <code>let tail: view str = s[a..b]</code> when you want a zero-allocation borrowed view.</p>
-<p><code>match move</code> on an implicitly recursive enum deep-clones tails, which turns repeated pops into O(N^2) work. Use explicit <code>Box&lt;T&gt;</code> with <code>.take()</code>, or a <code>Vec</code> index arena. <code>move v[i]</code> is forbidden; use <code>std.mem.replace(mut v[i], move x)</code> or <code>std.Vec.replace</code> and <code>std.Vec.take</code>. <code>for x in vec</code> borrows and <code>for x in move v</code> owns and drains. Use <code>Vec.replace</code> or <code>Vec.take</code> to move a single slot out.</p>
-<div class="callout callout--trap">
-  <span class="callout__rule" aria-hidden="true"></span>
-  <div>
-    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
-<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
-<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
-</svg> Traps are not failures</span>
-    <p><code>try { .. } catch { .. }</code> cannot catch a trap. If <code>v[i]</code> is out of bounds or <code>a + b</code> overflows, the process stops before any catch arm or <code>defer</code> runs. Use fallible lookups (<code>get_view</code>, <code>get(i)?</code>) and checked arithmetic where the input is not already proven.</p>
-
-  </div>
-</div>
+<ul>
+<li><code>b.to_str()?</code> already owns its <code>str</code> (skip <code>.clone()</code>). Annotate <code>let tail: view str = s[a..b]</code> to avoid owning a copy.</li>
+<li><code>move v[i]</code> is forbidden; use <code>std.mem.replace(mut v[i], move x)</code>, <code>Vec.replace</code>, or <code>Vec.take</code>.</li>
+<li><code>match move</code> on implicitly recursive enums deep-clones tails (O(N^2)); use <code>Box&lt;T&gt;</code> with <code>.take()</code> or a <code>Vec</code> arena.</li>
+</ul>
 <h2 id="cli-refusals-and-pre-alpha-gaps">CLI refusals and pre-alpha gaps</h2>
-<p>Outside a <code>package.blood</code> or <code>workspace.blood</code> tree, <code>check</code>, <code>test</code>, and <code>build</code> exit 2. With <code>--json</code>, that refusal is <code>{&quot;ok&quot;:false,&quot;error&quot;:&quot;no_project&quot;,&quot;message&quot;:&quot;...&quot;}</code>. The same small shape reports <code>no_store</code> and workspace-store errors such as <code>cache_inside_checkout</code>, <code>invalid_slot</code>, <code>invalid_lock_name</code>, <code>not_a_dir</code>, <code>unusable_cache</code>, <code>cache_io</code>, and <code>symlinked_store</code> (pass <code>--db DIR</code> for the target path). <code>blood --read-only-store needs an accepted head; run blood check first</code> means run <code>blood check</code> once without <code>--read-only-store</code>, or check your <code>--db</code> and <code>$BLOOD_DB</code> selection. <code>blood --json load</code> without a directory reports <code>{&quot;ok&quot;:false,&quot;error&quot;:&quot;missing_operand&quot;,&quot;message&quot;:&quot;load requires DIR&quot;,&quot;verb&quot;:&quot;load&quot;}</code>.</p>
-<p>CLI parse refusals exit 2 with no <code>diagnostics</code>, using <code>{&quot;ok&quot;:false,&quot;error&quot;:&quot;&lt;code&gt;&quot;,&quot;message&quot;:&quot;...&quot;}</code> plus optional <code>&quot;verb&quot;</code> and <code>&quot;flag&quot;</code> fields. Codes include <code>missing_command</code>, <code>unknown_command</code>, <code>retired_command</code>, <code>unknown_flag</code>, <code>missing_value</code>, <code>missing_operand</code>, <code>extra_operand</code>, and <code>bad_operand</code>. Query-engine host refusals instead return exit 1 with <code>route: &quot;query-v2&quot;</code>, <code>ok: false</code>, <code>error: &quot;workspace_refused&quot;</code>, and <code>message</code>.</p>
-<p>Other common checker refusals include <code>untyped_literal</code> (annotate the binding or write <code>5u64</code>), <code>loop_arity_mismatch</code> (<code>continue</code> must pass every state value in order), <code>infinite_loop_without_type</code> (give the loop a <code>break</code> or <code>return</code>), <code>moved_read_param</code> (take the parameter by <code>move</code> or clone it), <code>region_escape_return</code> (do not return an arena view out of its <code>provide { std.mem.Arena }</code> block), <code>totality_violation</code> (a contract helper must be pure and total for <code>build</code>, <code>run</code>, and <code>test</code>), and <code>service_wiring</code> (declare <code>needs</code> or provide the service at a root).</p>
-<p>Blood 0.0.27 is early pre-alpha with no backward compatibility before 1.0. The ownership checker is still early and accepts some unsafe programs; the <a href="https://github.com/anomalyco/blood/blob/main/.github/SECURITY.md#what-blood-does-and-doesnt-protect" target="_blank" rel="noreferrer">security policy</a> lists what Blood does and does not protect. Cryptography and TLS are unaudited and not for production: <code>std.crypto</code>, BLAKE3 in <code>std.hash</code>, <code>pkg/bls</code>, <code>pkg/jwt</code>, <code>pkg/kzg</code>, <code>pkg/merkle</code>, <code>pkg/secp256k1</code>, <code>pkg/tls</code>, <code>pkg/tls/io</code>, and <code>pkg/http/tls</code>. TLS is TLS 1.3 only, does not check revocation, and <code>--dev</code> builds have no constant-time tests.</p>
-<p>Blood does not have yet: imports, <code>dyn</code> trait objects, associated types, generic trait methods, arithmetic operator overloading, <code>as</code> casts, <code>String</code>/<code>Substring</code>, explicit <code>Map.iter()</code>/<code>Vec.iter()</code>, positional rest patterns such as <code>Pt(a, ..)</code> (write <code>Pt(a, _)</code>), <code>Vec.first()</code>/<code>Vec.last()</code>, or guaranteed tail calls. Second-class closures cannot name failures. <code>Box&lt;T&gt;</code> owns one value; there is no implicit sharing. Map iteration uses <code>m.for_each(...)</code> or views; <code>for x in m</code> is rejected for <code>Map</code>.</p>
+<ul>
+<li>Outside a <code>package.blood</code> / <code>workspace.blood</code> tree, <code>check</code>/<code>test</code>/<code>build</code> exit <code>2</code> (<code>{&quot;ok&quot;:false,&quot;error&quot;:&quot;no_project&quot;,...}</code> with <code>--json</code>).</li>
+<li>Store errors: <code>no_store</code>, <code>cache_inside_checkout</code>, <code>invalid_slot</code>, <code>invalid_lock_name</code>, <code>not_a_dir</code>, <code>unusable_cache</code>, <code>cache_io</code>, <code>symlinked_store</code>. Run <code>blood check</code> once before <code>--read-only-store</code>.</li>
+<li>Parse refusals exit <code>2</code>: <code>missing_command</code>, <code>unknown_command</code>, <code>retired_command</code>, <code>unknown_flag</code>, <code>missing_value</code>, <code>missing_operand</code>, <code>extra_operand</code>, <code>bad_operand</code>. Query refusals exit <code>1</code> with <code>route: &quot;query-v2&quot;</code>, <code>error: &quot;workspace_refused&quot;</code>.</li>
+<li>Blood 0.0.27 is pre-alpha: check the <a href="https://github.com/anomalyco/blood/blob/main/.github/SECURITY.md#what-blood-does-and-doesnt-protect" target="_blank" rel="noreferrer">security policy</a>. Unaudited crypto/TLS: <code>std.crypto</code>, BLAKE3 in <code>std.hash</code>, <code>pkg/{bls,jwt,kzg,merkle,secp256k1,tls,tls/io,http/tls}</code>.</li>
+<li>Not yet implemented: imports, <code>dyn</code> traits, associated types, generic trait methods, arithmetic operator overloading, <code>as</code> casts, <code>String</code>/<code>Substring</code>, <code>Map.iter()</code>/<code>Vec.iter()</code>, positional rest patterns (<code>Pt(a, ..)</code>), <code>Vec.first()</code>/<code>last()</code>, guaranteed tail calls, failing second-class closures, <code>for x in m</code> on <code>Map</code>.</li>
+</ul>
 <div class="exercise">
   <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
@@ -574,7 +577,7 @@
 <path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Try it</span>
   <h3 class="exercise__title">Fix the refusals</h3>
-  <p>The following snippet has several common mistakes. Correct it so it checks and its test passes:</p>
+  <p>Correct this snippet so it checks and passes:</p>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Blood</span>
@@ -587,13 +590,8 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> greet</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">    "hello "</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> +</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bump</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> greet</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "hello "</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> +</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bump</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "greets"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> count </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
@@ -609,8 +607,7 @@
   <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg> Show the corrected code</summary>
-  <div class="exercise__answer"><p>Remove <code>let mut</code>, label the <code>mut</code> argument, qualify <code>Some</code>, use a template instead of <code>+</code>, and write <code>.len()</code>.</p>
-<div class="code-block">
+  <div class="exercise__answer"><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Blood</span>
     <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -622,13 +619,8 @@
   </div>
   <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> demo</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> greet</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">    "hello </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">$name</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bump</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
-<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
-<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> greet</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "hello </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">$name</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bump</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "greets"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> count</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
@@ -640,13 +632,12 @@
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> tail.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 5</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> count </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
-</div><p>The slice annotation <code>view str</code> is optional here because the literal is borrowed storage, but keeping it documents that <code>tail</code> does not own a new string.</p>
-</div>
+</div></div>
 </details>
 
 </div>
 <h2 id="what-comes-next">What comes next</h2>
-<p>You can now tell a diagnostic from a trap, fix the everyday syntax and ownership refusals, and recognize the pre-alpha limits before they cost you time. Continue with <a href="unit-tests-asserts-dbg.html">Unit tests, asserts, and dbg</a> to put these checks under a test, or revisit <a href="error-handling.html">Error handling with ?, ??, catch, and try</a> for the failure side of the boundary. For a full build that exercises these rules, see the <a href="capstone-cli.html">command-line capstone</a>.</p>
+<p>Continue with <a href="unit-tests-asserts-dbg.html">Unit tests, asserts, and dbg</a>, <a href="error-handling.html">Error handling with ?, ??, catch, and try</a>, or the <a href="capstone-cli.html">command-line capstone</a>.</p>
 
       </div>
       <!-- End: Lesson Body -->
@@ -679,9 +670,9 @@
   <span class="toc__label">On this page</span>
   <ul class="toc__list">
       <li><a class="toc__link" href="#reading-compiler-diagnostics">Reading compiler diagnostics</a></li>
-      <li><a class="toc__link" href="#failures-traps-and-exit-behavior">Failures, traps, and exit behavior</a></li>
-      <li><a class="toc__link" href="#everyday-syntax-and-call-mistakes">Everyday syntax and call mistakes</a></li>
-      <li><a class="toc__link" href="#indexing-gets-and-clone-traps">Indexing, gets, and clone traps</a></li>
+      <li><a class="toc__link" href="#failures-vs-traps">Failures vs traps</a></li>
+      <li><a class="toc__link" href="#common-syntax-and-call-mistakes">Common syntax and call mistakes</a></li>
+      <li><a class="toc__link" href="#clone-and-indexing-traps">Clone and indexing traps</a></li>
       <li><a class="toc__link" href="#cli-refusals-and-pre-alpha-gaps">CLI refusals and pre-alpha gaps</a></li>
       <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
   </ul>

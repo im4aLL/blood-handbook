@@ -1,96 +1,53 @@
-A derive is Blood's code generation hook: you write the shape of a type once, put `@derive(...)` on it, and the compiler calls a Blood function that emits the trait implementations for you. The generated code is checked like hand-written code, so a derive that cannot work on your type fails at compile time with a real diagnostic.
-
-This lesson covers the everyday derives (`Copy`, `Eq`, `Ord`, `Hash`, `Show`, `Default`), JSON with `@derive(std.Json)`, command-line parsing with `@derive(cli.Command)`, the high-level `http.Api` and `sql.Row` derives, and how to write your own compile-time derive function with `@deriver`, `std.meta`, and `quote`.
+`@derive(...)` generates trait implementations at compile time by running a Blood deriver function in the BIR VM. The generated code is type-checked like hand-written code, so invalid derives fail with normal diagnostics.
 
 ## What a derive does
 
-`@derive(Name, ...)` on a `struct` or `enum` asks the trait named `Name` for its deriver. Each standard trait such as `std.Eq` or `std.Json` attaches one with `@deriver(fn_name)`. During compilation the compiler evaluates that Blood function in the BIR VM, turns its plan into definitions, and checks those definitions exactly like code you wrote. That is why a derived impl can be used anywhere a manual impl can, and why a bad derive produces a normal checker error instead of silent bad code.
+- Applies to non-linear structs and enums. `linear` types cannot derive.
+- `.clone()` is built in and structural. Never put `Clone` or `std.Clone` in `@derive(...)` or write `impl std.Clone`.
+- `std.Copy`, `std.Discard`, `std.Storable`, `std.Portable`, and `std.Shareable` are structural markers; opt in with `@derive(Copy)` where allowed, never with an explicit `impl`.
+- On generic types, `@derive` emits one impl instantiated whenever type arguments satisfy the derived traits.
 
-A few boundaries are structural:
-
-- `@derive` applies to non-linear structs and enums. A `linear` type does not derive; get the diagnostic and write the consuming functions yourself.
-- `Copy` is the structural copy marker, and `Eq`, `Ord`, `Hash`, `Show`, and `Default` are ordinary traits. `==` and `!=` dispatch through `std.Eq`; `<`, `<=`, `>`, and `>=` dispatch through `std.Ord`.
-- `.clone()` is built in. Never put `Clone` or `std.Clone` in `@derive(...)`, and never write `impl std.Clone`; both are refused. Clone is decided structurally from a type's parts.
-- `std.Copy`, `std.Discard`, `std.Storable`, `std.Portable`, and `std.Shareable` are structural markers too. You opt in with `@derive(Copy)` where allowed, never with an explicit `impl`.
-- On a generic struct or enum, `@derive` writes one impl that each use instantiates, as long as the type arguments satisfy the derived traits.
-
-Common derives in 0.0.27:
-
-| Derive | What it generates |
+| Derive | Generates |
 |---|---|
-| `Copy` | Bitwise copy marker. Every field must meet `std.Copy`; `str`, `Vec`, `buf`, and other owners do not. |
-| `Eq`, `Ord` | Field-by-field equality and total order. Enums compare variant position (tag) first. |
-| `Hash` | FNV-1a hash of the fields in order, for `Map` and `Set` keys. |
+| `Copy` | Bitwise copy marker. All fields must meet `std.Copy` (not `str`, `Vec`, `buf`). |
+| `Eq`, `Ord` | Field-by-field equality and order (`==`, `!=`, `<`, `<=`, `>`, `>=`). Enums compare tag first. |
+| `Hash` | FNV-1a hash of fields in order for `Map` and `Set` keys. |
 | `Show` | `std.Show` text: `Point { x: 1, y: 2 }`, `Shape.Circle { r: 1 }`, `Status.Open`. |
-| `Default` | `std.Default.default()`. On an enum, mark one variant with `@std.Default(default)`. |
-| `std.Json` | `std.Json` encode and decode, configured with `@std.Json(...)`. |
-| `cli.Command` | `cli.Command` spec and decode, driven by `cli.parse` or `cli.run`. |
-| `http.Api` | Router, typed client, and generated `Http` layer members for a service. |
-| `sql.Row` | Column-to-field decoding. `sql.Table` also emits `sql.Row`. |
-| `std.SoA` | A columnar `{T}.SoA` companion with `View`, `Ref`, and `Iter`. |
-| `bind.Pack`, `std.Draw`, `abi.C`, `abi.Metal` | Binary codec, `std.Tape` drawing, C ABI layout, and Metal shader layout. |
+| `Default` | `std.Default.default()`. Mark an enum variant with `@std.Default(default)`. |
+| `std.Json` | JSON encode/decode, configured with `@std.Json(...)`. |
+| `cli.Command` | CLI spec and parser driven by `cli.parse` or `cli.run`. |
+| `http.Api` | Router, typed client, and `Service.Http` members. |
+| `sql.Row` | Column-to-field decoding (`sql.Table` also emits `sql.Row`). |
+| `std.SoA` | Columnar `{T}.SoA` companion with `View`, `Ref`, and `Iter`. |
+| `bind.Pack`, `std.Draw`, `abi.C`, `abi.Metal` | Binary codec, `std.Tape` drawing, C ABI layout, Metal shader layout. |
 
-## Copy, equality, ordering, hashing, and Show
+## Copy, Eq, Ord, Hash, and Show
 
-Small records are where basic derives pay off immediately. `@derive(Copy, Eq, Ord, Show, Hash)` gives you a value type that copies in one load, compares by value, sorts, prints, and works as a map key.
-
-```blood title="src/point.blood"
-namespace app
-
+```blood
 @derive(Copy, Eq, Ord, Show, Hash)
 pub struct Point { x: u64, y: u64 }
 
-test "copy and compare by value" {
-    let p = Point { x: 1, y: 2 }
-    let q = p
-    assert p == q
-    assert p != Point { x: 1, y: 3 }
-    assert p < Point { x: 2, y: 0 }
-}
+let p = Point { x: 1, y: 2 }
+let q = p                                  // Copy: bitwise copy
+let same = p == q                          // true
+let less = p < Point { x: 2, y: 0 }        // true (lexicographical by field)
+let text = std.text.show(p)                // "Point { x: 1, y: 2 }"
+let interp = "point $p"                    // "point Point { x: 1, y: 2 }"
 
-test "show prints the type and fields" {
-    let p = Point { x: 1, y: 2 }
-    assert std.text.show(p) == "Point { x: 1, y: 2 }"
-    assert "point $p" == "point Point { x: 1, y: 2 }"
-}
-
-test "hash and eq make a map key" {
-    let m: Map<Point, str> = Map.new()
-    m.insert(Point { x: 1, y: 2 }, "origin")
-    assert m.contains(Point { x: 1, y: 2 })
-    assert !m.contains(Point { x: 2, y: 1 })
-}
-
-test "ord sorts lexicographically by field" {
-    let pts: Vec<Point> = [Point { x: 2, y: 0 }, Point { x: 1, y: 5 }]
-    pts.sort()
-    assert pts[0].x == 1
-    assert pts[1].x == 2
-}
+let m: Map<Point, str> = Map.new()
+m.insert(p, "origin")                      // Hash + Eq map key
 ```
 
-`@derive(std.Show)` also accepts a field-level function with `@std.Show(show: f)`, where `f` has the shape `fn f(x: <field type>, mut s: str)`. Use it when a field should print differently from its `Show` impl, such as redacting a secret.
-
-A `Copy` derive requires every field to meet `std.Copy`. If you add a `str`, `Vec<T>`, or `buf<T>` field, the compiler rejects the derive with `invalid_copy` and names the field. Drop `Copy` and clone the owning value when you need two owners. Views and slices do meet `std.Copy` by copying the reference or slice header, not the referent.
+- Customize a field's `Show` output with `@std.Show(show: f)` where `fn f(x: FieldType, mut s: str)`.
+- Views and slices meet `std.Copy` by copying the header, not the referent.
 
 :::trap Copy is not Clone
-`@derive(Copy)` is all-or-nothing and has nothing to do with `.clone()`. A type containing `str` or `Vec` is never `Copy`, so give it `Eq`, `Show`, or `Json` instead and call `.clone()` at the two places that need independent owners. Writing `Clone` in `@derive(...)` is refused as `derive_attr`.
+Adding a `str`, `Vec<T>`, or `buf<T>` field to a `Copy` struct fails with `invalid_copy`. Drop `Copy` and call `.clone()`, and never write `Clone` in `@derive(...)` (refused as `derive_attr`).
 :::
 
 ## JSON with @derive(std.Json)
 
-`@derive(std.Json)` implements `std.Json`, which gives you two functions:
-
-- `std.json.encode<T: std.Json>(value) -> str`
-- `std.json.decode<T: std.Json>(text) -> T fails { std.json.Bad }`
-
-On a struct, the default wire format is a JSON object with the field names as keys. Missing keys use the field's declared default, or `.None` for an `Option`, and other fields without a default are required. Unknown keys are skipped. A wrong type, a missing required field, a duplicate key, or `null` where the type does not allow it fails `std.json.Bad` with `expected`, `found`, and `field` set.
-
-Configure keys and presence with `@std.Json(...)`:
-
-```blood title="src/observation.blood"
-namespace app
-
+```blood
 @derive(std.Json, Eq, Show)
 pub struct Observation {
     @std.Json(rename: "target")
@@ -99,111 +56,78 @@ pub struct Observation {
     crater: Option<str>,
 }
 
-test "encodes a renamed key and omits an empty option" {
-    let with_crater = Observation { name: "Mimas", crater: .Some("Herschel") }
-    assert std.json.encode(with_crater) == r#"{"target":"Mimas","crater":"Herschel"}"#
-    let without = Observation { name: "Mimas", crater: .None }
-    assert std.json.encode(without) == r#"{"target":"Mimas"}"#
-}
+let a = Observation { name: "Mimas", crater: .Some("Herschel") }
+std.json.encode(a)                         // {"target":"Mimas","crater":"Herschel"}
 
-test "decodes and fills a missing option" {
-    let back = std.json.decode<Observation>(r#"{"target":"Mimas"}"#)?
-    assert back == Observation { name: "Mimas", crater: .None }
-}
-
-test "bad json fails with the field name" {
-    let got = try {
-        let _ = std.json.decode<Observation>(r#"{"target":1}"#)?
-        ""
-    } catch { b => b.field ?? "" }
-    assert got == "target"
-}
+let b = Observation { name: "Mimas", crater: .None }
+std.json.encode(b)                         // {"target":"Mimas"}
+std.json.decode<Observation>(r#"{"target":"Mimas"}"#)?  // crater becomes .None
 ```
 
-`@std.Json(omit_empty: true)` skips a key when the field holds its empty value: `Option.None`, `""`, an empty `Vec`, or an empty `Map<str, T>`. On decode, a missing key becomes the declared default or that same empty value.
+- `std.json.encode<T: std.Json>(value) -> str`
+- `std.json.decode<T: std.Json>(text) -> T fails { std.json.Bad }` (`Bad` has `field`, `expected`, `found`, `at`).
+- Default wire format: JSON object with field names. Unknown keys are skipped; missing keys use defaults or `.None` for `Option`.
+- Enums encode as `"Name"` (unit) or `{"Name":{...}}` (fields; positional fields use keys `"0"`, `"1"`, ...).
 
-Other `@std.Json(...)` keys cover the rest of the format without hand-written codecs:
-
-| Key | Effect |
+| `@std.Json(...)` key | Effect |
 |---|---|
-| `rename: "wire"` | Explicit wire name for a field or enum variant. |
-| `rename_all: "camelCase"` | Case conversion on a struct's fields or an enum's variants. |
-| `default: true` | Populate a missing key from `std.Default.default()`. |
-| `alias: "old"` | Extra name accepted on decode; encode keeps the canonical name. |
-| `deny_unknown_fields: true` | Fail `std.json.Bad` on an unknown key instead of skipping it. |
-| `flatten: true` | Inline a nested struct's keys into the enclosing object. |
-| `tag: "type"` | Internally tag an enum with a key; unit variants become `{"type":"Name"}`. |
-| `raw: true` | A `str` field holding one complete JSON value as text. |
-| `transparent: true` | A single-field struct encodes as that field directly. |
+| `rename: "wire"` | Wire name for field or variant. |
+| `rename_all: "camelCase"` | Case conversion on struct fields or enum variants. |
+| `omit_empty: true` | Skip `None`, `""`, empty `Vec`, or empty `Map<str, T>`; fill default/empty on decode. |
+| `default: true` | Use `std.Default.default()` for missing keys. |
+| `alias: "old"` | Extra accepted decode name. |
+| `deny_unknown_fields: true` | Fail `std.json.Bad` on unknown keys. |
+| `flatten: true` | Inline a nested struct's keys. |
+| `tag: "type"` | Internally tag an enum (`{"type":"Name"}`). |
+| `raw: true` | `str` field holding raw JSON text. |
+| `transparent: true` | Single-field struct encodes directly as that field. |
 
-Enums encode as `"Name"` for unit variants, `{"Name":{...}}` for variants with fields, and positional variant fields use keys `"0"`, `"1"`, and so on. For diagnostics, `std.json.Bad` carries `field`, `expected`, `found`, and `at`, so you can report exactly where decoding stopped.
+## CLI parsing with @derive(cli.Command)
 
-## Derive a command-line parser
-
-`@derive(cli.Command)` turns a struct into a command description. Each field is `--name` by default; a `bool` field is a flag, `Vec<T>` collects repeated values, and `Option<T>` makes a value optional. Add `@cli.Command(...)` to rename a field, give it a short spelling, mark it positional, set a default, or supply help text.
-
-```blood title="src/cli_app.blood"
-namespace app
-
-/// `greet [-n N] NAME...`: greet each name `n` times (default once).
+```blood
+/// greet [-n N] NAME...
 @derive(cli.Command)
 pub struct Greet {
-    @cli.Command(short: "n", help: "How many times to greet", default: "1")
+    @cli.Command(short: "n", help: "Times to greet", default: "1")
     count: u64,
     @cli.Command(positional: true, help: "Who to greet")
     names: Vec<str>,
 }
 
-/// Greet every name in `g`.
-pub fn greet(g: Greet) needs { std.sys.Stdio } fails { std.sys.IoError } {
-    for name in g.names {
-        for _ in 0..g.count {
-            std.sys.Stdio.write_out("hello, $name\n")?
-        }
-    }
-}
+let g = cli.parse<Greet>(["-n", "2", "ana", "bob"])?  // g.count == 2, g.names == ["ana", "bob"]
+```
 
-/// Parse argv, greet, or report usage.
+```blood
 pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
     try {
         let g = cli.parse<Greet>(std.os.args())?
-        greet(g)?
+        for name in g.names { std.sys.Stdio.write_out("hello, $name\n")? }
         0
     } catch {
         std.sys.IoError { .. } => 1,
-        u => cli.report(u),
+        u => cli.report(u),                // prints cli.Usage and returns exit code
     }
-}
-
-test "parses count and names" {
-    let parsed = cli.parse<Greet>(["-n", "2", "ana", "bob"])?
-    assert parsed.count == 2
-    assert parsed.names.len() == 2
-    assert parsed.names[0] == "ana"
-    assert parsed.names[1] == "bob"
 }
 ```
 
-Run it with `blood run app.main -- -n 3 ana`. `cli.parse<Greet>(args)` returns `T` and fails `cli.Usage`; `cli.report(usage)` prints the message and returns the exit code, which is why `main` returns `u8`. Note that `main` needs `std.sys.Env` for `std.os.args()` and `std.sys.Stdio` for output.
+- Run with `blood run app.main -- -n 3 ana`. Fields default to `--name` (`bool` flag, `Vec<T>` repeatable, `Option<T>` optional).
+- `enum` derives subcommands; nested `cli.Command` fields contribute options or subcommands.
+- On a `fn`, `@derive(cli.Command)` generates `Command_for_<fn>` returning `u8` (or `2` on usage error).
 
-Accepted `@cli.Command(...)` keys fall into a few groups:
+| Group | `@cli.Command(...)` keys |
+|---|---|
+| Header | `name`, `about`, `version`, `after_help` |
+| Roles | `positional`, `root`, `flag`, `count`, `last_wins`, `exclusive`, `arity`, `default_missing`, `delimiter` |
+| Scanning | `short`, `long`, `alias`, `negatable`, `negate`, `allow_hyphen_values`, `trailing_var_arg`, `prescan`, `early_exit`, `env`, `require`, `conflicts` |
+| Help | `help`, `default`, `value_name`, `hidden`, `short_help`, `complete`, `section` |
 
-- Header keys on a struct or enum: `name`, `about`, `version`, `after_help`. Defaults come from the type name and its first doc line.
-- Field roles: `positional`, `root`, `flag`, `count`, `last_wins`, `exclusive`, `arity`, `default_missing`, `delimiter`.
-- Spellings and scanning: `short`, `long`, `alias`, `negatable`, `negate`, `allow_hyphen_values`, `trailing_var_arg`, `prescan`, `early_exit`, `env`, `require`, `conflicts`.
-- Docs and help: `help`, `default`, `value_name`, `hidden`, `short_help`, `complete`, `section`.
-
-An `enum` derives a command with subcommands: each variant is a subcommand, and its fields are that subcommand's options. A field whose type itself derives `cli.Command` contributes its options (struct) or subcommands (enum) to the parent. On a function, `@derive(cli.Command)` writes a generated `Command_for_<fn>` program entry that parses into the function's parameters, calls it, and returns its `u8` value (or `2` after a usage error).
-
-## Services and rows: http.Api and sql.Row
+## http.Api and sql.Row
 
 ### http.Api
 
-`@derive(http.Api)` is the high-level HTTP derive. It takes a `service`, reads `@http.get`, `@http.post`, and related attributes on its operations, and generates the routing table, request and response glue, and a typed client. For a service `Users`, the generated members live under `Users.Http`: `Routes`, `Route`, `Url`, `App`, and `Client`. You answer the service with an ordinary `layer`.
+Generates `Users.Http.{Routes, Route, Url, App, Client}` from a `service`. Requires `blood pkg add http` and `blood pkg lock` (see [Packages, dependencies, and workspaces](packages-dependencies-workspaces.html)).
 
-```blood title="src/users_api.blood"
-namespace app
-
+```blood
 @derive(std.Json, Eq, Show)
 pub struct User { id: i64, name: str }
 
@@ -217,30 +141,25 @@ layer Users.Live: Users {
     fn get(id: i64) -> User { User { id, name: "Ada" } }
 }
 
-test "call the API without a socket" {
-    provide { Users.Live, Users.Http.App, http.Call.Loopback } {
-        assert Users.Http.Client { base: "http://local" }.get(42)?.name == "Ada"
-    }
+// Loopback test (no socket):
+provide { Users.Live, Users.Http.App, http.Call.Loopback } {
+    let name = Users.Http.Client { base: "http://local" }.get(42)?.name  // "Ada"
 }
 ```
-
-A `{id}` segment in `path` must bind a parameter of the same name. Body parameters use `@http.body(param)`; a success status can be set with `@http.post(path: "/notes", status: 201)`. For a server, provide the layer and the generated app in `main`:
 
 ```blood
+// Server entry:
 pub fn main() fails { std.sys.IoError, http.RouteConflict } {
-    provide { std.sys.Host, Users.Live, Users.Http.App } {
-        http.serve(8080)?
-    }
+    provide { std.sys.Host, Users.Live, Users.Http.App } { http.serve(8080)? }
 }
 ```
 
-Derived handlers keep typed `fails` errors scoped to the request. `std.NotFound` answers 404, `std.Malformed` and `std.Overflow` answer 400, `std.sys.IoError` answers 500, and a body that is not the expected JSON answers 422. Your own error type maps through an `impl http.Status`. `http.Call.Loopback` hands requests to the app without opening a socket, so API tests stay fast and deterministic.
-
-This example needs the `http` package. Run `blood pkg add http`, paste the `Dep` and `Grant` lines it prints, then run `blood pkg lock`. Package setup and grants are covered in [Packages, dependencies, and workspaces](packages-dependencies-workspaces.html).
+- `{id}` binds a matching parameter. Use `@http.body(param)` for request bodies and `status: 201` on `@http.post`.
+- Error status mapping: `std.NotFound` -> 404, `std.Malformed` / `std.Overflow` -> 400, bad JSON body -> 422, `std.sys.IoError` -> 500; custom errors implement `http.Status`.
 
 ### sql.Row
 
-`@derive(sql.Row)` implements `sql.Row` for a non-linear struct with named fields. Decoding matches columns to fields by name; extra columns are ignored, and a missing column fails with `sql.Error.Decode`. Supported field types are `bool`, `i8` to `i64`, `u8` to `u64`, `f32`, `f64`, `str`, `Vec<u8>`, your own `sql.FromVal` types, and a single-level `Option<T>` for a nullable column.
+Matches columns to fields by name; ignores extra columns; fails `sql.Error.Decode` on missing columns. Requires `sql` and `sql.sqlite` packages (see [First-party packages and libraries](first-party-packages.html)).
 
 ```blood
 @derive(sql.Row)
@@ -250,36 +169,24 @@ pub struct Item {
     @sql.Row(column: "ord") pub position: i64,
     pub note: Option<str>,
 }
-```
 
-`@sql.Row(column: "ord")` renames a field's column. `@derive(sql.Table)` adds table helpers and also derives `sql.Row`; `@sql.Table(name: "items")` is required for tables, and fields accept `pk`, `column`, `unique`, `sql_type`, and `default_expr`. `sql.Row` is refused on non-structs, linear structs, tuple structs, refined fields, unknown attribute keys, duplicate resolved column names, nested `Option<Option<T>>`, and unsupported field types.
-
-Queries run against whichever SQL layer is provided, for example `sql.sqlite.Memory` in tests:
-
-```blood
-test "reads rows into fields" {
-    provide { std.sys.Clock.Live, std.sys.Random.Live, sql.sqlite.Memory } {
-        sql.exec_script("CREATE TABLE items(id INTEGER PRIMARY KEY, name TEXT NOT NULL, ord INTEGER NOT NULL, note TEXT)")?
-        let name = "alpha"
-        let created = sql"INSERT INTO items(name, ord) VALUES($name, 4) RETURNING id, name, ord, note".returning_one<Item>()?
-        assert created.name == "alpha"
-        assert created.position == 4
-        assert created.note.is_none()
-    }
+provide { std.sys.Clock.Live, std.sys.Random.Live, sql.sqlite.Memory } {
+    sql.exec_script("CREATE TABLE items(id INTEGER PRIMARY KEY, name TEXT NOT NULL, ord INTEGER NOT NULL, note TEXT)")?
+    let name = "alpha"
+    let row = sql"INSERT INTO items(name, ord) VALUES($name, 4) RETURNING id, name, ord, note".returning_one<Item>()?
+    // row.name == "alpha", row.position == 4, row.note is .None
 }
 ```
 
-Add the packages with `blood pkg add sql` and `blood pkg add sql.sqlite`, and follow the printed `Dep` and `Grant` lines before `blood pkg lock`. The full query surface, transactions, and migrations are in [First-party packages and libraries](first-party-packages.html).
+- Supported types: `bool`, `i8`..`i64`, `u8`..`u64`, `f32`, `f64`, `str`, `Vec<u8>`, `sql.FromVal`, and single-level `Option<T>`.
+- `@derive(sql.Table)` adds table helpers and also derives `sql.Row` (requires `@sql.Table(name: "...")`; field keys: `pk`, `column`, `unique`, `sql_type`, `default_expr`).
+- Refused on non-structs, linear structs, tuple structs, refined fields, unknown keys, duplicate column names, `Option<Option<T>>`, and unsupported types.
 
-## Writing your own derive function
+## Writing your own derive
 
-The same mechanism that powers `std.Json` and `std.SoA` is available to your own traits. Put `@deriver(f)` on a `pub trait`, where `f` is a pure Blood function with the signature `fn(schema: std.meta.Schema) -> std.meta.DerivePlan` (or the same returning `fails { std.meta.Refused }`). The compiler evaluates `f` in the BIR VM with a budget and checks the definitions in the returned plan.
+Attach `@deriver(f)` to a `pub trait`, where `fn f(schema: std.meta.Schema) -> std.meta.DerivePlan` (optionally `fails { std.meta.Refused }`).
 
-Inside the function, `std.meta` gives you flat arenas and a builder. `std.meta.builder(schema)` starts the plan; helpers such as `std.meta.param(mut b, 0)`, `std.meta.u64_ty(mut b)`, and `std.meta.uint_lit(mut b, 0)` create typed nodes. `quote { ... }` builds expressions that splice those nodes with `$(...)` and `$name.$(field)`. Finish with `std.meta.emit(b, [std.meta.ImplFn { name, overflow, body }])`.
-
-```blood title="src/weigh.blood"
-namespace app
-
+```blood
 pub fn weigh_gen(schema: std.meta.Schema) -> std.meta.DerivePlan {
     let b = std.meta.builder(schema)
     let v = std.meta.param(mut b, 0)
@@ -289,48 +196,31 @@ pub fn weigh_gen(schema: std.meta.Schema) -> std.meta.DerivePlan {
         _ => [],
     }
     let acc = std.meta.uint_lit(mut b, 0)
-    for name in names {
-        acc = quote { let w: $(t) = $v.$(name); w + $acc }
-    }
+    for name in names { acc = quote { let w: $(t) = $v.$(name); w + $acc } }
     let body = quote { let total: $(t) = $acc; total }
     std.meta.emit(b, [std.meta.ImplFn { name: "weigh", overflow: std.meta.OverflowMode.Default, body }])
 }
 
 @deriver(weigh_gen)
-pub trait Weigh {
-    fn weigh(v: Self) -> u64;
-}
+pub trait Weigh { fn weigh(v: Self) -> u64; }
 
 @derive(Weigh, Copy)
 pub struct Parcel { first: u64, second: u64 }
-
-test "the custom derive sums the u64 fields" {
-    let p = Parcel { first: 2, second: 3 }
-    assert p.weigh() == 5
-}
+// Parcel { first: 2, second: 3 }.weigh() == 5
 ```
 
-The trait declares what the generated code must satisfy; the generator decides how. In this example `weigh` reads each field of a struct and adds it to `total`, so `Parcel { first: 2, second: 3 }.weigh()` is `5`. If a schema does not fit, return `fail std.meta.Refused { field: "second", reason: "not a u64" }` and the compiler reports it as a `derive_attr` diagnostic on the `@derive(Weigh)` line.
-
-Real derivers add options on `@deriver`:
-
-- `attrs: cli.internal.CommandAttrs` (or your own struct) gives the generator parsed `@YourTrait(key: value)` attributes as `attrs` args on the schema.
-- `uses: [...]` names definitions the generated code may call, which the compiler seals into the generated home.
-- `outputs: [...]` names the companion definitions a deriver may emit, such as `"struct {T}.SoA"` or `"fn {T}.SoA.len"`.
-- `forward_derives: [...]` forwards sibling derives to an emitted companion, as `std.SoA` does.
-
-The standard definitions are the reference implementations: [`std/soa.blood`](https://github.com/anomalyco/blood/blob/HEAD/std/soa.blood) shows a large multi-definition deriver, [`std/json.blood`](https://github.com/anomalyco/blood/blob/HEAD/std/json.blood) shows attributes and refusals, and [`std/num.blood`](https://github.com/anomalyco/blood/blob/HEAD/std/num.blood) shows the small `Eq`, `Ord`, `Hash`, and `Default` derivers.
+- Return `fail std.meta.Refused { field, reason }` to report a `derive_attr` error on `@derive(...)`.
+- `@deriver` options: `attrs` (parsed `@YourTrait(...)` struct), `uses` (sealed helper defs), `outputs` (companion defs like `"struct {T}.SoA"`), `forward_derives`.
+- Reference implementations: [`std/soa.blood`](https://github.com/anomalyco/blood/blob/HEAD/std/soa.blood), [`std/json.blood`](https://github.com/anomalyco/blood/blob/HEAD/std/json.blood), and [`std/num.blood`](https://github.com/anomalyco/blood/blob/HEAD/std/num.blood).
 
 :::tip Prefer derives and tables over switches
-When a behavior depends only on a type's shape, derive it or table-drive it from one `const` array. A hand-written `match` over an enum's variants drifts the moment a variant is added, while a derived implementation is regenerated and rechecked for you.
+Derive shape-based behavior or drive it from a `const` table so adding a variant updates code automatically instead of drifting.
 :::
 
 :::exercise Configure a JSON record
-Add `@derive(std.Json, Eq, Show)` to a struct `Reading { sensor: str, value: f64, note: Option<str> }` so that it encodes as `{"id":"s1","v":2.5}` when `note` is empty, and `note` appears under the key `"comment"` when present. Then explain which basic derives cannot be added to this struct and why.
+Add `@derive(std.Json, Eq, Show)` to `Reading { sensor: str, value: f64, note: Option<str> }` so empty `note` encodes as `{"id":"s1","v":2.5}` and present `note` encodes under `"comment"`. Explain which basic derives cannot be added and why.
 
 :::answer Show solution
-Rename `sensor` to `id` and `value` to `v`, mark `note` with `rename` and `omit_empty`, and keep `note`'s type as `Option<str>`:
-
 ```blood
 @derive(std.Json, Eq, Show)
 pub struct Reading {
@@ -350,10 +240,10 @@ test "reading wire format" {
 }
 ```
 
-`@derive(Copy)` is rejected with `invalid_copy` because `str` is a heap owner and cannot copy bitwise. `Clone` is never written in `@derive(...)` at all; `.clone()` is built in. `Eq`, `Ord`, `Hash`, and `Show` are accepted here because `str`, `f64`, and `Option` implement them; remember that `Ord` on `f64` places NaN after every number, with `unordered` marking it.
+`@derive(Copy)` fails with `invalid_copy` because `str` is a heap owner. `Clone` is never written in `@derive(...)` because `.clone()` is built in. `Eq`, `Ord`, `Hash`, and `Show` all work (`Ord` on `f64` places NaN after all numbers with `unordered`).
 :::
 :::
 
 ## What comes next
 
-Derives are one kind of type-level tool; the next lesson, [Refinement types](refinement-types.html), constrains values with `where` rules and `.check` constructors so invalid states cannot be built. The other half of this lesson's `http.Api` and `sql.Row` material is developed in [First-party packages and libraries](first-party-packages.html) and [std-tour](std-tour.html), and you can put a derived API and a derived row type together in the [JSON API capstone](../index.html#capstones).
+Next: [Refinement types](refinement-types.html). For more on `http.Api` and `sql.Row`, see [First-party packages and libraries](first-party-packages.html), [std-tour](std-tour.html), and the [JSON API capstone](../index.html#capstones).
