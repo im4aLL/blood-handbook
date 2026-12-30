@@ -34,13 +34,116 @@ const HEAD_SCRIPT = `<script>
     })();
   </script>`;
 
+const PART_KEYWORDS = {
+  "start-here": "setup getting-started install cli toolchain",
+  "language-core": "syntax basics fundamentals types",
+  "ownership-memory": "ownership borrowing memory lifetime",
+  "effects-errors": "effects errors exceptions result services",
+  "testing-verification": "testing tests verification qa",
+  concurrency: "async concurrency parallel threads tasks",
+  "packages-std": "packages dependencies stdlib standard-library",
+  "professional-practice": "production best-practices idioms",
+  capstones: "project capstone tutorial build",
+  reference: "reference cheatsheet lookup",
+};
+
+const LESSON_KEYWORDS = {
+  "install-blood": "install setup download curl path hello-world",
+  "tour-the-toolchain": "cli commands blood new check test run build lint bench profile pkg",
+  "blood-project-layout": "package.blood manifest directory structure layout",
+  "files-namespaces-visibility": "modules imports exports pub priv privacy scope",
+  "values-types-variables": "primitives int float bool char tuple array slice let mut cast conversion",
+  "operators-strings-formatting": "math arithmetic interpolation template format concat",
+  "control-flow": "if else match switch loops for while break continue",
+  "functions-methods-closures": "fn lambda callback anonymous closure pointer",
+  "structs-defaults-update": "record class object struct field method",
+  "enums-pattern-matching": "enum variant sum-type union tagged pattern match",
+  "option-result": "null none some ok err error-handling unwrap",
+  collections: "vec vector list map hashmap dict dictionary set orderedmap array slice sort",
+  "text-unicode": "string str utf8 utf-8 char rune split join trim parse",
+  "generics-traits": "generics polymorphism interface trait typeclass bounds",
+  derives: "macro derive codegen json copy eq show serialization",
+  "refinement-types": "validation invariant constraint where dependent",
+  "ownership-borrowing": "ownership borrow move lifetime memory",
+  "mut-move-views": "mut mutable move view reference pointer",
+  "clones-clone-ladder": "clone copy deep-copy to_owned to_vec rc",
+  "linear-types-box-shared": "linear affine box heap smart-pointer rc arc shared",
+  "bytes-buffers-utf8": "bytes buffer binary io u8 utf8",
+  "services-needs-fails-provide": "effects algebraic-effects di dependency-injection capabilities needs fails provide",
+  "error-handling": "try catch throw exception propagate question-mark fails result",
+  "cleanup-defer-errdefer-budgets": "defer errdefer finally raii resource allocation budget memory",
+  "main-args-env-exit-codes": "cli argv args env environment stdin stdout stderr exit host",
+  "diagnostics-traps-gotchas": "errors compiler warnings panic trap debug pitfall",
+  "unit-tests-asserts-dbg": "testing unit-test assert debug dbg filter",
+  "property-tests-shrinking": "testing fuzz quickcheck property-based random tape shrink",
+  "deterministic-tests-services": "testing mock stub fake memfs clock random deterministic",
+  "model-checking-verify": "testing formal-verification verify tla invariant mutex",
+  "incremental-builds-test-selection": "testing cache fast build incremental",
+  "tasks-structured-scopes": "async await concurrency spawn task structured-concurrency",
+  "racing-cancellation-timeouts": "async concurrency race select cancel timeout deadline",
+  "channels-mutex-atomics-shared": "async concurrency channel mpsc lock mutex atomic shared sync",
+  "pools-deterministic-scheduling": "async concurrency thread-pool worker scheduler deterministic",
+  "packages-dependencies-workspaces": "pkg cargo npm workspace monorepo manifest lockfile",
+  "std-tour": "stdlib json time path url regex compress crypto rand sort iter",
+  "first-party-packages": "http sql database sqlite ui gui tui terminal logging metrics regex",
+  "toolchain-versions-upgrades": "version update upgrade migration rewrite",
+  "style-naming-structure": "lint format conventions idioms architecture",
+  "performance-bench-profiling": "perf speed optimize benchmark profile simd allocation",
+  "ffi-c-abi-libraries": "ffi c abi extern ptr interop native shared-library",
+  "wasm-browser-targets": "wasm webassembly browser js javascript web",
+  "capstone-cli": "cli command-line terminal args json file io",
+  "capstone-json-api": "http api rest server backend web json sql",
+  "capstone-web-framework": "http web framework router middleware server",
+  "capstone-native-ui": "gui desktop native ui tui terminal app",
+  "capstone-wasm-browser": "wasm webassembly browser canvas webgl js",
+  "syntax-quick-reference": "syntax cheatsheet grammar keywords",
+  "std-cheat-sheet": "stdlib api cheatsheet signatures",
+  "glossary-upgrade-notes": "glossary terms vocabulary migration pre-alpha",
+};
+
+/**
+ * Build searchable domain aliases for a lesson link.
+ * @param {string} slug
+ * @param {string} partId
+ * @returns {string}
+ */
+function lessonKeywords(slug, partId) {
+  const combined = `${PART_KEYWORDS[partId] ?? ""} ${LESSON_KEYWORDS[slug] ?? ""}`.trim();
+
+  if (!combined) {
+    return "";
+  }
+
+  return [...new Set(combined.split(/\s+/))].join(" ");
+}
+
+/**
+ * Ensure the main landmark is programmatically focusable for skip-link navigation.
+ * @param {string} html
+ * @returns {string}
+ */
+function ensureMainFocusable(html) {
+  return html.replace(/<main\b([^>]*)>/, (match, attrs) => {
+    if (/\btabindex\s*=/.test(attrs)) {
+      return match;
+    }
+
+    return `<main${attrs} tabindex="-1">`;
+  });
+}
+
 /**
  * Serialize JSON-LD safely for embedding in a script tag.
  * @param {object | Array<object>} data
+ * @returns {string}
  */
 function renderJsonLd(data) {
-  if (!data) return "";
+  if (!data) {
+    return "";
+  }
+
   const items = Array.isArray(data) ? data : [data];
+
   return items
     .map((item) => {
       const json = JSON.stringify(item).replace(/</g, "\\u003c");
@@ -99,6 +202,18 @@ export function renderDocument({
   const canonicalTag = canonicalUrl ? `\n  <link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : "";
   const ogUrlTag = canonicalUrl ? `\n  <meta property="og:url" content="${escapeHtml(canonicalUrl)}">` : "";
   const jsonLdTags = renderJsonLd(jsonLd);
+  const isLessonPage =
+    activeNav === "curriculum" ||
+    (typeof canonicalPath === "string" && canonicalPath.startsWith("lessons/")) ||
+    body.includes('class="sidebar"');
+  const isCurriculumActive = activeNav === "curriculum" || isLessonPage;
+  const curriculumClass = isCurriculumActive ? "nav__link nav__link--active" : "nav__link";
+  const curriculumAttrs = [
+    isCurriculumActive ? ' aria-current="true"' : "",
+    home ? " data-section-link" : "",
+  ].join("");
+  const menuLabel = isLessonPage ? "Open curriculum menu" : "Open site menu";
+  const focusableBody = ensureMainFocusable(body);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -131,7 +246,7 @@ export function renderDocument({
   <link rel="alternate" type="text/plain" title="LLMs" href="${SITE_URL}/llms.txt">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="${versioned("css/main.css")}">${styleTags}
   <script src="${versioned("js/main.js")}" defer></script>${scriptTags}${jsonLdTags}
 </head>
@@ -156,7 +271,7 @@ export function renderDocument({
     <nav class="nav__links" aria-label="Primary">
       <a class="nav__link" href="${root}index.html"${title === SITE_NAME || home ? ' aria-current="page"' : ""}>Start here</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a class="nav__link" href="${root}index.html#curriculum" data-section-link>Curriculum</a>
+      <a class="${curriculumClass}" href="${root}index.html#curriculum"${curriculumAttrs}>Curriculum</a>
       <span class="nav__sep" aria-hidden="true">/</span>
       <a class="nav__link" href="${root}quiz.html"${activeNav === "quiz" ? ' aria-current="page"' : ""}>Quiz</a>
       <span class="nav__sep" aria-hidden="true">/</span>
@@ -169,23 +284,23 @@ export function renderDocument({
         <span class="theme-toggle__icon theme-toggle__icon--sun">{{icon:sun-light}}</span>
         <span class="theme-toggle__icon theme-toggle__icon--moon">{{icon:half-moon}}</span>
       </button>
-      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="Open curriculum menu">{{icon:menu}}</button>
+      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="${menuLabel}">{{icon:menu}}</button>
     </div>
   </div>
 </header>
 <!-- End: Header / Navigation                 -->
 <!-- ======================================== -->
 
-${body}
+${focusableBody}
 
 <!-- ======================================== -->
 <!-- Start: Footer                            -->
 <!-- ======================================== -->
-<footer class="footer" role="contentinfo">
+<footer class="footer">
   <div class="container">
     <div class="footer__inner">
       <div class="footer__brand">
-        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>${SITE_NAME}</span>
+        <a class="footer__name" href="${root}index.html" aria-label="${SITE_NAME} home"><span class="nav__mark" aria-hidden="true">B/</span>${SITE_NAME}</a>
         <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
       </div>
       <div class="footer__col">
@@ -230,18 +345,19 @@ export function lessonHref(slug, { root, isLessonPage = false }) {
  * @param {{ root: string, currentSlug?: string | null, isLessonPage?: boolean, home?: boolean, activeNav?: string }} options
  */
 export function renderDrawer({ root, currentSlug = null, isLessonPage = false, home = false, activeNav = "" }) {
+  const isCurriculumActive = isLessonPage || activeNav === "curriculum";
   const primary = [
-    { label: "Start here", href: `${root}index.html`, current: home },
-    { label: "Curriculum", href: `${root}index.html#curriculum` },
-    { label: "Quiz", href: `${root}quiz.html`, current: activeNav === "quiz" },
-    { label: "Playground", href: `${root}playground.html`, current: activeNav === "playground" },
+    { label: "Start here", href: `${root}index.html`, current: home ? "page" : "" },
+    { label: "Curriculum", href: `${root}index.html#curriculum`, current: isCurriculumActive ? "true" : "", sectionLink: home },
+    { label: "Quiz", href: `${root}quiz.html`, current: activeNav === "quiz" ? "page" : "" },
+    { label: "Playground", href: `${root}playground.html`, current: activeNav === "playground" ? "page" : "" },
     { label: "GitHub", href: GITHUB_URL, external: true },
   ]
     .map((link) => {
       const attrs = [
-        link.current ? ' aria-current="page"' : "",
+        link.current ? ` aria-current="${link.current}"` : "",
         link.external ? ' target="_blank" rel="noreferrer"' : "",
-        link.href.includes("#") ? " data-section-link" : "",
+        link.sectionLink ? " data-section-link" : "",
       ].join("");
       return `      <a class="drawer__link" href="${link.href}"${attrs}>${escapeHtml(link.label)}</a>`;
     })
@@ -252,7 +368,9 @@ export function renderDrawer({ root, currentSlug = null, isLessonPage = false, h
       const lessons = part.lessons
         .map((lesson) => {
           const current = lesson.slug === currentSlug ? ' aria-current="page"' : "";
-          return `        <a class="drawer__lesson" href="${lessonHref(lesson.slug, { root, isLessonPage })}" data-filter-item${current}>${escapeHtml(lesson.title)}</a>`;
+          const keywords = lessonKeywords(lesson.slug, part.id);
+          const keywordsAttr = keywords ? ` data-keywords="${escapeHtml(keywords)}"` : "";
+          return `        <a class="drawer__lesson" href="${lessonHref(lesson.slug, { root, isLessonPage })}" data-filter-item${keywordsAttr}${current}>${escapeHtml(lesson.title)}</a>`;
         })
         .join("\n");
       return `      <div class="drawer__group" data-filter-group>
@@ -276,11 +394,11 @@ ${primary}
     </nav>
     <div class="drawer__filter">
       <span class="drawer__filter-icon">{{icon:search}}</span>
-      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="drawer-nav">
+      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" aria-controls="drawer-nav" data-filter-input data-filter-target="drawer-nav">
     </div>
-    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum lessons">
+    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum menu">
 ${groups}
-      <p class="drawer__empty" data-filter-empty>No lessons match.</p>
+      <p class="drawer__empty" data-filter-empty role="status" aria-live="polite">No lessons match.</p>
     </nav>
   </div>
 </dialog>
@@ -298,7 +416,9 @@ export function renderSidebar(currentSlug) {
       const lessons = part.lessons
         .map((lesson) => {
           const current = lesson.slug === currentSlug ? ' aria-current="page"' : "";
-          return `        <a class="sidebar__link" href="${lesson.slug}.html" data-filter-item${current}>${escapeHtml(lesson.title)}</a>`;
+          const keywords = lessonKeywords(lesson.slug, part.id);
+          const keywordsAttr = keywords ? ` data-keywords="${escapeHtml(keywords)}"` : "";
+          return `        <a class="sidebar__link" href="${lesson.slug}.html" data-filter-item${keywordsAttr}${current}>${escapeHtml(lesson.title)}</a>`;
         })
         .join("\n");
       return `      <div class="sidebar__group" data-filter-group>
@@ -312,11 +432,11 @@ ${lessons}
 <aside class="sidebar" aria-label="Curriculum">
   <div class="sidebar__filter">
     <span class="sidebar__filter-icon">{{icon:search}}</span>
-    <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="sidebar-nav">
+    <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" aria-controls="sidebar-nav" data-filter-input data-filter-target="sidebar-nav">
   </div>
   <nav class="sidebar__nav" id="sidebar-nav" aria-label="Curriculum lessons">
 ${groups}
-      <p class="sidebar__empty" data-filter-empty>No lessons match.</p>
+      <p class="sidebar__empty" data-filter-empty role="status" aria-live="polite">No lessons match.</p>
   </nav>
 </aside>
 <!-- End: Sidebar / Curriculum Tree -->`;

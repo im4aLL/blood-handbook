@@ -51,7 +51,18 @@
 }
 
 .button.is-copied .button__state--check {
-  display: inline-grid;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.button.is-copied .button__state--check::after {
+  content: "Copied";
+  content: "Copied" / "";
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
 }
 
 .button__arrow {
@@ -68,7 +79,12 @@
 }
 
 .button--primary:hover {
-  background: color-mix(in srgb, var(--color-accent) 86%, var(--color-bg));
+  background: color-mix(in oklab, var(--color-accent) 88%, black);
+}
+
+.button--primary:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .button--outline {
@@ -96,20 +112,20 @@
 }
 
 .button--icon-square {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: auto;
+  height: auto;
+  min-width: 0;
   min-height: 0;
   padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: 0;
+  border-radius: var(--radius-xs);
   color: var(--color-text-secondary);
   background: transparent;
 }
 
 .button--icon-square:hover {
-  border-color: var(--color-border-strong);
   color: var(--color-text);
-  background: var(--color-surface-muted);
+  background: transparent;
 }
 
 .button--link {

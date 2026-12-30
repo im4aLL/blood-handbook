@@ -6,11 +6,48 @@
   display: block;
 }
 
-.is-copied {
-  color: var(--color-accent-ink);
-  border-color: var(--color-accent);
+.is-copied,
+.button.is-copied,
+.button.is-copied:hover,
+.code-block__copy.is-copied,
+.code-block__copy.is-copied:hover,
+.terminal__copy.is-copied,
+.terminal__copy.is-copied:hover {
+  color: var(--color-success-ink);
+  border-color: transparent;
+  background: transparent;
+}
+
+.button.is-copied,
+.code-block__copy.is-copied,
+.terminal__copy.is-copied {
+  width: auto;
+  padding: 0;
 }
 
 .is-filtered-out {
   display: none;
+}
+
+html.is-theme-switching,
+html.is-theme-switching *,
+html.is-theme-switching *::before,
+html.is-theme-switching *::after {
+  transition: none !important;
+}
+
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
 }

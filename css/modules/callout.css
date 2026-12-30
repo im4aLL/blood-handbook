@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Callout - note, tip, and trap boxes
+   Callout - note, tip, warn, and trap boxes
    ========================================================================== */
 
 .callout {
   display: grid;
-  grid-template-columns: 0.125rem minmax(0, 1fr);
+  grid-template-columns: 0.1875rem minmax(0, 1fr);
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-border);
@@ -25,6 +25,7 @@
   align-items: center;
   gap: 0.4rem;
   margin-bottom: 0.35rem;
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
@@ -56,17 +57,44 @@
   margin-top: 0.5rem;
 }
 
-.callout--tip .callout__rule,
+.callout--tip {
+  border-color: color-mix(in srgb, var(--color-success) 30%, var(--color-border));
+  background: var(--color-success-soft);
+}
+
+.callout--tip .callout__rule {
+  background: var(--color-success);
+}
+
+.callout--tip .callout__label,
+.callout--tip .callout__label .icon {
+  color: var(--color-success-ink);
+}
+
+.callout--warn {
+  border-color: color-mix(in srgb, var(--color-warning) 34%, var(--color-border));
+  background: var(--color-warning-soft);
+}
+
+.callout--warn .callout__rule {
+  background: var(--color-warning);
+}
+
+.callout--warn .callout__label,
+.callout--warn .callout__label .icon {
+  color: var(--color-warning-ink);
+}
+
+.callout--trap {
+  border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
+  background: var(--color-accent-soft);
+}
+
 .callout--trap .callout__rule {
   background: var(--color-accent);
 }
 
-.callout--tip .callout__label,
-.callout--trap .callout__label {
-  color: var(--color-accent-ink);
-}
-
-.callout--tip .callout__label .icon,
+.callout--trap .callout__label,
 .callout--trap .callout__label .icon {
   color: var(--color-accent-ink);
 }

@@ -21,9 +21,10 @@
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/main.css">
-  <script src="js/main.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css?v=d5f73919">
+  <link rel="stylesheet" href="css/modules/ds.css?v=1ccf4b47">
+  <script src="js/main.js?v=e65be1d0" defer></script>
 </head>
 <body>
 
@@ -39,18 +40,20 @@
 <!-- ======================================== -->
 <header class="nav" data-nav>
   <div class="nav__inner">
-    <a class="nav__brand" href="./index.html" aria-label="Blood Handbook home">
+    <a class="nav__brand" href="index.html" aria-label="Blood Handbook home">
       <span class="nav__mark" aria-hidden="true">B/</span>
       <span class="nav__name">Blood Handbook</span>
     </a>
     <nav class="nav__links" aria-label="Primary">
-      <a class="nav__link" href="./index.html">Start here</a>
+      <a class="nav__link" href="index.html">Start here</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a class="nav__link" href="./index.html#curriculum">Curriculum</a>
+      <a class="nav__link" href="index.html#curriculum">Curriculum</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a class="nav__link" href="./index.html#capstones">Capstones</a>
+      <a class="nav__link" href="quiz.html">Quiz</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a class="nav__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub</a>
+      <a class="nav__link" href="playground.html">Playground</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
     <div class="nav__actions">
       <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
@@ -92,10 +95,11 @@
 </svg></button>
     </div>
     <nav class="drawer__links" aria-label="Primary mobile">
-      <a class="drawer__link" href="./index.html">Start here</a>
-      <a class="drawer__link" href="./index.html#curriculum">Curriculum</a>
-      <a class="drawer__link" href="./index.html#capstones">Capstones</a>
-      <a class="drawer__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub</a>
+      <a class="drawer__link" href="index.html">Start here</a>
+      <a class="drawer__link" href="index.html#curriculum">Curriculum</a>
+      <a class="drawer__link" href="quiz.html">Quiz</a>
+      <a class="drawer__link" href="playground.html">Playground</a>
+      <a class="drawer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
     <nav class="drawer__nav" aria-label="Design system sections">
       <div class="drawer__group">
@@ -118,7 +122,7 @@
 <!-- End: Mobile Drawer                       -->
 <!-- ======================================== -->
 
-<main id="main" class="ds">
+<main id="main" class="ds" tabindex="-1">
   <div class="container">
 
     <!-- ======================================== -->
@@ -130,18 +134,19 @@
         <span>Design system</span>
       </p>
       <h1 class="ds__title">
-        <span class="animate-rise"><span>Signals, measured</span></span>
-        <span class="animate-rise"><span>in monospace.</span></span>
+        <span class="animate-rise"><span>Clarity in prose,</span></span>
+        <span class="animate-rise"><span>precision in code.</span></span>
       </h1>
-      <p class="ds__lead animate-fade">A dual-theme hairline system for the Blood handbook site: JetBrains Mono across every surface, an obsidian and gallery-white palette that follows the browser preference, one Blood crimson accent, Shiki syntax colors, and custom controls with zero browser-default chrome.</p>
+      <p class="ds__lead animate-fade">A dual-theme hairline system for the Blood handbook site: IBM Plex Sans for prose, headings, and UI paired with JetBrains Mono for code and technical chrome, an obsidian and gallery-white palette that follows the browser preference, one Blood crimson accent, Shiki syntax colors, and custom controls with zero browser-default chrome.</p>
       <div class="ds__badges animate-fade" style="--fade-delay: 280ms;">
         <span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Pre-alpha</span>
         <span class="badge">Blood v0.0.27</span>
         <span class="badge">Light and dark</span>
+        <span class="badge">IBM Plex Sans</span>
         <span class="badge">JetBrains Mono</span>
         <span class="badge">Shiki dual theme</span>
       </div>
-      <p class="ds__note animate-fade" style="--fade-delay: 340ms;">The theme follows your browser color preference by default. Use the toggle in the header to pin light or dark; toggling back to the system value clears the stored override. The page uses fluid width with responsive gutters and no fixed container max-width.</p>
+      <p class="ds__note animate-fade" style="--fade-delay: 340ms;">The theme follows your browser color preference by default. Use the toggle in the header to pin light or dark; toggling back to the system value clears the stored override. The page uses fluid width with responsive gutters capped at 120rem (--layout-max).</p>
     </header>
     <!-- End: Design System Intro                 -->
     <!-- ======================================== -->
@@ -152,8 +157,8 @@
     <section class="ds__section" id="typography" aria-labelledby="ds-type-title">
       <div class="ds__section-head" data-reveal>
         <span class="ds__label">Type</span>
-        <h2 class="ds__section-title" id="ds-type-title">JetBrains Mono across the whole scale</h2>
-        <p class="ds__section-desc">One family carries display, body, code, and micro labels. Display sizes stay light with tight negative tracking; body copy keeps a steady line-height and a 70ch measure. Headings balance, paragraphs pretty-wrap.</p>
+        <h2 class="ds__section-title" id="ds-type-title">IBM Plex Sans for prose, JetBrains Mono for code</h2>
+        <p class="ds__section-desc">IBM Plex Sans carries display headings, body copy, and interface controls with tight negative tracking at display sizes and a steady 70ch measure in prose. JetBrains Mono anchors code blocks, inline code, terminal output, the playground, and technical micro-labels. Headings balance, paragraphs pretty-wrap.</p>
       </div>
 
       <div class="ds__panel" data-reveal>
@@ -161,21 +166,21 @@
           <div class="ds__type-row">
             <div class="ds__type-meta">
               <strong>Display / Hero</strong>
-              <span>--text-hero, weight 300, tracking -0.045em</span>
+              <span>--text-hero, IBM Plex Sans 300, tracking -0.035em</span>
             </div>
             <p class="ds__type-sample ds__type-sample--hero">Learn Blood.</p>
           </div>
           <div class="ds__type-row">
             <div class="ds__type-meta">
               <strong>Article title</strong>
-              <span>--text-article, weight 400, leading 1.1</span>
+              <span>--text-article, IBM Plex Sans 400, leading 1.1</span>
             </div>
             <p class="ds__type-sample ds__type-sample--article">Functions, methods, and closures</p>
           </div>
           <div class="ds__type-row">
             <div class="ds__type-meta">
               <strong>Section heading</strong>
-              <span>--text-2xl, weight 400, leading 1.12</span>
+              <span>--text-2xl, IBM Plex Sans 400, leading 1.12</span>
             </div>
             <p class="ds__type-sample ds__type-sample--h2">Ownership and memory</p>
           </div>
@@ -189,21 +194,21 @@
           <div class="ds__type-row">
             <div class="ds__type-meta">
               <strong>Body</strong>
-              <span>--text-base, 0.9375rem, 1.72 leading</span>
+              <span>--text-base, 1rem, 1.72 leading</span>
             </div>
             <p class="ds__type-sample ds__type-sample--body">Blood checks ownership at compile time, with no garbage collector and no lifetime parameters. Params borrow by default, and callers repeat mut or move where the callee needs them.</p>
           </div>
           <div class="ds__type-row">
             <div class="ds__type-meta">
               <strong>Small</strong>
-              <span>--text-sm for code, nav, captions</span>
+              <span>--text-sm, 0.875rem for UI, nav, captions</span>
             </div>
             <p class="ds__type-sample ds__type-sample--small">Run <code>blood test</code> after every edit. Failures print the smallest input that still fails.</p>
           </div>
           <div class="ds__type-row">
             <div class="ds__type-meta">
               <strong>Micro</strong>
-              <span>--text-2xs, uppercase, tracking 0.09em</span>
+              <span>--text-2xs, JetBrains Mono, uppercase, tracking 0.09em</span>
             </div>
             <p class="ds__type-sample ds__type-sample--micro">Pre-alpha - Blood v0.0.27 - Last verified build</p>
           </div>
@@ -223,7 +228,7 @@
         </div>
         <div class="ds__panel" data-reveal>
           <span class="ds__label">Tabular numerals</span>
-          <p class="ds__note">Code, table cells, version numbers, and counters use tabular figures so columns stay aligned.</p>
+          <p class="ds__note">Code, table cells, version numbers, and counters use JetBrains Mono with tabular figures so columns stay aligned.</p>
           <div class="ds__stack ds__numerals">
             <span>0.0.27</span>
             <span>0123456789</span>
@@ -284,7 +289,7 @@
             </figure>
             <figure class="ds__swatch">
               <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-faint);"></span>
-              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-faint</span><span class="ds__swatch-hex">#8a8a83</span></figcaption>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-faint</span><span class="ds__swatch-hex">#63635d</span></figcaption>
             </figure>
             <figure class="ds__swatch">
               <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent);"></span>
@@ -298,8 +303,20 @@
               <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-soft-strong);"></span>
               <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-soft-strong</span><span class="ds__swatch-hex">rgba(228, 36, 48, 0.16)</span></figcaption>
             </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-success);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-success</span><span class="ds__swatch-hex">status fill</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-success-ink);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-success-ink</span><span class="ds__swatch-hex">status text</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-warning);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-warning</span><span class="ds__swatch-hex">warning accent</span></figcaption>
+            </figure>
           </div>
-          <p class="ds__note">Text contrast: primary 17.4:1, secondary 9.6:1, muted 5.6:1 on the gallery ground. Accent ink 6.0:1 on white; white on accent fill 5.7:1.</p>
+          <p class="ds__note">Text contrast: primary 17.4:1, secondary 9.6:1, muted 5.6:1 on the gallery ground, with AA-tuned faint ink. Accent ink 6.0:1 on white; white on accent fill 4.57:1.</p>
         </div>
         <!-- End: Light Theme Preview -->
 
@@ -341,7 +358,7 @@
             </figure>
             <figure class="ds__swatch">
               <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-faint);"></span>
-              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-faint</span><span class="ds__swatch-hex">#6b6b65</span></figcaption>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-faint</span><span class="ds__swatch-hex">#8c8c85</span></figcaption>
             </figure>
             <figure class="ds__swatch">
               <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent);"></span>
@@ -355,8 +372,20 @@
               <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-soft-strong);"></span>
               <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-soft-strong</span><span class="ds__swatch-hex">rgba(228, 36, 48, 0.26)</span></figcaption>
             </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-success);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-success</span><span class="ds__swatch-hex">status fill</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-success-ink);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-success-ink</span><span class="ds__swatch-hex">status text</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-warning);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-warning</span><span class="ds__swatch-hex">warning accent</span></figcaption>
+            </figure>
           </div>
-          <p class="ds__note">Text contrast: primary 16.9:1, secondary 11.3:1, muted 6.2:1 on obsidian. Accent ink 6.6:1 on obsidian; white on accent fill 5.7:1.</p>
+          <p class="ds__note">Text contrast: primary 16.9:1, secondary 11.3:1, muted 6.2:1 on obsidian, with AA-tuned faint ink. Accent ink 6.6:1 on obsidian; white on accent fill 4.57:1.</p>
         </div>
         <!-- End: Dark Theme Preview -->
       </div>
@@ -371,7 +400,7 @@
       <div class="ds__section-head" data-reveal>
         <span class="ds__label">Layout and spacing</span>
         <h2 class="ds__section-title" id="ds-layout-title">Fluid frame, rhythmic hairlines</h2>
-        <p class="ds__section-desc">The page spans the full viewport with responsive edge gutters. The lesson shell uses 17rem for the sidebar, a flexible article column capped at 70ch for reading, and 13rem for the on-this-page rail above 75rem. Everything sits on a 0.25rem spacing scale and a 0.25rem card radius.</p>
+        <p class="ds__section-desc">The page frame scales fluidly up to --layout-max (120rem) with responsive edge gutters. The lesson shell uses 17rem for the sidebar, a flexible article column capped at --article-max (70ch) for reading, and 13rem for the on-this-page rail above 75rem. Everything sits on a 0.25rem spacing scale, with --radius-sm (0.25rem) for controls and --radius-md (0.5rem) for cards and panels.</p>
       </div>
 
       <div class="ds__grid ds__grid--wide">
@@ -402,7 +431,7 @@
             <div class="ds__hairline-row"><span>--color-border 1px</span><span class="ds__hairline-line"></span></div>
             <div class="ds__hairline-row"><span>--color-border-strong 1px</span><span class="ds__hairline-line ds__hairline-line--strong"></span></div>
           </div>
-          <p class="ds__note">Breakpoints: 40rem mobile, 52rem nav collapse, 64rem sidebar column, 75rem on-this-page rail. 1px is reserved for hairline borders; every other measure uses rem.</p>
+          <p class="ds__note">Layout tokens: --layout-max 120rem, --article-max 70ch, --sidebar-width 17rem, --toc-width 13rem. Breakpoints: 40rem mobile, 52rem nav collapse, 64rem sidebar column, 75rem on-this-page rail. 1px is reserved for hairline borders; every other measure uses rem.</p>
         </div>
       </div>
     </section>
@@ -429,7 +458,7 @@
             <button class="button button--outline" type="button">Browse curriculum</button>
             <button class="button button--primary button--square" type="button">Run tests</button>
             <button class="button button--ghost" type="button">Copy command</button>
-            <button class="button button--icon-square" type="button" aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <button class="button button--icon-square" type="button" data-copy data-copy-text="blood test" aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -462,7 +491,9 @@
               <span class="nav__sep" aria-hidden="true">/</span>
               <a class="nav__link" href="#actions">Curriculum</a>
               <span class="nav__sep" aria-hidden="true">/</span>
-              <a class="nav__link" href="#actions">Capstones</a>
+              <a class="nav__link" href="#actions">Quiz</a>
+              <span class="nav__sep" aria-hidden="true">/</span>
+              <a class="nav__link" href="#actions">Playground</a>
               <span class="nav__sep" aria-hidden="true">/</span>
               <a class="nav__link" href="#actions">GitHub</a>
             </div>
@@ -503,14 +534,14 @@
         <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/app.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: src/app.blood"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: src/app.blood"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@derive</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Copy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Point</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
@@ -546,14 +577,14 @@
           <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/page_size.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: src/page_size.blood"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> page_size</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> needs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Fs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: src/page_size.blood"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> page_size</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> needs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Fs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> text </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Fs</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">read_text</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"page_size.txt"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ??</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ""</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">num.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">parse_u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">text.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">trim</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ??</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 25</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
@@ -1119,10 +1150,10 @@
               <tr><th scope="col">Layer</th><th scope="col">Files</th><th scope="col">Responsibility</th></tr>
             </thead>
             <tbody>
-              <tr><td>base</td><td>reset, tokens, typography, animations</td><td>Element defaults, light-dark tokens, JetBrains Mono scale, keyframes</td></tr>
+              <tr><td>base</td><td>reset, tokens, typography, animations</td><td>Element defaults, light-dark tokens, IBM Plex Sans and JetBrains Mono scale, keyframes</td></tr>
               <tr><td>themes</td><td>accent</td><td>Blood crimson raw values and semantic accent tokens</td></tr>
               <tr><td>layout</td><td>container, grid, page-frame</td><td>Fluid frame, lesson shell columns, body and anchor flow</td></tr>
-              <tr><td>modules</td><td>nav, drawer, theme-toggle, button, badge, ornament, hero, terminal, page-meta, paths, curriculum, flow, footer, sidebar, article, toc, pager, code-block, callout, table, exercise, form</td><td>One file per BEM block, flat selectors</td></tr>
+              <tr><td>modules</td><td>nav, drawer, theme-toggle, button, badge, ornament, hero, terminal, page-meta, paths, curriculum, flow, footer, sidebar, article, toc, pager, code-block, callout, table, exercise, form, not-found (plus page-scoped playground, quiz, ds)</td><td>One file per BEM block, flat selectors</td></tr>
               <tr><td>state</td><td>states</td><td>Shared state classes such as is-open, is-copied, is-filtered-out</td></tr>
               <tr><td>scripts</td><td>blood-shiki, icons, render-code, build</td><td>Build-time Shiki highlighting, Iconoir subset, page generation</td></tr>
             </tbody>
@@ -1139,28 +1170,29 @@
 <!-- ======================================== -->
 <!-- Start: Footer                            -->
 <!-- ======================================== -->
-<footer class="footer" role="contentinfo">
+<footer class="footer">
   <div class="container">
     <div class="footer__inner">
       <div class="footer__brand">
-        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <a class="footer__name" href="index.html"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</a>
         <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
       </div>
       <div class="footer__col">
         <span class="footer__label">Official</span>
-        <a class="footer__link" href="https://blood-lang.org" rel="noreferrer">blood-lang.org</a>
-        <a class="footer__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub repository</a>
-        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" rel="noreferrer">Releases</a>
+        <a class="footer__link" href="https://blood-lang.org" target="_blank" rel="noopener noreferrer">blood-lang.org</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" target="_blank" rel="noopener noreferrer">Releases</a>
       </div>
       <div class="footer__col">
         <span class="footer__label">Guide</span>
-        <a class="footer__link" href="./index.html">Start here</a>
-        <a class="footer__link" href="./index.html#curriculum">Curriculum</a>
-        <a class="footer__link" href="./index.html#capstones">Capstones</a>
+        <a class="footer__link" href="index.html">Start here</a>
+        <a class="footer__link" href="index.html#curriculum">Curriculum</a>
+        <a class="footer__link" href="quiz.html">Quiz</a>
+        <a class="footer__link" href="playground.html">Playground</a>
       </div>
     </div>
     <div class="footer__base">
-      <span>Blood Handbook - static pages, no tracking.</span>
+      <span>Blood Handbook - static pages, no account.</span>
       <span>Blood v0.0.27 reference build.</span>
     </div>
   </div>

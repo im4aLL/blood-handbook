@@ -183,7 +183,7 @@ export const bloodLightTheme = {
     "editor.foreground": "#1a1a18",
   },
   tokenColors: [
-    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#8a8a83", fontStyle: "italic" } },
+    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#62625c", fontStyle: "italic" } },
     {
       scope: ["keyword", "storage", "keyword.control", "keyword.other"],
       settings: { foreground: "#bf121c" },
@@ -253,17 +253,35 @@ export function getHighlighter() {
 }
 
 /**
+ * Shiki transformer that removes tabindex from the generated pre element.
+ */
+export const stripPreTabindex = {
+  /**
+   * Strip tabindex when an outer scroll wrapper owns keyboard focus.
+   * @param {{ properties?: Record<string, unknown> }} node
+   */
+  pre(node) {
+    if (node.properties && "tabindex" in node.properties) {
+      delete node.properties.tabindex;
+    }
+  },
+};
+
+/**
  * Highlight source code with Shiki using dual light/dark themes.
  * @param {string} code
- * @param {{ lang?: string }} [options]
- * @returns {Promise<string>} HTML with Shiki spans carrying --shiki-light/--shiki-dark vars
+ * @param {{ lang?: string, stripTabindex?: boolean }} [options]
+ * @returns {Promise<string>}
  */
 export async function highlightCode(code, options = {}) {
   const highlighter = await getHighlighter();
   const lang = options.lang ?? "blood";
+  const transformers = options.stripTabindex ? [stripPreTabindex] : [];
+
   return highlighter.codeToHtml(code.trimEnd(), {
     lang,
     themes: { light: "blood-light", dark: "blood-dark" },
     defaultColor: false,
+    transformers,
   });
 }

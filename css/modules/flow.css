@@ -21,9 +21,11 @@
 }
 
 .flow__title {
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
   letter-spacing: var(--tracking-snug);
+  color: var(--color-text);
 }
 
 .flow__copy {

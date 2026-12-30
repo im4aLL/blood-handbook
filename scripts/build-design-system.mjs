@@ -1,8 +1,11 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readFile, readdir, writeFile } from "node:fs/promises";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { renderCodeBlock } from "./render-code.mjs";
 import { replaceIcons } from "./icons.mjs";
 
-const ROOT = new URL("../", import.meta.url);
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 const SAMPLES = {
   basics: {
@@ -54,16 +57,96 @@ test "read the page size from a file" {
   },
 };
 
+/**
+ * Return an 8-character sha256 content hash for a file.
+ * @param {string} absPath
+ * @returns {Promise<string>}
+ */
+async function hashFile(absPath) {
+  const buf = await readFile(absPath);
+  return createHash("sha256").update(buf).digest("hex").slice(0, 8);
+}
+
+/**
+ * Return an 8-character sha256 hash across a CSS directory tree.
+ * @param {string} dir
+ * @param {Set<string>} [exclude]
+ * @returns {Promise<string>}
+ */
+async function hashCssTree(dir, exclude = new Set()) {
+  const hash = createHash("sha256");
+
+  /**
+   * Walk directory entries deterministically and feed CSS files into the hash.
+   * @param {string} current
+   * @returns {Promise<void>}
+   */
+  async function walk(current) {
+    const entries = (await readdir(current, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const entry of entries) {
+      const full = join(current, entry.name);
+      const rel = relative(ROOT, full).replace(/\\/g, "/");
+
+      if (exclude.has(rel)) {
+        continue;
+      }
+
+      if (entry.isDirectory()) {
+        await walk(full);
+      } else if (entry.name.endsWith(".css")) {
+        hash.update(rel);
+        hash.update(await readFile(full));
+      }
+    }
+  }
+
+  await walk(dir);
+  return hash.digest("hex").slice(0, 8);
+}
+
+/**
+ * Append version query parameters to design-system stylesheet and script URLs.
+ * @param {string} html
+ * @param {Record<string, string>} versions
+ * @returns {string}
+ */
+function applyAssetVersions(html, versions) {
+  let result = html;
+
+  for (const [assetPath, version] of Object.entries(versions)) {
+    result = result
+      .replace(`href="${assetPath}"`, `href="${assetPath}?v=${version}"`)
+      .replace(`src="${assetPath}"`, `src="${assetPath}?v=${version}"`);
+  }
+
+  return result;
+}
+
+/**
+ * Build design-system.html from src/design-system.html with highlighted code, icons, and versioned assets.
+ * @returns {Promise<void>}
+ */
 async function main() {
-  let html = await readFile(new URL("src/design-system.html", ROOT), "utf8");
+  let html = await readFile(join(ROOT, "src", "design-system.html"), "utf8");
+
+  const assetVersions = {
+    "css/main.css": await hashCssTree(
+      join(ROOT, "css"),
+      new Set(["css/modules/playground.css", "css/modules/quiz.css", "css/modules/ds.css"]),
+    ),
+    "css/modules/ds.css": await hashFile(join(ROOT, "css", "modules", "ds.css")),
+    "js/main.js": await hashFile(join(ROOT, "js", "main.js")),
+  };
 
   for (const [key, sample] of Object.entries(SAMPLES)) {
     const block = await renderCodeBlock(sample);
     html = html.split(`{{codeblock:${key}}}`).join(block);
   }
 
+  html = applyAssetVersions(html, assetVersions);
   html = await replaceIcons(html);
-  await writeFile(new URL("design-system.html", ROOT), html);
+  await writeFile(join(ROOT, "design-system.html"), html);
   console.log("built design-system.html");
 }
 

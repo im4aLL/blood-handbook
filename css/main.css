@@ -39,7 +39,9 @@
 @import url("./modules/pager.css");
 @import url("./modules/footer.css");
 @import url("./modules/not-found.css");
-@import url("./modules/ds.css");
 
 /* State */
 @import url("./state/states.css");
+
+/* Print */
+@import url("./base/print.css");

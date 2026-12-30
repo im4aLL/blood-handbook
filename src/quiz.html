@@ -5,8 +5,19 @@
 <!-- ======================================== -->
 <main id="main">
   <div class="container qz" data-quiz-app>
-    <p class="qz__lead">Loading Blood language quiz...</p>
+    <p class="qz__lead qz__loading" data-qz-loading>Loading Blood language quiz...</p>
+    <noscript>
+      <div class="qz__noscript">
+        <p class="ornament__eyebrow">
+          <span class="ornament__caliper" aria-hidden="true"><span class="ornament__caliper-bead"></span></span>
+          <span>Guided practice - Language focus</span>
+        </p>
+        <h1 class="qz__title">Blood Language Quiz</h1>
+        <p class="qz__lead">JavaScript is required to run the interactive Blood Language Quiz. You can still read every lesson directly in the <a class="qz__lesson-link" href="./index.html#curriculum">curriculum index</a>.</p>
+      </div>
+    </noscript>
   </div>
+  <template data-qz-icon-ext>{{icon:arrow-up-right}}</template>
 </main>
 <!-- End: Guided Quiz                         -->
 <!-- ======================================== -->

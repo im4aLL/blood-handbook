@@ -1,5 +1,5 @@
 import MarkdownIt from "markdown-it";
-import { getHighlighter } from "./blood-shiki.mjs";
+import { getHighlighter, stripPreTabindex } from "./blood-shiki.mjs";
 import { escapeHtml } from "./icons.mjs";
 
 const SHIKI_LANGS = new Set(["blood", "bash", "sh", "shell", "json", "toml", "sql"]);
@@ -19,6 +19,7 @@ const DEFAULT_TITLES = {
 const CALLOUTS = {
   note: { variant: "note", icon: "info-circle", defaultTitle: "Note" },
   tip: { variant: "tip", icon: "check-circle", defaultTitle: "Prefer this" },
+  warn: { variant: "warn", icon: "warning-triangle", defaultTitle: "Warning" },
   trap: { variant: "trap", icon: "warning-triangle", defaultTitle: "Trap" },
 };
 
@@ -42,19 +43,23 @@ function parseFenceInfo(info) {
  * @param {import("shiki").Highlighter} highlighter
  * @param {string} code
  * @param {{ lang: string, title?: string }} options
+ * @returns {string}
  */
 export function renderFence(highlighter, code, { lang, title = "" }) {
   const cleanLang = lang.toLowerCase();
   const label = title || DEFAULT_TITLES[cleanLang] || cleanLang.toUpperCase() || "Code";
+  const escapedLabel = escapeHtml(label);
   const langTag = title && cleanLang !== "blood" ? ` <span class="code-block__lang">${escapeHtml(cleanLang)}</span>` : "";
 
   let body;
+
   if (SHIKI_LANGS.has(cleanLang)) {
     const shikiLang = LANGUAGE_ALIASES[cleanLang] ?? cleanLang;
     body = highlighter.codeToHtml(code, {
       lang: shikiLang,
       themes: { light: "blood-light", dark: "blood-dark" },
       defaultColor: false,
+      transformers: [stripPreTabindex],
     });
   } else {
     body = `<pre class="shiki"><code>${escapeHtml(code)}</code></pre>`;
@@ -62,10 +67,10 @@ export function renderFence(highlighter, code, { lang, title = "" }) {
 
   return `<div class="code-block">
   <div class="code-block__bar">
-    <span class="code-block__title">${escapeHtml(label)}${langTag}</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy">{{icon:copy}}</span><span class="button__state button__state--check">{{icon:check}}</span></button>
+    <span class="code-block__title">${escapedLabel}${langTag}</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: ${escapedLabel}"><span class="button__state button__state--copy">{{icon:copy}}</span><span class="button__state button__state--check">{{icon:check}}</span></button>
   </div>
-  <div class="code-block__pre">${body}</div>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: ${escapedLabel}">${body}</div>
 </div>`;
 }
 
@@ -133,7 +138,8 @@ export async function createMarkdownRenderer() {
     return renderFence(highlighter, code, { lang, title });
   };
 
-  md.renderer.rules.table_open = () => '<div class="table"><div class="table__scroll"><table class="table__el">\n';
+  md.renderer.rules.table_open = () =>
+    '<div class="table"><div class="table__scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="table__el">\n';
   md.renderer.rules.table_close = () => "</table></div></div>\n";
 
   md.renderer.rules.th_open = (tokens, idx, options, _env, self) => {

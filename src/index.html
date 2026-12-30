@@ -34,7 +34,7 @@
             <span class="terminal__label">{{icon:terminal}} bash</span>
             <button class="button button--icon-square terminal__copy" type="button" data-copy data-copy-text="curl -fsSL https://blood-lang.org/install.sh | sh&#10;export PATH=&quot;$HOME/.blood/bin:$PATH&quot;&#10;blood new hello &amp;&amp; cd hello&#10;blood test&#10;blood run" aria-label="Copy install commands"><span class="button__state button__state--copy">{{icon:copy}}</span><span class="button__state button__state--check">{{icon:check}}</span></button>
           </div>
-          <pre class="terminal__body"><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">curl -fsSL https://blood-lang.org/install.sh | sh</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">export PATH="$HOME/.blood/bin:$PATH"</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood new hello &amp;&amp; cd hello</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood test</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood run</span></span></pre>
+          <pre class="terminal__body" tabindex="0" role="region" aria-label="Install commands"><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">curl -fsSL https://blood-lang.org/install.sh | sh</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">export PATH="$HOME/.blood/bin:$PATH"</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood new hello &amp;&amp; cd hello</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood test</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood run</span></span></pre>
         </div>
       </div>
     </div>
@@ -78,7 +78,7 @@
             <li>Fs, Env, Process</li>
             <li>cli.Command derive</li>
           </ul>
-          <a class="paths__link" href="lessons/capstone-cli.html">Go to CLI capstone {{icon:arrow-up-right}}</a>
+          <a class="paths__link" href="lessons/capstone-cli.html">Go to CLI capstone {{icon:arrow-right}}</a>
         </article>
         <article class="paths__card">
           <span class="paths__icon">{{icon:globe}}</span>
@@ -89,7 +89,7 @@
             <li>Loopback tests</li>
             <li>Router and layers</li>
           </ul>
-          <a class="paths__link" href="lessons/capstone-json-api.html">Go to web capstone {{icon:arrow-up-right}}</a>
+          <a class="paths__link" href="lessons/capstone-json-api.html">Go to web capstone {{icon:arrow-right}}</a>
         </article>
         <article class="paths__card">
           <span class="paths__icon">{{icon:computer}}</span>
@@ -100,7 +100,7 @@
             <li>pkg/tui</li>
             <li>pkg/terminal</li>
           </ul>
-          <a class="paths__link" href="lessons/capstone-native-ui.html">Go to UI capstone {{icon:arrow-up-right}}</a>
+          <a class="paths__link" href="lessons/capstone-native-ui.html">Go to UI capstone {{icon:arrow-right}}</a>
         </article>
         <article class="paths__card">
           <span class="paths__icon">{{icon:cpu}}</span>
@@ -111,7 +111,25 @@
             <li>Small modules</li>
             <li>Canvas and shaders</li>
           </ul>
-          <a class="paths__link" href="lessons/capstone-wasm-browser.html">Go to Wasm capstone {{icon:arrow-up-right}}</a>
+          <a class="paths__link" href="lessons/capstone-wasm-browser.html">Go to Wasm capstone {{icon:arrow-right}}</a>
+        </article>
+      </div>
+      <div class="paths__tools" aria-label="Browser practice tools">
+        <article class="paths__tool">
+          <span class="paths__icon">{{icon:play}}</span>
+          <div class="paths__tool-body">
+            <h3 class="paths__name">Browser Playground</h3>
+            <p class="paths__copy">Typecheck and run Blood programs in WebAssembly with no local install required.</p>
+            <a class="paths__link" href="playground.html">Open playground {{icon:arrow-right}}</a>
+          </div>
+        </article>
+        <article class="paths__tool">
+          <span class="paths__icon">{{icon:check-circle}}</span>
+          <div class="paths__tool-body">
+            <h3 class="paths__name">Language Quiz</h3>
+            <p class="paths__copy">Review handbook concepts first, then test your grasp of ownership, effects, and concurrency.</p>
+            <a class="paths__link" href="quiz.html">Take the quiz {{icon:arrow-right}}</a>
+          </div>
         </article>
       </div>
     </div>

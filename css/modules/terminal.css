@@ -7,6 +7,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-code-bg);
+  font-family: var(--font-mono);
   overflow: hidden;
 }
 
@@ -15,7 +16,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+  padding: 0.6rem 0.9rem;
   border-bottom: 1px solid var(--color-border);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-wide);
@@ -30,6 +31,8 @@
 }
 
 .terminal__body {
+  --scrollbar-thumb: var(--color-border-strong);
+  --scrollbar-track: transparent;
   margin: 0;
   padding: 1.125rem 1.125rem 1.25rem;
   display: grid;
@@ -39,7 +42,38 @@
   font-size: var(--text-sm);
   line-height: 1.7;
   color: var(--color-text);
+  background:
+    linear-gradient(to right, var(--color-code-bg) 30%, transparent) left / 1.75rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-code-bg) 30%, transparent) right / 1.75rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--color-text) 16%, transparent), transparent) left / 0.75rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--color-text) 16%, transparent), transparent) right / 0.75rem 100% no-repeat scroll,
+    var(--color-code-bg);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
+}
+
+.terminal__body:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+@supports not (scrollbar-color: auto) {
+  .terminal__body {
+    scrollbar-width: auto;
+  }
+
+  .terminal__body::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .terminal__body::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--radius-pill);
+  }
+
+  .terminal__body::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 
 .terminal__line {
@@ -62,7 +96,8 @@
 }
 
 .terminal__copy {
-  width: 1.875rem;
-  height: 1.875rem;
+  padding: 0;
+  border: 0;
+  flex: none;
   font-size: 0.95rem;
 }

@@ -7,11 +7,11 @@ This is the living design specification for the Blood handbook site. It document
 - **Site category**: Minimal Website.
 - **Archetype**: Archetype D, Obsidian Void & Atmospheric Tech Minimal (D1/D2 family), adapted into a documentation and tutorial product.
 - **Polarity**: Dual theme. Default follows the browser `prefers-color-scheme`; a header toggle pins light or dark and stores the choice in `localStorage` under `blood-theme`. Toggling back to the system value clears the stored override.
-- **Scope**: `index.html` plus one page per lesson, grouped by parts, with a sticky curriculum sidebar, on-this-page rail, prev/next pager, capstones, and reference pages.
+- **Scope**: `index.html`, `quiz.html`, `playground.html`, `404.html`, `design-system.html`, plus one page per lesson grouped by parts, with a sticky curriculum sidebar, on-this-page rail, prev/next pager, capstones, and reference pages.
 - **Signature ornament**: One only, the Kinetic Hairline Caliper, used for section eyebrows. Budget stays within the approved catalog limit.
 - **Accent**: Single Blood crimson `#e42430`, kept to roughly 2 to 6 percent of any screen.
-- **Typography**: JetBrains Mono for every surface. No second family.
-- **Layout**: Fluid full viewport width with responsive edge gutters. No fixed desktop max-width.
+- **Typography**: IBM Plex Sans for prose, display headings, and UI controls; JetBrains Mono for code, inline code, terminal, playground, and technical micro-labels.
+- **Layout**: Fluid viewport width with responsive edge gutters, capped at `--layout-max: 120rem` (1920px).
 - **Icons**: Official Iconoir regular SVGs, stroke 1.5, cached as a local subset from the npm CDN at build time and inlined. No hand-drawn UI icons.
 - **Code highlighting**: Shiki at build time with a custom Blood TextMate grammar and paired `blood-light` / `blood-dark` themes. No runtime highlighting library.
 
@@ -40,7 +40,7 @@ Light (`--color-*-light`):
 | `--color-text` | `#111110` | Primary ink |
 | `--color-text-secondary` | `#42423e` | Body copy |
 | `--color-text-muted` | `#66665f` | Captions and metadata |
-| `--color-text-faint` | `#8a8a83` | Decorative markers, placeholders |
+| `--color-text-faint` | `#63635d` | Decorative markers, placeholders |
 | `--color-overlay` | `rgba(15, 15, 14, 0.045)` | Subtle wash |
 
 Dark (`--color-*-dark`):
@@ -57,16 +57,16 @@ Dark (`--color-*-dark`):
 | `--color-text` | `#f2f2ee` | Primary ink |
 | `--color-text-secondary` | `#c2c2bb` | Body copy |
 | `--color-text-muted` | `#92928b` | Captions and metadata |
-| `--color-text-faint` | `#6b6b65` | Decorative markers, placeholders |
+| `--color-text-faint` | `#8c8c85` | Decorative markers, placeholders |
 | `--color-overlay` | `rgba(255, 255, 255, 0.05)` | Subtle wash |
 
-Semantic tokens resolve with `light-dark()`: `--color-bg`, `--color-surface`, `--color-surface-raised`, `--color-surface-muted`, `--color-code-bg`, `--color-border`, `--color-border-strong`, `--color-text`, `--color-text-secondary`, `--color-text-muted`, `--color-text-faint`, `--color-overlay`.
+Semantic tokens resolve with `light-dark()`: `--color-bg`, `--color-surface`, `--color-surface-raised`, `--color-surface-muted`, `--color-code-bg`, `--color-border`, `--color-border-strong`, `--color-text`, `--color-text-secondary`, `--color-text-muted`, `--color-text-faint`, `--color-overlay`, and `--color-backdrop`.
 
-Contrast notes: on light, primary ink is about 17.4:1 and muted ink about 5.6:1 against the ground; on dark, primary is about 16.9:1 and muted about 6.2:1. Hairlines are structural, not text, and stay visible in both themes.
+Contrast notes: on light, primary ink is about 17.4:1 and muted ink about 5.6:1 against the ground; on dark, primary is about 16.9:1 and muted about 6.2:1. `--color-text-faint` is tuned in both themes for WCAG AA legibility on ground and surface tones. Hairlines are structural, not text, and stay visible in both themes.
 
-## Accent Tokens
+## Accent and Semantic Status Tokens
 
-Raw values live in `css/themes/accent.css`.
+Raw accent values live in `css/themes/accent.css`; semantic status tokens (`--color-success`, `--color-success-ink`, `--color-success-soft`, `--color-warning`, `--color-warning-ink`, `--color-warning-soft`) resolve via `light-dark()` in `css/base/tokens.css` for quiz feedback, callouts, and playground status states.
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
@@ -77,23 +77,24 @@ Raw values live in `css/themes/accent.css`.
 | `--color-accent-soft-strong` | `rgba(228, 36, 48, 0.16)` | `rgba(228, 36, 48, 0.26)` | Selection, space bars |
 | `--color-accent-glow` | `rgba(228, 36, 48, 0.22)` | `rgba(228, 36, 48, 0.38)` | Reserved for glow accents |
 
-Accent ink is tuned per polarity for WCAG AA text contrast: `#bf121c` on light (about 6.0:1 on white) and `#ff646d` on dark (about 6.6:1 on obsidian). White on `#e42430` is about 5.7:1. Usage rules: brand mark, one CTA, active nav underline, sidebar current marker, focus rings, link underlines, inline link text, eyebrow bead, pulsing live dot, and Shiki keywords. Never use accent for large backgrounds, body copy, or decorative gradients.
+Accent ink is tuned per polarity for WCAG AA text contrast: `#bf121c` on light (about 6.0:1 on white) and `#ff646d` on dark (about 6.6:1 on obsidian). White on `#e42430` is 4.57:1 (WCAG AA compliant). Usage rules: brand mark, one CTA, active nav underline, sidebar current marker, focus rings, link underlines, inline link text, eyebrow bead, pulsing live dot, and Shiki keywords. Never use accent for large backgrounds, body copy, or decorative gradients.
 
 ## Typography
 
-- **Family**: JetBrains Mono only, loaded from Google Fonts with `display=swap` and preconnect: weights 300, 400, 500, 600, 700, italic 400.
-- **Base body**: 0.9375rem, weight 400, line-height 1.72 in lesson prose, 1.68 in lead copy, letter-spacing -0.005em. Body measure is capped at 70ch (`--article-max`).
-- **Headings**: display weight 300 to 500, tight tracking from -0.015em to -0.045em, `text-wrap: balance`. Hero uses weight 300 at `clamp(2.125rem, 4.4vw, 4rem)` so the three title lines fit the left column at desktop and stack cleanly at 390px. Article titles use weight 400 at `clamp(1.75rem, 3.1vw, 2.625rem)`.
-- **Micro labels**: 0.6875rem, uppercase, tracking 0.09em, muted ink.
-- **Numerals**: `font-variant-numeric: tabular-nums` on factual numeric tables and counters; code and version strings are naturally tabular in JetBrains Mono.
-- **Ligatures**: disabled (`font-variant-ligatures: none`) so code never misreads operators.
-- **Fluid scale**: `--text-2xs` 0.6875rem, `--text-xs` 0.75rem, `--text-sm` 0.8125rem, `--text-base` 0.9375rem, `--text-md` clamp(1rem, 1.1vw, 1.125rem), `--text-lg` clamp(1.125rem, 1.35vw, 1.3125rem), `--text-xl` clamp(1.25rem, 1.7vw, 1.5rem), `--text-2xl` clamp(1.625rem, 2.6vw, 2.25rem), `--text-3xl` clamp(2rem, 3.6vw, 3rem), `--text-article` clamp(1.75rem, 3.1vw, 2.625rem), `--text-hero` clamp(2.125rem, 4.4vw, 4rem), `--text-masthead` clamp(2.75rem, 7vw, 5.5rem).
-- **Tracking**: `--tracking-tightest` -0.045em, `--tracking-tight` -0.03em, `--tracking-snug` -0.015em, `--tracking-normal` -0.005em, `--tracking-wide` 0.05em, `--tracking-widest` 0.09em.
+- **Family**: IBM Plex Sans (weights 300, 400, 500, 600, 700, italic 400) for prose, display headings, and UI controls; JetBrains Mono (weights 400, 500, 600, 700, italic 400) for code blocks, inline code, terminal, playground, and technical micro-labels/chrome. Both loaded from Google Fonts with `display=swap` and preconnect.
+- **Base body**: 1rem (`--font-sans`), weight 400, line-height 1.72 in lesson prose, 1.68 in lead copy, letter-spacing 0. Body measure is capped at 70ch (`--article-max`).
+- **Headings**: `--font-display` (`var(--font-sans)`), display weight 300 to 500, tight tracking from -0.01em to -0.035em, `text-wrap: balance`. Hero uses weight 300 at `clamp(2.125rem, 4.4vw, 4rem)` so the three title lines fit the left column at desktop and stack cleanly at 390px. Article titles use weight 400 at `clamp(1.75rem, 3.1vw, 2.625rem)`.
+- **Micro labels and technical chrome**: 0.6875rem (`--font-mono`), uppercase, tracking 0.09em, muted ink. JetBrains Mono is explicitly pinned on the brand mark, caliper eyebrows, badges, terminal, code blocks (`0.84375rem`), breadcrumbs, article meta, callout/exercise/sidebar/drawer/TOC/pager/footer labels, table headers, playground chrome, and quiz stats/keys/metadata.
+- **Numerals**: `font-variant-numeric: tabular-nums` on factual numeric tables and counters; code, quiz stats, and version strings use JetBrains Mono.
+- **Ligatures**: disabled (`font-variant-ligatures: none`) on `code, pre, kbd, samp` so code never misreads operators.
+- **Fluid scale**: `--text-2xs` 0.6875rem, `--text-xs` 0.8125rem, `--text-sm` 0.875rem, `--text-base` 1rem, `--text-md` clamp(1rem, 1.1vw, 1.125rem), `--text-lg` clamp(1.125rem, 1.35vw, 1.3125rem), `--text-xl` clamp(1.25rem, 1.7vw, 1.5rem), `--text-2xl` clamp(1.625rem, 2.6vw, 2.25rem), `--text-3xl` clamp(2rem, 3.6vw, 3rem), `--text-article` clamp(1.75rem, 3.1vw, 2.625rem), `--text-hero` clamp(2.125rem, 4.4vw, 4rem), `--text-masthead` clamp(2.75rem, 7vw, 5.5rem).
+- **Tracking**: `--tracking-tightest` -0.035em, `--tracking-tight` -0.02em, `--tracking-snug` -0.01em, `--tracking-normal` 0, `--tracking-wide` 0.05em, `--tracking-widest` 0.09em.
 - **Leading**: `--leading-display` 1.02, `--leading-heading` 1.16, `--leading-snug` 1.38, `--leading-base` 1.68.
 
 ## Layout, Spacing, Radius, Hairlines
 
-- **Width**: fluid, `width: 100%`, no max-width. Gutters use `clamp(1.25rem, 3vw, 2.5rem)`.
+- **Width**: fluid, `width: 100%`, capped at `--layout-max: 120rem` (1920px). Gutters use `clamp(1.25rem, 3vw, 2.5rem)`.
+- **Article measure**: `--article-max: 70ch` caps lesson prose lines for comfortable reading.
 - **Nav height**: 4.25rem, sticky, translucent ground with backdrop blur, hairline bottom border, gains solid ground when scrolled.
 - **Lesson shell** (`css/layout/grid.css`): one column below 64rem; 17rem sidebar + flexible article at 64rem and up; adds a 13rem on-this-page rail at 75rem and up.
 - **Breakpoints**: 40rem mobile tightening, 52rem primary nav collapses to drawer, 64rem sidebar appears, 75rem on-this-page rail appears.
@@ -104,7 +105,7 @@ Accent ink is tuned per polarity for WCAG AA text contrast: `#bf121c` on light (
 
 ## Components and BEM Map
 
-Every BEM block in HTML has exactly one stylesheet in `css/modules/<block>.css`, imported in SMACSS order in `css/main.css`.
+Every BEM block in HTML has exactly one stylesheet in `css/modules/<block>.css`. Shared modules are imported in SMACSS order in `css/main.css`; page-scoped modules (`playground.css`, `quiz.css`, `ds.css`) are loaded only by their respective pages.
 
 | Block | Module | Notes |
 | --- | --- | --- |
@@ -131,19 +132,24 @@ Every BEM block in HTML has exactly one stylesheet in `css/modules/<block>.css`,
 | `.toc` | `toc.css` | On-this-page rail with scrollspy `aria-current` |
 | `.pager` | `pager.css` | Previous/next lesson cards |
 | `.footer` | `footer.css` | Brand note, link columns, base line |
-| `.not-found` | `not-found.css` | 404 page title, copy, and actions |
-| `.ds` | `ds.css` | Standalone design-system page layout and specimens |
+| `.not-found` | `not-found.css` | 404 page title, copy, primary action, and `.not-found__links` recovery links |
+| `.pg` | `playground.css` | Page-scoped (`playground.html` only): full-viewport WASM editor, toolbar, and console |
+| `.qz` | `quiz.css` | Page-scoped (`quiz.html` only): guided learn-then-quiz hub, question cards, progress |
+| `.ds` | `ds.css` | Page-scoped (`design-system.html` only): standalone design-system layout and specimens |
 
 Layout primitives live in `css/layout/`: `.container`, `.lesson-layout`, page frame rules. Base and state rules live in `css/base/` and `css/state/`.
 
 ### Component Patterns
 
-- **Nav grammar**: brand mark plus four slash-separated links (`Start here / Curriculum / Capstones / GitHub`), active page marked with an accent underline, theme toggle and menu button at the right. On screens at or below 52rem the links move into the modal drawer.
+- **Nav grammar**: brand mark plus five slash-separated links (`Start here / Curriculum / Quiz / Playground / GitHub`), active page marked with an accent underline (including `Curriculum` on lesson pages), theme toggle and menu button at the right. On screens at or below 52rem the links move into the modal drawer.
 - **Hero**: left copy column with caliper eyebrow, light display headline (masked line rise, the word "Blood" in accent ink), lead, and two pill actions. Right column is the install terminal panel as the single visual anchor. No photography above the fold.
 - **Learning paths**: four hairline cards in a grid (4 columns, 2 at 80rem, 1 below 48rem) with Iconoir icon tile, title, copy, three-item topic list, and an underlined arrow link. Hover lifts the card 0.1875rem and tints the icon accent.
 - **Curriculum index**: two-column list of parts on a muted band; each part names the part and summary on the left and lists lessons as dash-prefixed links on the right. All lesson entries are unnumbered.
 - **Sidebar**: filter field with Iconoir search icon, uppercase part labels, dash-prefixed lesson links, current lesson marked with an accent left bar and soft accent wash. Scrolls independently, hidden below 64rem.
-- **Article**: breadcrumb (part name), title, lead, factual meta (reading time, version, command), prose body with hairline-separated H2s, inline code chips, accent-ink underlined links, lists with dash markers, callouts, code blocks, tables, exercises, and a footer with pager.
+- **Article**: semantic breadcrumb (`<nav class="article__crumb">` with `<ol class="article__crumb-list">` showing Curriculum, part name, and lesson position), title, lead, factual meta (reading time, version), prose body capped at `--article-max: 70ch` with hairline-separated H2s, inline code chips, accent-ink underlined links, lists with dash markers, callouts, code blocks, tables, exercises, and a footer with pager.
+- **Quiz**: guided track hub and question runner (`quiz.html`, `css/modules/quiz.css`, `js/quiz.js`) backed by build-time Shiki highlighted snippets in `js/quiz-data.js`.
+- **Playground**: full-viewport browser editor and output console (`playground.html`, `css/modules/playground.css`, `js/playground.js`) loading `@sigmasd/blood-wasm` on demand.
+- **Not found**: `404.html` renders with root-relative `/` asset and navigation paths so nested missing URLs still load styles, scripts, and links, pairing a primary home action with `.not-found__links` recovery links (Install Blood, Curriculum, Quiz, Playground).
 - **Code block**: hairline frame with title bar showing the source path, a square copy control that swaps copy to check for 1.6s, and a horizontally scrollable Shiki surface. Shell commands appear in a terminal variant with an accent `$` prompt and a copy button carrying the raw command list.
 - **Pager**: two hairline cards, next aligned right; stacks to one column on mobile.
 - **Footer**: brand note and two compact link columns on the surface tone, hairline base line with version facts.
@@ -196,10 +202,10 @@ Layout primitives live in `css/layout/`: `.container`, `.lesson-layout`, page fr
 - `scripts/blood-shiki.mjs` defines the Blood TextMate grammar, `blood-light` and `blood-dark` themes, and the shared Shiki highlighter. Shiki is a build dependency only.
 - `scripts/render-code.mjs` renders a complete `.code-block` with title bar, copy control, and Shiki output using `defaultColor: false` for dual-theme CSS variables.
 - `scripts/icons.mjs` loads cached Iconoir SVGs and replaces `{{icon:name}}` markers.
-- `scripts/build-design-system.mjs` builds `design-system.html` from `src/design-system.html` (replaces code block and icon markers).
+- `scripts/build-design-system.mjs` builds `design-system.html` from `src/design-system.html` (replaces code block and icon markers and appends `?v=<hash>` cache-busting query params to `css/main.css`, `css/modules/ds.css`, and `js/main.js`).
 - `scripts/markdown.mjs` configures markdown-it with the Blood Shiki fence renderer, table wrapper and scope attributes, external link attributes, heading anchor slugs and TOC collection, and directive containers: `:::note`, `:::tip`, `:::trap`, `:::exercise`, and nested `:::answer`.
 - `scripts/layout.mjs` renders the shared document shell: color-scheme meta, no-flash theme script, header, theme toggle, modal drawer, lesson sidebar, on-this-page rail, pager, footer, and the home curriculum index.
-- `scripts/build.mjs` builds `index.html`, `404.html`, and all 51 lesson pages under `lessons/` from `content/curriculum.mjs` and `content/lessons/<slug>.md`, computes reading time, replaces Iconoir markers, and validates every build: it fails on missing lesson files, unresolved markers, broken local HTML links, or forbidden non-ASCII characters such as em dashes and arrows. `--allow-missing` relaxes the missing-lesson check for incremental previews.
+- `scripts/build.mjs` builds `index.html`, `quiz.html`, `playground.html`, `404.html` (with root-relative `/` paths), `js/quiz-data.js` (with build-time Shiki highlighted quiz snippets), SEO artifacts (`sitemap.xml`, `robots.txt`, `llms.txt`, `site.webmanifest`), and all 51 lesson pages under `lessons/` from `content/curriculum.mjs` and `content/lessons/<slug>.md`. It computes reading time, replaces Iconoir markers, and validates every generated HTML page (including `design-system.html` when present): it fails on missing lesson files, unresolved markers, broken local HTML links (both relative and root-relative), or forbidden non-ASCII characters such as em dashes and arrows. `--allow-missing` relaxes the missing-lesson check for incremental previews.
 - `scripts/serve.mjs` is a local static preview server on `127.0.0.1:4173`.
 - Production output is plain HTML, CSS, and JS in the repository root plus `lessons/` and `favicon.svg`. Icons are inlined into the HTML by the build. `node_modules/`, `src/`, `scripts/`, `content/`, and `assets/icons/` are build-time sources and are not required at runtime.
 
@@ -219,7 +225,7 @@ Layout primitives live in `css/layout/`: `.container`, `.lesson-layout`, page fr
 - [x] Every major HTML section in `design-system.html` is wrapped in `Start:` / `End:` comments.
 - [x] Every BEM block prefix in HTML has a matching `css/modules/<block>.css` imported in `css/main.css` (add per-module verification in final QA).
 - [x] No inline layout overrides; inline styles are limited to dynamic custom properties (`--ds-swatch`, `--swatch-w`, delays).
-- [x] Google Fonts loaded with `display=swap`; JetBrains Mono active in browser check.
+- [x] Google Fonts loaded with `display=swap`; IBM Plex Sans and JetBrains Mono active in browser check.
 - [x] Icons are official Iconoir SVGs; no ad-hoc UI icons.
 - [x] Select, checkbox, radio, date, search, and switch use custom chrome with Iconoir indicators; standalone toggle is a switch.
 - [x] First-glance CSS animations run; reduced-motion collapses them.

@@ -10,8 +10,8 @@
 
   /* Fonts */
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-sans: var(--font-mono);
-  --font-display: var(--font-mono);
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
 
   /* Raw neutral palette - light */
   --color-bg-light: #f8f8f6;
@@ -24,8 +24,15 @@
   --color-text-light: #111110;
   --color-text-secondary-light: #42423e;
   --color-text-muted-light: #66665f;
-  --color-text-faint-light: #8a8a83;
+  --color-text-faint-light: #63635d;
   --color-overlay-light: rgba(15, 15, 14, 0.045);
+  --color-success-light: #167942;
+  --color-success-ink-light: #116336;
+  --color-success-soft-light: rgba(22, 121, 66, 0.1);
+  --color-warning-light: #b45309;
+  --color-warning-ink-light: #92400e;
+  --color-warning-soft-light: rgba(180, 83, 9, 0.1);
+  --color-backdrop-light: rgba(10, 10, 10, 0.52);
 
   /* Raw neutral palette - dark */
   --color-bg-dark: #070707;
@@ -38,8 +45,15 @@
   --color-text-dark: #f2f2ee;
   --color-text-secondary-dark: #c2c2bb;
   --color-text-muted-dark: #92928b;
-  --color-text-faint-dark: #6b6b65;
+  --color-text-faint-dark: #8c8c85;
   --color-overlay-dark: rgba(255, 255, 255, 0.05);
+  --color-success-dark: #167942;
+  --color-success-ink-dark: #5ee298;
+  --color-success-soft-dark: rgba(34, 197, 94, 0.14);
+  --color-warning-dark: #f0a33a;
+  --color-warning-ink-dark: #f0a33a;
+  --color-warning-soft-dark: rgba(240, 163, 58, 0.14);
+  --color-backdrop-dark: rgba(0, 0, 0, 0.68);
 
   /* Semantic neutral tokens */
   --color-bg: light-dark(var(--color-bg-light), var(--color-bg-dark));
@@ -54,6 +68,13 @@
   --color-text-muted: light-dark(var(--color-text-muted-light), var(--color-text-muted-dark));
   --color-text-faint: light-dark(var(--color-text-faint-light), var(--color-text-faint-dark));
   --color-overlay: light-dark(var(--color-overlay-light), var(--color-overlay-dark));
+  --color-success: light-dark(var(--color-success-light), var(--color-success-dark));
+  --color-success-ink: light-dark(var(--color-success-ink-light), var(--color-success-ink-dark));
+  --color-success-soft: light-dark(var(--color-success-soft-light), var(--color-success-soft-dark));
+  --color-warning: light-dark(var(--color-warning-light), var(--color-warning-dark));
+  --color-warning-ink: light-dark(var(--color-warning-ink-light), var(--color-warning-ink-dark));
+  --color-warning-soft: light-dark(var(--color-warning-soft-light), var(--color-warning-soft-dark));
+  --color-backdrop: light-dark(var(--color-backdrop-light), var(--color-backdrop-dark));
 
   /* Hairlines */
   --hairline: 1px solid var(--color-border);
@@ -61,9 +82,9 @@
 
   /* Fluid type scale */
   --text-2xs: 0.6875rem;
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-base: 0.9375rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
   --text-md: clamp(1rem, 1.1vw, 1.125rem);
   --text-lg: clamp(1.125rem, 1.35vw, 1.3125rem);
   --text-xl: clamp(1.25rem, 1.7vw, 1.5rem);
@@ -74,10 +95,10 @@
   --text-masthead: clamp(2.75rem, 7vw, 5.5rem);
 
   /* Tracking */
-  --tracking-tightest: -0.045em;
-  --tracking-tight: -0.03em;
-  --tracking-snug: -0.015em;
-  --tracking-normal: -0.005em;
+  --tracking-tightest: -0.035em;
+  --tracking-tight: -0.02em;
+  --tracking-snug: -0.01em;
+  --tracking-normal: 0;
   --tracking-wide: 0.05em;
   --tracking-widest: 0.09em;
 
@@ -117,6 +138,7 @@
   --nav-height: 4.25rem;
   --sidebar-width: 17rem;
   --toc-width: 13rem;
+  --article-max: 70ch;
 
   /* Radius system - dark hairline minimal */
   --radius-xs: 0.125rem;

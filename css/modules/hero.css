@@ -9,10 +9,10 @@
 .hero__inner {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
-  align-items: end;
-  min-height: min(78svh, 48rem);
-  padding-block: clamp(3.5rem, 8vw, 7.5rem) clamp(2.5rem, 4vw, 4rem);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: center;
+  min-height: min(70svh, 40rem);
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .hero__copy {
@@ -31,7 +31,7 @@
 
 .hero__title {
   font-size: var(--text-hero);
-  font-weight: var(--weight-light);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-tightest);
   color: var(--color-text);
@@ -61,14 +61,15 @@
 
 .hero__visual {
   min-width: 0;
-  align-self: end;
+  align-self: center;
 }
 
 @media (max-width: 64rem) {
   .hero__inner {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
-    gap: var(--space-10);
+    gap: var(--space-8);
+    padding-block: clamp(2.5rem, 6vw, 4rem);
   }
 
   .hero__visual {
@@ -78,7 +79,12 @@
 
 @media (max-width: 40rem) {
   .hero__inner {
-    padding-block: var(--space-12) var(--space-10);
+    gap: var(--space-6);
+    padding-block: var(--space-8) var(--space-10);
+  }
+
+  .hero__copy {
+    gap: var(--space-5);
   }
 
   .hero__actions .button {

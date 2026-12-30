@@ -9,6 +9,7 @@
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   line-height: 1.4;
   letter-spacing: var(--tracking-wide);
@@ -39,6 +40,24 @@
   border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
   background: var(--color-accent-soft);
   color: var(--color-accent-ink);
+}
+
+.badge--muted {
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.badge--success {
+  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  background: var(--color-success-soft);
+  color: var(--color-success-ink);
+}
+
+.badge--warning {
+  border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-ink);
 }
 
 .badge--plain {

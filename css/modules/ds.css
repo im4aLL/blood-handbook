@@ -15,7 +15,7 @@
 
 .ds__title {
   font-size: var(--text-3xl);
-  font-weight: var(--weight-light);
+  font-weight: var(--weight-bold);
   line-height: var(--leading-display);
   letter-spacing: var(--tracking-tightest);
 }
@@ -48,7 +48,7 @@
 
 .ds__section-title {
   font-size: var(--text-2xl);
-  font-weight: var(--weight-regular);
+  font-weight: var(--weight-bold);
   line-height: 1.12;
   letter-spacing: var(--tracking-tight);
 }
@@ -81,10 +81,6 @@
   grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
 }
 
-.ds__specimen-sidebar {
-  width: 100%;
-}
-
 .ds__panel {
   display: grid;
   gap: var(--space-4);
@@ -111,6 +107,7 @@
 }
 
 .ds__label {
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
@@ -140,7 +137,7 @@
 .ds__note {
   font-size: var(--text-xs);
   line-height: 1.7;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 /* Typography scale */
@@ -165,6 +162,7 @@
 .ds__type-meta {
   display: grid;
   gap: 0.2rem;
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--color-text-muted);
 }
@@ -223,6 +221,7 @@
 }
 
 .ds__type-sample--micro {
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
@@ -256,6 +255,12 @@
   --color-text-muted: var(--color-text-muted-light);
   --color-text-faint: var(--color-text-faint-light);
   --color-overlay: var(--color-overlay-light);
+  --color-success: var(--color-success-light);
+  --color-success-ink: var(--color-success-ink-light);
+  --color-success-soft: var(--color-success-soft-light);
+  --color-warning: var(--color-warning-light);
+  --color-warning-ink: var(--color-warning-ink-light);
+  --color-warning-soft: var(--color-warning-soft-light);
   --color-accent: var(--color-accent-light);
   --color-accent-ink: var(--color-accent-ink-light);
   --color-accent-contrast: var(--color-accent-contrast-light);
@@ -279,6 +284,12 @@
   --color-text-muted: var(--color-text-muted-dark);
   --color-text-faint: var(--color-text-faint-dark);
   --color-overlay: var(--color-overlay-dark);
+  --color-success: var(--color-success-dark);
+  --color-success-ink: var(--color-success-ink-dark);
+  --color-success-soft: var(--color-success-soft-dark);
+  --color-warning: var(--color-warning-dark);
+  --color-warning-ink: var(--color-warning-ink-dark);
+  --color-warning-soft: var(--color-warning-soft-dark);
   --color-accent: var(--color-accent-dark);
   --color-accent-ink: var(--color-accent-ink-dark);
   --color-accent-contrast: var(--color-accent-contrast-dark);
@@ -293,6 +304,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
@@ -300,6 +312,7 @@
 }
 
 .ds__preview-code {
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
@@ -329,6 +342,7 @@
   display: grid;
   gap: 0.15rem;
   padding: 0.55rem 0.65rem;
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   line-height: 1.4;
 }
@@ -352,6 +366,7 @@
   grid-template-columns: 5rem 4rem minmax(0, 1fr);
   gap: var(--space-3);
   align-items: center;
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--color-text-muted);
 }
@@ -374,6 +389,7 @@
   display: grid;
   gap: 0.4rem;
   justify-items: start;
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--color-text-muted);
 }
@@ -426,6 +442,7 @@
 }
 
 .ds__numerals {
+  font-family: var(--font-mono);
   font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
 }
@@ -473,6 +490,7 @@
 .ds__hairline-row {
   display: grid;
   gap: 0.4rem;
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--color-text-muted);
 }
@@ -529,6 +547,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--color-text-muted);
 }

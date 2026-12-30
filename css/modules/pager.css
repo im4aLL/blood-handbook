@@ -10,23 +10,33 @@
 
 .pager__item {
   display: grid;
-  gap: 0.3rem;
+  gap: 0.35rem;
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   transition:
     border-color var(--duration-fast) ease,
-    background-color var(--duration-fast) ease;
+    background-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .pager__item:hover {
   border-color: var(--color-border-strong);
   background: var(--color-surface-raised);
+  transform: translateY(-0.125rem);
 }
 
-.pager--single {
-  grid-template-columns: minmax(0, 1fr);
+.pager__item:active {
+  transform: translateY(0);
+}
+
+.pager--single .pager__item--prev {
+  grid-column: 1;
+}
+
+.pager--single .pager__item--next {
+  grid-column: 2;
 }
 
 .pager__item--next {
@@ -37,10 +47,32 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
   color: var(--color-text-muted);
+  transition: color var(--duration-fast) ease;
+}
+
+.pager__label .icon {
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) ease;
+}
+
+.pager__item:hover .pager__label {
+  color: var(--color-text-secondary);
+}
+
+.pager__item--prev:hover .pager__label .icon {
+  color: var(--color-accent-ink);
+  transform: translateX(-0.2rem);
+}
+
+.pager__item--next:hover .pager__label .icon {
+  color: var(--color-accent-ink);
+  transform: translateX(0.2rem);
 }
 
 .pager__item--next .pager__label {
@@ -52,6 +84,11 @@
   font-weight: var(--weight-medium);
   line-height: 1.45;
   color: var(--color-text);
+  transition: color var(--duration-fast) ease;
+}
+
+.pager__item:hover .pager__title {
+  color: var(--color-accent-ink);
 }
 
 .pager__item--next .pager__title {
@@ -61,6 +98,11 @@
 @media (max-width: 40rem) {
   .pager {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pager--single .pager__item--prev,
+  .pager--single .pager__item--next {
+    grid-column: 1;
   }
 
   .pager__item--next {

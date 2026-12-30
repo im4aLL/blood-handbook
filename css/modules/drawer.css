@@ -18,9 +18,40 @@
 }
 
 .drawer::backdrop {
-  background: rgba(0, 0, 0, 0.58);
+  background: var(--color-backdrop);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer[open] {
+    opacity: 1;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .drawer[open]::backdrop {
+    opacity: 1;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .drawer[open] .drawer__panel {
+    transform: translateX(0);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  @starting-style {
+    .drawer[open] {
+      opacity: 0;
+    }
+
+    .drawer[open]::backdrop {
+      opacity: 0;
+    }
+
+    .drawer[open] .drawer__panel {
+      transform: translateX(-1rem);
+    }
+  }
 }
 
 .drawer__panel {
@@ -56,8 +87,8 @@
 }
 
 .drawer__close {
-  width: 2.25rem;
-  height: 2.25rem;
+  padding: 0;
+  border: 0;
   font-size: 1.05rem;
 }
 
@@ -113,10 +144,20 @@
   color: var(--color-text);
   font-size: var(--text-xs);
   appearance: none;
+  transition: border-color var(--duration-fast) ease;
 }
 
 .drawer__input::placeholder {
   color: var(--color-text-faint);
+}
+
+.drawer__input:hover {
+  border-color: var(--color-border-strong);
+}
+
+.drawer__input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0.0625rem;
 }
 
 .drawer__nav {
@@ -132,6 +173,7 @@
 
 .drawer__label {
   padding: 0.35rem 0.5rem;
+  font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-widest);
   text-transform: uppercase;
@@ -141,17 +183,20 @@
 .drawer__lesson {
   position: relative;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.5rem;
+  min-height: 2.35rem;
+  padding: 0.45rem 0.5rem;
   border-radius: var(--radius-xs);
   font-size: var(--text-xs);
   line-height: 1.5;
   color: var(--color-text-secondary);
+  transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease;
 }
 
 .drawer__lesson::before {
   content: "-";
+  content: "-" / "";
   color: var(--color-text-faint);
 }
 
@@ -161,6 +206,7 @@
 }
 
 .drawer__lesson[aria-current="page"] {
+  padding-left: 0.85rem;
   color: var(--color-text);
   background: var(--color-accent-soft);
   font-weight: var(--weight-medium);

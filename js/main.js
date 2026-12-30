@@ -22,51 +22,100 @@
     }
   }
 
-  /** Resolve the currently rendered scheme. */
+  /**
+   * Resolve the currently rendered scheme from storage, active meta override, or system preference.
+   * @returns {"light" | "dark"}
+   */
   function resolvedScheme() {
-    return storedScheme() ?? (schemeQuery.matches ? "dark" : "light");
+    const stored = storedScheme();
+
+    if (stored) {
+      return stored;
+    }
+
+    if (schemeMeta && (schemeMeta.content === "light" || schemeMeta.content === "dark")) {
+      return schemeMeta.content;
+    }
+
+    return schemeQuery.matches ? "dark" : "light";
   }
 
-  /** Sync the meta color-scheme and toggle labels with the stored state. */
-  function applyScheme() {
-    const stored = storedScheme();
-    if (schemeMeta) {
-      schemeMeta.content = stored ?? "light dark";
-    }
-    const next = resolvedScheme() === "dark" ? "light" : "dark";
+  /**
+   * Run a theme mutation without transition lag across the document.
+   * @param {() => void} update
+   */
+  function withInstantThemeSwitch(update) {
+    root.classList.add("is-theme-switching");
+    update();
+    void root.offsetHeight;
+    requestAnimationFrame(() => {
+      root.classList.remove("is-theme-switching");
+    });
+  }
+
+  /**
+   * Update theme toggle button labels for the active scheme.
+   * @param {"light" | "dark"} currentScheme
+   */
+  function syncThemeLabels(currentScheme) {
+    const next = currentScheme === "dark" ? "light" : "dark";
+    const label = `Switch to ${next} theme`;
+
     themeButtons.forEach((button) => {
-      const label = `Switch to ${next} theme`;
       button.setAttribute("aria-label", label);
       button.setAttribute("title", label);
     });
   }
 
-  /** Store the opposite of the current scheme, or clear it when it matches the system. */
+  /**
+   * Sync the meta color-scheme and toggle labels with the stored state.
+   */
+  function applyScheme() {
+    const stored = storedScheme();
+
+    if (schemeMeta) {
+      schemeMeta.content = stored ?? "light dark";
+    }
+
+    syncThemeLabels(resolvedScheme());
+  }
+
+  /**
+   * Store the opposite of the current scheme, or clear it when it matches the system.
+   */
   function toggleScheme() {
     const system = schemeQuery.matches ? "dark" : "light";
     const target = resolvedScheme() === "dark" ? "light" : "dark";
-    try {
-      if (target === system) {
-        localStorage.removeItem("blood-theme");
-      } else {
-        localStorage.setItem("blood-theme", target);
+
+    withInstantThemeSwitch(() => {
+      try {
+        if (target === system) {
+          localStorage.removeItem("blood-theme");
+        } else {
+          localStorage.setItem("blood-theme", target);
+        }
+
+        applyScheme();
+      } catch {
+        /* Storage unavailable: the meta update still applies for this page view. */
+        if (schemeMeta) {
+          schemeMeta.content = target;
+        }
+
+        syncThemeLabels(target);
       }
-    } catch {
-      /* Storage unavailable: the meta update still applies for this page view. */
-      if (schemeMeta) {
-        schemeMeta.content = target;
-      }
-    }
-    applyScheme();
+    });
   }
 
   themeButtons.forEach((button) => button.addEventListener("click", toggleScheme));
+
   if (typeof schemeQuery.addEventListener === "function") {
-    schemeQuery.addEventListener("change", applyScheme);
+    schemeQuery.addEventListener("change", () => withInstantThemeSwitch(applyScheme));
   }
+
   window.addEventListener("storage", (event) => {
     if (event.key === "blood-theme") {
-      applyScheme();
+      withInstantThemeSwitch(applyScheme);
     }
   });
   applyScheme();
@@ -121,14 +170,44 @@
   const drawerTriggers = Array.from(document.querySelectorAll("[data-nav-toggle]"));
 
   if (drawer && typeof drawer.showModal === "function") {
+    const drawerFilterInput = drawer.querySelector("[data-filter-input]");
+    const drawerBreakpoint = document.querySelector(".lesson-layout .sidebar")
+      ? window.matchMedia("(min-width: 64rem)")
+      : window.matchMedia("(min-width: 52.01rem)");
+
+    /**
+     * Sync trigger aria-expanded and page scroll lock with drawer open state.
+     * @param {boolean} open
+     */
     const setExpanded = (open) => {
       drawerTriggers.forEach((trigger) => trigger.setAttribute("aria-expanded", String(open)));
       root.classList.toggle("scroll-lock", open);
     };
 
+    /** Reset any stale filter input inside the drawer. */
+    const resetDrawerFilter = () => {
+      if (!drawerFilterInput || !drawerFilterInput.value) {
+        return;
+      }
+
+      drawerFilterInput.value = "";
+      drawerFilterInput.dispatchEvent(new Event("input"));
+    };
+
+    /** Close the drawer if the viewport expands past its menu breakpoint. */
+    const syncDrawerViewport = () => {
+      if (drawer.open && drawerBreakpoint.matches) {
+        drawer.close();
+      }
+    };
+
     drawerTriggers.forEach((trigger) => {
       trigger.addEventListener("click", () => {
-        if (drawer.open) return;
+        if (drawer.open) {
+          return;
+        }
+
+        resetDrawerFilter();
         drawer.showModal();
         setExpanded(true);
       });
@@ -141,26 +220,87 @@
     drawer.addEventListener("click", (event) => {
       if (event.target === drawer) {
         drawer.close();
+        return;
+      }
+
+      if (event.target instanceof Element && event.target.closest("a[href]")) {
+        drawer.close();
       }
     });
 
     drawer.addEventListener("close", () => setExpanded(false));
+
+    if (typeof drawerBreakpoint.addEventListener === "function") {
+      drawerBreakpoint.addEventListener("change", syncDrawerViewport);
+    }
   }
+
+  /* ---------- Sidebar active lesson scroll ---------- */
+  /** Scroll the active lesson link into view inside the sidebar container only. */
+  function revealActiveSidebarLink() {
+    const sidebar = document.querySelector(".lesson-layout .sidebar");
+
+    if (!sidebar) {
+      return;
+    }
+
+    const activeLink = sidebar.querySelector('.sidebar__link[aria-current="page"]');
+
+    if (!activeLink) {
+      return;
+    }
+
+    const sidebarRect = sidebar.getBoundingClientRect();
+
+    if (sidebarRect.height === 0) {
+      return;
+    }
+
+    const linkRect = activeLink.getBoundingClientRect();
+    const isAbove = linkRect.top < sidebarRect.top;
+    const isBelow = linkRect.bottom > sidebarRect.bottom;
+
+    if (!isAbove && !isBelow) {
+      return;
+    }
+
+    const linkOffset = linkRect.top - sidebarRect.top + sidebar.scrollTop;
+    const centeredTop = linkOffset - sidebar.clientHeight / 2 + linkRect.height / 2;
+    sidebar.scrollTop = Math.max(0, centeredTop);
+  }
+
+  revealActiveSidebarLink();
 
   /* ---------- Sidebar and drawer lesson filters ---------- */
   document.querySelectorAll("[data-filter-input]").forEach((input) => {
     const targetId = input.getAttribute("data-filter-target") || input.getAttribute("aria-controls");
     const scope = targetId ? document.getElementById(targetId) : input.closest("[data-filter-scope]");
-    if (!scope) return;
+
+    if (!scope) {
+      return;
+    }
+
+    const empty = scope.querySelector("[data-filter-empty]");
+    const emptyMessage = empty ? empty.textContent.trim() || "No lessons match." : "No lessons match.";
+
+    if (empty) {
+      empty.textContent = "";
+    }
 
     input.addEventListener("input", () => {
       const query = input.value.trim().toLowerCase();
+      const terms = query ? query.split(/\s+/) : [];
       let visibleCount = 0;
 
       scope.querySelectorAll("[data-filter-item]").forEach((item) => {
-        const match = !query || item.textContent.toLowerCase().includes(query);
+        const keywords = item.getAttribute("data-keywords") || "";
+        const haystack = `${item.textContent || ""} ${keywords}`.toLowerCase();
+        const match = terms.length === 0 || terms.every((term) => haystack.includes(term));
         item.hidden = !match;
-        if (match) visibleCount += 1;
+
+        if (match) {
+          visibleCount += 1;
+        }
       });
 
       scope.querySelectorAll("[data-filter-group]").forEach((group) => {
@@ -168,34 +308,87 @@
         group.hidden = !hasVisible;
       });
 
-      const empty = scope.querySelector("[data-filter-empty]");
-      if (empty) empty.classList.toggle("is-visible", visibleCount === 0);
+      if (empty) {
+        const isEmpty = visibleCount === 0;
+        empty.classList.toggle("is-visible", isEmpty);
+        empty.textContent = isEmpty ? emptyMessage : "";
+      }
     });
   });
+
+  /* ---------- Shared polite status announcer ---------- */
+  let statusAnnouncer = null;
+  let announceTimer;
+
+  /**
+   * Announce a brief status message via a shared polite live region.
+   * @param {string} message
+   */
+  function announceStatus(message) {
+    if (!statusAnnouncer) {
+      statusAnnouncer = document.createElement("div");
+      statusAnnouncer.className = "visually-hidden";
+      statusAnnouncer.setAttribute("role", "status");
+      statusAnnouncer.setAttribute("aria-live", "polite");
+      statusAnnouncer.setAttribute("aria-atomic", "true");
+      document.body.appendChild(statusAnnouncer);
+    }
+
+    window.clearTimeout(announceTimer);
+    statusAnnouncer.textContent = "";
+    announceTimer = window.setTimeout(() => {
+      statusAnnouncer.textContent = message;
+    }, 40);
+  }
 
   /* ---------- Copy buttons (code blocks and terminal) ---------- */
   document.querySelectorAll("[data-copy]").forEach((button) => {
     const originalLabel = button.getAttribute("aria-label") || "Copy code";
+    const originalTitle = button.getAttribute("title");
     let resetTimer;
 
+    /** Apply temporary copied visual and accessible feedback without getting stuck. */
     const markCopied = () => {
+      window.clearTimeout(resetTimer);
       button.classList.add("is-copied");
       button.setAttribute("aria-label", "Copied");
-      window.clearTimeout(resetTimer);
+      button.setAttribute("title", "Copied");
+      announceStatus("Copied to clipboard");
       resetTimer = window.setTimeout(() => {
         button.classList.remove("is-copied");
         button.setAttribute("aria-label", originalLabel);
+
+        if (originalTitle !== null) {
+          button.setAttribute("title", originalTitle);
+        } else {
+          button.removeAttribute("title");
+        }
       }, 1600);
     };
 
+    /**
+     * Resolve the text payload for this copy button.
+     * @returns {string}
+     */
     const getText = () => {
-      if (button.dataset.copyText) return button.dataset.copyText;
+      if (button.dataset.copyText) {
+        return button.dataset.copyText;
+      }
+
       const block = button.closest(".code-block");
-      if (!block) return "";
+
+      if (!block) {
+        return "";
+      }
+
       const code = block.querySelector("pre code");
       return code ? code.textContent : "";
     };
 
+    /**
+     * Copy text using the Async Clipboard API with a textarea fallback.
+     * @param {string} text
+     */
     const copyWithFallback = (text) => {
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(markCopied).catch(() => legacyCopy(text));
@@ -204,6 +397,10 @@
       }
     };
 
+    /**
+     * Copy text via a temporary readonly textarea when Clipboard API is unavailable.
+     * @param {string} text
+     */
     const legacyCopy = (text) => {
       const area = document.createElement("textarea");
       area.value = text;
@@ -212,18 +409,24 @@
       area.style.opacity = "0";
       document.body.appendChild(area);
       area.select();
+
       try {
-        document.execCommand("copy");
-        markCopied();
+        if (document.execCommand("copy")) {
+          markCopied();
+        }
       } catch {
         /* Clipboard access is blocked; leave the label unchanged. */
       }
+
       area.remove();
     };
 
     button.addEventListener("click", () => {
       const text = getText();
-      if (text) copyWithFallback(text);
+
+      if (text) {
+        copyWithFallback(text);
+      }
     });
   });
 

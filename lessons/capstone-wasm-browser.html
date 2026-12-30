@@ -49,9 +49,9 @@
   <link rel="alternate" type="text/plain" title="LLMs" href="https://blood-handbook.habibhadi.com/llms.txt">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/main.css?v=08fd7a75">
-  <script src="../js/main.js?v=a9de2c59" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css?v=d5f73919">
+  <script src="../js/main.js?v=e65be1d0" defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Capstone: Run Blood in the browser with WebAssembly","description":"Compile a Blood module to WebAssembly and drive a canvas visualization from the browser.","url":"https://blood-handbook.habibhadi.com/lessons/capstone-wasm-browser.html","dateModified":"2026-12-30","timeRequired":"PT2M","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Blood Handbook","url":"https://blood-handbook.habibhadi.com/"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Blood Handbook","item":"https://blood-handbook.habibhadi.com/"},{"@type":"ListItem","position":2,"name":"Capstones","item":"https://blood-handbook.habibhadi.com/#capstones"},{"@type":"ListItem","position":3,"name":"Capstone: Run Blood in the browser with WebAssembly","item":"https://blood-handbook.habibhadi.com/lessons/capstone-wasm-browser.html"}]}</script>
 </head>
@@ -76,7 +76,7 @@
     <nav class="nav__links" aria-label="Primary">
       <a class="nav__link" href="../index.html">Start here</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a class="nav__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <a class="nav__link nav__link--active" href="../index.html#curriculum" aria-current="true">Curriculum</a>
       <span class="nav__sep" aria-hidden="true">/</span>
       <a class="nav__link" href="../quiz.html">Quiz</a>
       <span class="nav__sep" aria-hidden="true">/</span>
@@ -125,7 +125,7 @@
     </div>
     <nav class="drawer__links" aria-label="Primary mobile">
       <a class="drawer__link" href="../index.html">Start here</a>
-      <a class="drawer__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <a class="drawer__link" href="../index.html#curriculum" aria-current="true">Curriculum</a>
       <a class="drawer__link" href="../quiz.html">Quiz</a>
       <a class="drawer__link" href="../playground.html">Playground</a>
       <a class="drawer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
@@ -135,91 +135,91 @@
 <path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span>
-      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="drawer-nav">
+      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" aria-controls="drawer-nav" data-filter-input data-filter-target="drawer-nav">
     </div>
-    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum lessons">
+    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum menu">
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Start here</span>
-        <a class="drawer__lesson" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
-        <a class="drawer__lesson" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
-        <a class="drawer__lesson" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+        <a class="drawer__lesson" href="install-blood.html" data-filter-item data-keywords="setup getting-started install cli toolchain download curl path hello-world">Install Blood and run your first program</a>
+        <a class="drawer__lesson" href="tour-the-toolchain.html" data-filter-item data-keywords="setup getting-started install cli toolchain commands blood new check test run build lint bench profile pkg">Tour the toolchain</a>
+        <a class="drawer__lesson" href="blood-project-layout.html" data-filter-item data-keywords="setup getting-started install cli toolchain package.blood manifest directory structure layout">Understand a Blood project</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Language core</span>
-        <a class="drawer__lesson" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
-        <a class="drawer__lesson" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
-        <a class="drawer__lesson" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
-        <a class="drawer__lesson" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
-        <a class="drawer__lesson" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
-        <a class="drawer__lesson" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
-        <a class="drawer__lesson" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
-        <a class="drawer__lesson" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
-        <a class="drawer__lesson" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
-        <a class="drawer__lesson" href="text-unicode.html" data-filter-item>Text and Unicode</a>
-        <a class="drawer__lesson" href="generics-traits.html" data-filter-item>Generics and traits</a>
-        <a class="drawer__lesson" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
-        <a class="drawer__lesson" href="refinement-types.html" data-filter-item>Refinement types</a>
+        <a class="drawer__lesson" href="files-namespaces-visibility.html" data-filter-item data-keywords="syntax basics fundamentals types modules imports exports pub priv privacy scope">Files, namespaces, and visibility</a>
+        <a class="drawer__lesson" href="values-types-variables.html" data-filter-item data-keywords="syntax basics fundamentals types primitives int float bool char tuple array slice let mut cast conversion">Values, types, and variables</a>
+        <a class="drawer__lesson" href="operators-strings-formatting.html" data-filter-item data-keywords="syntax basics fundamentals types math arithmetic interpolation template format concat">Operators, strings, and formatting</a>
+        <a class="drawer__lesson" href="control-flow.html" data-filter-item data-keywords="syntax basics fundamentals types if else match switch loops for while break continue">Control flow: if, match, and loops</a>
+        <a class="drawer__lesson" href="functions-methods-closures.html" data-filter-item data-keywords="syntax basics fundamentals types fn lambda callback anonymous closure pointer">Functions, methods, and closures</a>
+        <a class="drawer__lesson" href="structs-defaults-update.html" data-filter-item data-keywords="syntax basics fundamentals types record class object struct field method">Structs, defaults, and update syntax</a>
+        <a class="drawer__lesson" href="enums-pattern-matching.html" data-filter-item data-keywords="syntax basics fundamentals types enum variant sum-type union tagged pattern match">Enums and pattern matching</a>
+        <a class="drawer__lesson" href="option-result.html" data-filter-item data-keywords="syntax basics fundamentals types null none some ok err error-handling unwrap">Option, Result, and fallible values</a>
+        <a class="drawer__lesson" href="collections.html" data-filter-item data-keywords="syntax basics fundamentals types vec vector list map hashmap dict dictionary set orderedmap array slice sort">Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="drawer__lesson" href="text-unicode.html" data-filter-item data-keywords="syntax basics fundamentals types string str utf8 utf-8 char rune split join trim parse">Text and Unicode</a>
+        <a class="drawer__lesson" href="generics-traits.html" data-filter-item data-keywords="syntax basics fundamentals types generics polymorphism interface trait typeclass bounds">Generics and traits</a>
+        <a class="drawer__lesson" href="derives.html" data-filter-item data-keywords="syntax basics fundamentals types macro derive codegen json copy eq show serialization">Derives and compile-time code generation</a>
+        <a class="drawer__lesson" href="refinement-types.html" data-filter-item data-keywords="syntax basics fundamentals types validation invariant constraint where dependent">Refinement types</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Ownership and memory</span>
-        <a class="drawer__lesson" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
-        <a class="drawer__lesson" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
-        <a class="drawer__lesson" href="clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
-        <a class="drawer__lesson" href="linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
-        <a class="drawer__lesson" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+        <a class="drawer__lesson" href="ownership-borrowing.html" data-filter-item data-keywords="ownership borrowing memory lifetime borrow move">Ownership and borrowing</a>
+        <a class="drawer__lesson" href="mut-move-views.html" data-filter-item data-keywords="ownership borrowing memory lifetime mut mutable move view reference pointer">Mut, move, and views</a>
+        <a class="drawer__lesson" href="clones-clone-ladder.html" data-filter-item data-keywords="ownership borrowing memory lifetime clone copy deep-copy to_owned to_vec rc">Clones and the clone ladder</a>
+        <a class="drawer__lesson" href="linear-types-box-shared.html" data-filter-item data-keywords="ownership borrowing memory lifetime linear affine box heap smart-pointer rc arc shared">Linear types, Box, and Shared</a>
+        <a class="drawer__lesson" href="bytes-buffers-utf8.html" data-filter-item data-keywords="ownership borrowing memory lifetime bytes buffer binary io u8 utf8">Bytes, buffers, and UTF-8</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Effects and errors</span>
-        <a class="drawer__lesson" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
-        <a class="drawer__lesson" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
-        <a class="drawer__lesson" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
-        <a class="drawer__lesson" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
-        <a class="drawer__lesson" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+        <a class="drawer__lesson" href="services-needs-fails-provide.html" data-filter-item data-keywords="effects errors exceptions result services algebraic-effects di dependency-injection capabilities needs fails provide">Services: needs, fails, and provide</a>
+        <a class="drawer__lesson" href="error-handling.html" data-filter-item data-keywords="effects errors exceptions result services try catch throw exception propagate question-mark fails">Error handling with ?, ??, catch, and try</a>
+        <a class="drawer__lesson" href="cleanup-defer-errdefer-budgets.html" data-filter-item data-keywords="effects errors exceptions result services defer errdefer finally raii resource allocation budget memory">Cleanup: defer, errdefer, and budgets</a>
+        <a class="drawer__lesson" href="main-args-env-exit-codes.html" data-filter-item data-keywords="effects errors exceptions result services cli argv args env environment stdin stdout stderr exit host">Main, arguments, environment, and exit codes</a>
+        <a class="drawer__lesson" href="diagnostics-traps-gotchas.html" data-filter-item data-keywords="effects errors exceptions result services compiler warnings panic trap debug pitfall">Diagnostics, traps, and gotchas</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Testing and verification</span>
-        <a class="drawer__lesson" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
-        <a class="drawer__lesson" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
-        <a class="drawer__lesson" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
-        <a class="drawer__lesson" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
-        <a class="drawer__lesson" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+        <a class="drawer__lesson" href="unit-tests-asserts-dbg.html" data-filter-item data-keywords="testing tests verification qa unit-test assert debug dbg filter">Unit tests, asserts, and dbg</a>
+        <a class="drawer__lesson" href="property-tests-shrinking.html" data-filter-item data-keywords="testing tests verification qa fuzz quickcheck property-based random tape shrink">Property-based tests and shrinking</a>
+        <a class="drawer__lesson" href="deterministic-tests-services.html" data-filter-item data-keywords="testing tests verification qa mock stub fake memfs clock random deterministic">Deterministic tests with services and MemFs</a>
+        <a class="drawer__lesson" href="model-checking-verify.html" data-filter-item data-keywords="testing tests verification qa formal-verification verify tla invariant mutex">Model checking with verify</a>
+        <a class="drawer__lesson" href="incremental-builds-test-selection.html" data-filter-item data-keywords="testing tests verification qa cache fast build incremental">Incremental builds and test selection</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Concurrency</span>
-        <a class="drawer__lesson" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
-        <a class="drawer__lesson" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
-        <a class="drawer__lesson" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
-        <a class="drawer__lesson" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+        <a class="drawer__lesson" href="tasks-structured-scopes.html" data-filter-item data-keywords="async concurrency parallel threads tasks await spawn task structured-concurrency">Tasks and structured scopes</a>
+        <a class="drawer__lesson" href="racing-cancellation-timeouts.html" data-filter-item data-keywords="async concurrency parallel threads tasks race select cancel timeout deadline">Racing, cancellation, and timeouts</a>
+        <a class="drawer__lesson" href="channels-mutex-atomics-shared.html" data-filter-item data-keywords="async concurrency parallel threads tasks channel mpsc lock mutex atomic shared sync">Channels, Mutex, atomics, and Shared</a>
+        <a class="drawer__lesson" href="pools-deterministic-scheduling.html" data-filter-item data-keywords="async concurrency parallel threads tasks thread-pool worker scheduler deterministic">Pools and deterministic scheduling</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Packages and the standard library</span>
-        <a class="drawer__lesson" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
-        <a class="drawer__lesson" href="std-tour.html" data-filter-item>Standard library tour</a>
-        <a class="drawer__lesson" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
-        <a class="drawer__lesson" href="toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+        <a class="drawer__lesson" href="packages-dependencies-workspaces.html" data-filter-item data-keywords="packages dependencies stdlib standard-library pkg cargo npm workspace monorepo manifest lockfile">Packages, dependencies, and workspaces</a>
+        <a class="drawer__lesson" href="std-tour.html" data-filter-item data-keywords="packages dependencies stdlib standard-library json time path url regex compress crypto rand sort iter">Standard library tour</a>
+        <a class="drawer__lesson" href="first-party-packages.html" data-filter-item data-keywords="packages dependencies stdlib standard-library http sql database sqlite ui gui tui terminal logging metrics regex">First-party packages and libraries</a>
+        <a class="drawer__lesson" href="toolchain-versions-upgrades.html" data-filter-item data-keywords="packages dependencies stdlib standard-library version update upgrade migration rewrite">Toolchain versions, updates, and rewrites</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Professional practice</span>
-        <a class="drawer__lesson" href="style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
-        <a class="drawer__lesson" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
-        <a class="drawer__lesson" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
-        <a class="drawer__lesson" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+        <a class="drawer__lesson" href="style-naming-structure.html" data-filter-item data-keywords="production best-practices idioms lint format conventions architecture">Style, naming, and project structure</a>
+        <a class="drawer__lesson" href="performance-bench-profiling.html" data-filter-item data-keywords="production best-practices idioms perf speed optimize benchmark profile simd allocation">Performance: benchmarks, profiling, and SIMD</a>
+        <a class="drawer__lesson" href="ffi-c-abi-libraries.html" data-filter-item data-keywords="production best-practices idioms ffi c abi extern ptr interop native shared-library">FFI, C ABI, and libraries</a>
+        <a class="drawer__lesson" href="wasm-browser-targets.html" data-filter-item data-keywords="production best-practices idioms wasm webassembly browser js javascript web">WebAssembly and browser targets</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Capstones</span>
-        <a class="drawer__lesson" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
-        <a class="drawer__lesson" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
-        <a class="drawer__lesson" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
-        <a class="drawer__lesson" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
-        <a class="drawer__lesson" href="capstone-wasm-browser.html" data-filter-item aria-current="page">Capstone: Run Blood in the browser with WebAssembly</a>
+        <a class="drawer__lesson" href="capstone-cli.html" data-filter-item data-keywords="project capstone tutorial build cli command-line terminal args json file io">Capstone: Build a command-line app</a>
+        <a class="drawer__lesson" href="capstone-json-api.html" data-filter-item data-keywords="project capstone tutorial build http api rest server backend web json sql">Capstone: Build a JSON API and web service</a>
+        <a class="drawer__lesson" href="capstone-web-framework.html" data-filter-item data-keywords="project capstone tutorial build http web framework router middleware server">Capstone: Build a web framework on http primitives</a>
+        <a class="drawer__lesson" href="capstone-native-ui.html" data-filter-item data-keywords="project capstone tutorial build gui desktop native ui tui terminal app">Capstone: Build a native UI and terminal app</a>
+        <a class="drawer__lesson" href="capstone-wasm-browser.html" data-filter-item data-keywords="project capstone tutorial build wasm webassembly browser canvas webgl js" aria-current="page">Capstone: Run Blood in the browser with WebAssembly</a>
       </div>
       <div class="drawer__group" data-filter-group>
         <span class="drawer__label">Reference</span>
-        <a class="drawer__lesson" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
-        <a class="drawer__lesson" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
-        <a class="drawer__lesson" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+        <a class="drawer__lesson" href="syntax-quick-reference.html" data-filter-item data-keywords="reference cheatsheet lookup syntax grammar keywords">Syntax quick reference</a>
+        <a class="drawer__lesson" href="std-cheat-sheet.html" data-filter-item data-keywords="reference cheatsheet lookup stdlib api signatures">Standard library cheat sheet</a>
+        <a class="drawer__lesson" href="glossary-upgrade-notes.html" data-filter-item data-keywords="reference cheatsheet lookup glossary terms vocabulary migration pre-alpha">Glossary and upgrade notes</a>
       </div>
-      <p class="drawer__empty" data-filter-empty>No lessons match.</p>
+      <p class="drawer__empty" data-filter-empty role="status" aria-live="polite">No lessons match.</p>
     </nav>
   </div>
 </dialog>
@@ -229,7 +229,7 @@
 <!-- ======================================== -->
 <!-- Start: Lesson Layout                     -->
 <!-- ======================================== -->
-<main id="main">
+<main id="main" tabindex="-1">
   <div class="lesson-layout">
 <!-- Start: Sidebar / Curriculum Tree -->
 <aside class="sidebar" aria-label="Curriculum">
@@ -238,91 +238,91 @@
 <path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span>
-    <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="sidebar-nav">
+    <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" aria-controls="sidebar-nav" data-filter-input data-filter-target="sidebar-nav">
   </div>
   <nav class="sidebar__nav" id="sidebar-nav" aria-label="Curriculum lessons">
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Start here</span>
-        <a class="sidebar__link" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
-        <a class="sidebar__link" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
-        <a class="sidebar__link" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+        <a class="sidebar__link" href="install-blood.html" data-filter-item data-keywords="setup getting-started install cli toolchain download curl path hello-world">Install Blood and run your first program</a>
+        <a class="sidebar__link" href="tour-the-toolchain.html" data-filter-item data-keywords="setup getting-started install cli toolchain commands blood new check test run build lint bench profile pkg">Tour the toolchain</a>
+        <a class="sidebar__link" href="blood-project-layout.html" data-filter-item data-keywords="setup getting-started install cli toolchain package.blood manifest directory structure layout">Understand a Blood project</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Language core</span>
-        <a class="sidebar__link" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
-        <a class="sidebar__link" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
-        <a class="sidebar__link" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
-        <a class="sidebar__link" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
-        <a class="sidebar__link" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
-        <a class="sidebar__link" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
-        <a class="sidebar__link" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
-        <a class="sidebar__link" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
-        <a class="sidebar__link" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
-        <a class="sidebar__link" href="text-unicode.html" data-filter-item>Text and Unicode</a>
-        <a class="sidebar__link" href="generics-traits.html" data-filter-item>Generics and traits</a>
-        <a class="sidebar__link" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
-        <a class="sidebar__link" href="refinement-types.html" data-filter-item>Refinement types</a>
+        <a class="sidebar__link" href="files-namespaces-visibility.html" data-filter-item data-keywords="syntax basics fundamentals types modules imports exports pub priv privacy scope">Files, namespaces, and visibility</a>
+        <a class="sidebar__link" href="values-types-variables.html" data-filter-item data-keywords="syntax basics fundamentals types primitives int float bool char tuple array slice let mut cast conversion">Values, types, and variables</a>
+        <a class="sidebar__link" href="operators-strings-formatting.html" data-filter-item data-keywords="syntax basics fundamentals types math arithmetic interpolation template format concat">Operators, strings, and formatting</a>
+        <a class="sidebar__link" href="control-flow.html" data-filter-item data-keywords="syntax basics fundamentals types if else match switch loops for while break continue">Control flow: if, match, and loops</a>
+        <a class="sidebar__link" href="functions-methods-closures.html" data-filter-item data-keywords="syntax basics fundamentals types fn lambda callback anonymous closure pointer">Functions, methods, and closures</a>
+        <a class="sidebar__link" href="structs-defaults-update.html" data-filter-item data-keywords="syntax basics fundamentals types record class object struct field method">Structs, defaults, and update syntax</a>
+        <a class="sidebar__link" href="enums-pattern-matching.html" data-filter-item data-keywords="syntax basics fundamentals types enum variant sum-type union tagged pattern match">Enums and pattern matching</a>
+        <a class="sidebar__link" href="option-result.html" data-filter-item data-keywords="syntax basics fundamentals types null none some ok err error-handling unwrap">Option, Result, and fallible values</a>
+        <a class="sidebar__link" href="collections.html" data-filter-item data-keywords="syntax basics fundamentals types vec vector list map hashmap dict dictionary set orderedmap array slice sort">Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="sidebar__link" href="text-unicode.html" data-filter-item data-keywords="syntax basics fundamentals types string str utf8 utf-8 char rune split join trim parse">Text and Unicode</a>
+        <a class="sidebar__link" href="generics-traits.html" data-filter-item data-keywords="syntax basics fundamentals types generics polymorphism interface trait typeclass bounds">Generics and traits</a>
+        <a class="sidebar__link" href="derives.html" data-filter-item data-keywords="syntax basics fundamentals types macro derive codegen json copy eq show serialization">Derives and compile-time code generation</a>
+        <a class="sidebar__link" href="refinement-types.html" data-filter-item data-keywords="syntax basics fundamentals types validation invariant constraint where dependent">Refinement types</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Ownership and memory</span>
-        <a class="sidebar__link" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
-        <a class="sidebar__link" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
-        <a class="sidebar__link" href="clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
-        <a class="sidebar__link" href="linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
-        <a class="sidebar__link" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+        <a class="sidebar__link" href="ownership-borrowing.html" data-filter-item data-keywords="ownership borrowing memory lifetime borrow move">Ownership and borrowing</a>
+        <a class="sidebar__link" href="mut-move-views.html" data-filter-item data-keywords="ownership borrowing memory lifetime mut mutable move view reference pointer">Mut, move, and views</a>
+        <a class="sidebar__link" href="clones-clone-ladder.html" data-filter-item data-keywords="ownership borrowing memory lifetime clone copy deep-copy to_owned to_vec rc">Clones and the clone ladder</a>
+        <a class="sidebar__link" href="linear-types-box-shared.html" data-filter-item data-keywords="ownership borrowing memory lifetime linear affine box heap smart-pointer rc arc shared">Linear types, Box, and Shared</a>
+        <a class="sidebar__link" href="bytes-buffers-utf8.html" data-filter-item data-keywords="ownership borrowing memory lifetime bytes buffer binary io u8 utf8">Bytes, buffers, and UTF-8</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Effects and errors</span>
-        <a class="sidebar__link" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
-        <a class="sidebar__link" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
-        <a class="sidebar__link" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
-        <a class="sidebar__link" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
-        <a class="sidebar__link" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+        <a class="sidebar__link" href="services-needs-fails-provide.html" data-filter-item data-keywords="effects errors exceptions result services algebraic-effects di dependency-injection capabilities needs fails provide">Services: needs, fails, and provide</a>
+        <a class="sidebar__link" href="error-handling.html" data-filter-item data-keywords="effects errors exceptions result services try catch throw exception propagate question-mark fails">Error handling with ?, ??, catch, and try</a>
+        <a class="sidebar__link" href="cleanup-defer-errdefer-budgets.html" data-filter-item data-keywords="effects errors exceptions result services defer errdefer finally raii resource allocation budget memory">Cleanup: defer, errdefer, and budgets</a>
+        <a class="sidebar__link" href="main-args-env-exit-codes.html" data-filter-item data-keywords="effects errors exceptions result services cli argv args env environment stdin stdout stderr exit host">Main, arguments, environment, and exit codes</a>
+        <a class="sidebar__link" href="diagnostics-traps-gotchas.html" data-filter-item data-keywords="effects errors exceptions result services compiler warnings panic trap debug pitfall">Diagnostics, traps, and gotchas</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Testing and verification</span>
-        <a class="sidebar__link" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
-        <a class="sidebar__link" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
-        <a class="sidebar__link" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
-        <a class="sidebar__link" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
-        <a class="sidebar__link" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+        <a class="sidebar__link" href="unit-tests-asserts-dbg.html" data-filter-item data-keywords="testing tests verification qa unit-test assert debug dbg filter">Unit tests, asserts, and dbg</a>
+        <a class="sidebar__link" href="property-tests-shrinking.html" data-filter-item data-keywords="testing tests verification qa fuzz quickcheck property-based random tape shrink">Property-based tests and shrinking</a>
+        <a class="sidebar__link" href="deterministic-tests-services.html" data-filter-item data-keywords="testing tests verification qa mock stub fake memfs clock random deterministic">Deterministic tests with services and MemFs</a>
+        <a class="sidebar__link" href="model-checking-verify.html" data-filter-item data-keywords="testing tests verification qa formal-verification verify tla invariant mutex">Model checking with verify</a>
+        <a class="sidebar__link" href="incremental-builds-test-selection.html" data-filter-item data-keywords="testing tests verification qa cache fast build incremental">Incremental builds and test selection</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Concurrency</span>
-        <a class="sidebar__link" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
-        <a class="sidebar__link" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
-        <a class="sidebar__link" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
-        <a class="sidebar__link" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+        <a class="sidebar__link" href="tasks-structured-scopes.html" data-filter-item data-keywords="async concurrency parallel threads tasks await spawn task structured-concurrency">Tasks and structured scopes</a>
+        <a class="sidebar__link" href="racing-cancellation-timeouts.html" data-filter-item data-keywords="async concurrency parallel threads tasks race select cancel timeout deadline">Racing, cancellation, and timeouts</a>
+        <a class="sidebar__link" href="channels-mutex-atomics-shared.html" data-filter-item data-keywords="async concurrency parallel threads tasks channel mpsc lock mutex atomic shared sync">Channels, Mutex, atomics, and Shared</a>
+        <a class="sidebar__link" href="pools-deterministic-scheduling.html" data-filter-item data-keywords="async concurrency parallel threads tasks thread-pool worker scheduler deterministic">Pools and deterministic scheduling</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Packages and the standard library</span>
-        <a class="sidebar__link" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
-        <a class="sidebar__link" href="std-tour.html" data-filter-item>Standard library tour</a>
-        <a class="sidebar__link" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
-        <a class="sidebar__link" href="toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+        <a class="sidebar__link" href="packages-dependencies-workspaces.html" data-filter-item data-keywords="packages dependencies stdlib standard-library pkg cargo npm workspace monorepo manifest lockfile">Packages, dependencies, and workspaces</a>
+        <a class="sidebar__link" href="std-tour.html" data-filter-item data-keywords="packages dependencies stdlib standard-library json time path url regex compress crypto rand sort iter">Standard library tour</a>
+        <a class="sidebar__link" href="first-party-packages.html" data-filter-item data-keywords="packages dependencies stdlib standard-library http sql database sqlite ui gui tui terminal logging metrics regex">First-party packages and libraries</a>
+        <a class="sidebar__link" href="toolchain-versions-upgrades.html" data-filter-item data-keywords="packages dependencies stdlib standard-library version update upgrade migration rewrite">Toolchain versions, updates, and rewrites</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Professional practice</span>
-        <a class="sidebar__link" href="style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
-        <a class="sidebar__link" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
-        <a class="sidebar__link" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
-        <a class="sidebar__link" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+        <a class="sidebar__link" href="style-naming-structure.html" data-filter-item data-keywords="production best-practices idioms lint format conventions architecture">Style, naming, and project structure</a>
+        <a class="sidebar__link" href="performance-bench-profiling.html" data-filter-item data-keywords="production best-practices idioms perf speed optimize benchmark profile simd allocation">Performance: benchmarks, profiling, and SIMD</a>
+        <a class="sidebar__link" href="ffi-c-abi-libraries.html" data-filter-item data-keywords="production best-practices idioms ffi c abi extern ptr interop native shared-library">FFI, C ABI, and libraries</a>
+        <a class="sidebar__link" href="wasm-browser-targets.html" data-filter-item data-keywords="production best-practices idioms wasm webassembly browser js javascript web">WebAssembly and browser targets</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Capstones</span>
-        <a class="sidebar__link" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
-        <a class="sidebar__link" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
-        <a class="sidebar__link" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
-        <a class="sidebar__link" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
-        <a class="sidebar__link" href="capstone-wasm-browser.html" data-filter-item aria-current="page">Capstone: Run Blood in the browser with WebAssembly</a>
+        <a class="sidebar__link" href="capstone-cli.html" data-filter-item data-keywords="project capstone tutorial build cli command-line terminal args json file io">Capstone: Build a command-line app</a>
+        <a class="sidebar__link" href="capstone-json-api.html" data-filter-item data-keywords="project capstone tutorial build http api rest server backend web json sql">Capstone: Build a JSON API and web service</a>
+        <a class="sidebar__link" href="capstone-web-framework.html" data-filter-item data-keywords="project capstone tutorial build http web framework router middleware server">Capstone: Build a web framework on http primitives</a>
+        <a class="sidebar__link" href="capstone-native-ui.html" data-filter-item data-keywords="project capstone tutorial build gui desktop native ui tui terminal app">Capstone: Build a native UI and terminal app</a>
+        <a class="sidebar__link" href="capstone-wasm-browser.html" data-filter-item data-keywords="project capstone tutorial build wasm webassembly browser canvas webgl js" aria-current="page">Capstone: Run Blood in the browser with WebAssembly</a>
       </div>
       <div class="sidebar__group" data-filter-group>
         <span class="sidebar__label">Reference</span>
-        <a class="sidebar__link" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
-        <a class="sidebar__link" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
-        <a class="sidebar__link" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+        <a class="sidebar__link" href="syntax-quick-reference.html" data-filter-item data-keywords="reference cheatsheet lookup syntax grammar keywords">Syntax quick reference</a>
+        <a class="sidebar__link" href="std-cheat-sheet.html" data-filter-item data-keywords="reference cheatsheet lookup stdlib api signatures">Standard library cheat sheet</a>
+        <a class="sidebar__link" href="glossary-upgrade-notes.html" data-filter-item data-keywords="reference cheatsheet lookup glossary terms vocabulary migration pre-alpha">Glossary and upgrade notes</a>
       </div>
-      <p class="sidebar__empty" data-filter-empty>No lessons match.</p>
+      <p class="sidebar__empty" data-filter-empty role="status" aria-live="polite">No lessons match.</p>
   </nav>
 </aside>
 <!-- End: Sidebar / Curriculum Tree -->
@@ -331,11 +331,13 @@
     <article class="article">
       <!-- Start: Lesson Header -->
       <header class="article__header">
-        <div class="article__crumb">
-          <a href="../index.html#capstones">Capstones</a>
-          <span aria-hidden="true">/</span>
-          <span>Lesson</span>
-        </div>
+        <nav class="article__crumb" aria-label="Breadcrumb">
+          <ol class="article__crumb-list">
+            <li><a href="../index.html#curriculum">Curriculum</a></li>
+            <li><span>Capstones</span></li>
+            <li aria-current="page">Lesson 48 of 51</li>
+          </ol>
+        </nav>
         <h1 class="article__title">Capstone: Run Blood in the browser with WebAssembly</h1>
         <p class="article__lead">Compile a Blood module to WebAssembly and drive a canvas visualization from the browser.</p>
         <div class="article__meta">
@@ -355,7 +357,7 @@
       <div class="article__body">
 <p>Compile a Blood module to freestanding WebAssembly and drive a canvas animation from plain JavaScript with zero host imports and no bundler.</p>
 <h2 id="1-choose-a-webassembly-target">1. Choose a WebAssembly target</h2>
-<div class="table"><div class="table__scroll"><table class="table__el">
+<div class="table"><div class="table__scroll" tabindex="0" role="region" aria-label="Scrollable table"><table class="table__el">
 <thead>
 <tr>
 <th scope="col">Short name</th>
@@ -384,26 +386,26 @@
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: Terminal"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> new</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> particles</span></span>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: Terminal"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> new</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> particles</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">cd</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> particles</span></span></code></pre></div>
 </div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">package.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: package.blood"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Package</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: package.blood"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Package</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "particles"</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    src</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "src"</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    entry</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "particles.root"</span></span>
@@ -414,14 +416,14 @@
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/main.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: src/main.blood"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> particles</span></span>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: src/main.blood"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> particles</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">const </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">STRIDE</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 4u64</span></span>
 <span class="line"></span>
@@ -469,14 +471,14 @@
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">src/main.blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: src/main.blood"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_reset"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: src/main.blood"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_reset"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_reset</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">],</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> seed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> reset_inner</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> seed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_step"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
@@ -503,14 +505,14 @@
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: Terminal"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> &#x26;&#x26;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: Terminal"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> &#x26;&#x26;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> build</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> particles.root</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -o</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --emit</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> cdylib</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --target</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> wasm32-unknown-unknown</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --opt</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> z</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">wc</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span></span>
 <span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">gzip</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -9</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist/particles.wasm</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> |</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> wc</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -c</span></span></code></pre></div>
@@ -530,14 +532,14 @@
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">dist/index.html <span class="code-block__lang">html</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: dist/index.html"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki"><code>&lt;!DOCTYPE html&gt;
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: dist/index.html"><pre class="shiki"><code>&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;
 &lt;head&gt;
   &lt;meta charset=&quot;utf-8&quot;&gt;
@@ -556,14 +558,14 @@
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">dist/app.js <span class="code-block__lang">javascript</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: dist/app.js"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki"><code>const COUNT = 600, STRIDE = 4, LEN = COUNT * STRIDE, BYTES = LEN * 4;
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: dist/app.js"><pre class="shiki"><code>const COUNT = 600, STRIDE = 4, LEN = COUNT * STRIDE, BYTES = LEN * 4;
 const canvas = document.getElementById(&quot;stage&quot;);
 const ctx = canvas.getContext(&quot;2d&quot;);
 
@@ -582,14 +584,14 @@ ex.particle_reset(ptr, LEN, 7);</code></pre></div>
 <div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">dist/app.js <span class="code-block__lang">javascript</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: dist/app.js"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki"><code>let view = new Float32Array(ex.memory.buffer, ptr, LEN);
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: dist/app.js"><pre class="shiki"><code>let view = new Float32Array(ex.memory.buffer, ptr, LEN);
 const particles = () =&gt; (view.buffer === ex.memory.buffer ? view : (view = new Float32Array(ex.memory.buffer, ptr, LEN)));
 
 let last = performance.now();
@@ -613,14 +615,14 @@ requestAnimationFrame(frame);</code></pre></div>
 </div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: Terminal"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">python3</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -m</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> http.server</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 8000</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --directory</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist</span></span></code></pre></div>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: Terminal"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">python3</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> -m</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> http.server</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 8000</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --directory</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> dist</span></span></code></pre></div>
 </div><h2 id="6-debugging-and-hardening">6. Debugging and hardening</h2>
 <ul>
 <li><code>dbg(expr)</code> is silent on Wasm and release builds; return values or write them to shared memory instead.</li>
@@ -656,14 +658,14 @@ requestAnimationFrame(frame);</code></pre></div>
   <div class="exercise__answer"><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">Blood</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: Blood"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_energy"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: Blood"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@export</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"particle_energy"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> particle_energy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">])</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> f32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> state</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">len </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">/</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> STRIDE</span></span>
 <span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> f32</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0</span></span>
@@ -675,18 +677,18 @@ requestAnimationFrame(frame);</code></pre></div>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
 <span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    total</span></span>
 <span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
-<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">// In root: let _ = particle_energy(buf)</span></span></code></pre></div>
+<span class="line"><span style="--shiki-light:#62625C;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">// In root: let _ = particle_energy(buf)</span></span></code></pre></div>
 </div><div class="code-block">
   <div class="code-block__bar">
     <span class="code-block__title">JAVASCRIPT</span>
-    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code: JAVASCRIPT"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
 <path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
 </svg></span></button>
   </div>
-  <div class="code-block__pre"><pre class="shiki"><code>document.getElementById(&quot;energy&quot;).textContent = ex.particle_energy(ptr, LEN).toFixed(3);</code></pre></div>
+  <div class="code-block__pre" tabindex="0" role="region" aria-label="Code: JAVASCRIPT"><pre class="shiki"><code>document.getElementById(&quot;energy&quot;).textContent = ex.particle_energy(ptr, LEN).toFixed(3);</code></pre></div>
 </div></div>
 </details>
 
@@ -742,11 +744,11 @@ requestAnimationFrame(frame);</code></pre></div>
 <!-- ======================================== -->
 <!-- Start: Footer                            -->
 <!-- ======================================== -->
-<footer class="footer" role="contentinfo">
+<footer class="footer">
   <div class="container">
     <div class="footer__inner">
       <div class="footer__brand">
-        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <a class="footer__name" href="../index.html" aria-label="Blood Handbook home"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</a>
         <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
       </div>
       <div class="footer__col">
