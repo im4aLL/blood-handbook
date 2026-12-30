@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js-enabled");
+      try {
+        var theme = localStorage.getItem("blood-theme");
+        if (theme === "light" || theme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Linear types, Box, and Shared - Blood Handbook</title>
+  <meta name="description" content="Linear types that must be consumed once, Box for recursion, Shared and Channel reference counting, and linear Vec operations.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<!-- ======================================== -->
+<!-- Start: Skip Link                         -->
+<!-- ======================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
+<!-- End: Skip Link                           -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Header / Navigation               -->
+<!-- ======================================== -->
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Blood Handbook home">
+      <span class="nav__mark" aria-hidden="true">B/</span>
+      <span class="nav__name">Blood Handbook</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="../index.html">Start here</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="../index.html#capstones" data-section-link>Capstones</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle__icon theme-toggle__icon--sun"><svg class="icon icon--sun-light" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+        <span class="theme-toggle__icon theme-toggle__icon--moon"><svg class="icon icon--half-moon" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 11.5066C3 16.7497 7.25034 21 12.4934 21C16.2209 21 19.4466 18.8518 21 15.7259C12.4934 15.7259 8.27411 11.5066 8.27411 3C5.14821 4.55344 3 7.77915 3 11.5066Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      </button>
+      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="Open curriculum menu"><svg class="icon icon--menu" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 5H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 12H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 19H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<!-- End: Header / Navigation                 -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Mobile Drawer                     -->
+<!-- ======================================== -->
+<dialog class="drawer" id="site-drawer" aria-label="Site menu">
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <span class="drawer__title"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+      <button class="button button--icon-square drawer__close" type="button" data-drawer-close aria-label="Close menu"><svg class="icon icon--xmark" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+    <nav class="drawer__links" aria-label="Primary mobile">
+      <a class="drawer__link" href="../index.html">Start here</a>
+      <a class="drawer__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <a class="drawer__link" href="../index.html#capstones" data-section-link>Capstones</a>
+      <a class="drawer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="drawer__filter">
+      <span class="drawer__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="drawer-nav">
+    </div>
+    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum lessons">
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Start here</span>
+        <a class="drawer__lesson" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="drawer__lesson" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="drawer__lesson" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Language core</span>
+        <a class="drawer__lesson" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="drawer__lesson" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="drawer__lesson" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="drawer__lesson" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="drawer__lesson" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="drawer__lesson" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="drawer__lesson" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="drawer__lesson" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="drawer__lesson" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="drawer__lesson" href="text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="drawer__lesson" href="generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="drawer__lesson" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="drawer__lesson" href="refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Ownership and memory</span>
+        <a class="drawer__lesson" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="drawer__lesson" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="drawer__lesson" href="clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
+        <a class="drawer__lesson" href="linear-types-box-shared.html" data-filter-item aria-current="page">Linear types, Box, and Shared</a>
+        <a class="drawer__lesson" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Effects and errors</span>
+        <a class="drawer__lesson" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="drawer__lesson" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="drawer__lesson" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="drawer__lesson" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="drawer__lesson" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Testing and verification</span>
+        <a class="drawer__lesson" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="drawer__lesson" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="drawer__lesson" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="drawer__lesson" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="drawer__lesson" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Concurrency</span>
+        <a class="drawer__lesson" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="drawer__lesson" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="drawer__lesson" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="drawer__lesson" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Packages and the standard library</span>
+        <a class="drawer__lesson" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="drawer__lesson" href="std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="drawer__lesson" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="drawer__lesson" href="toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Professional practice</span>
+        <a class="drawer__lesson" href="style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
+        <a class="drawer__lesson" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="drawer__lesson" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="drawer__lesson" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Capstones</span>
+        <a class="drawer__lesson" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="drawer__lesson" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="drawer__lesson" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="drawer__lesson" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="drawer__lesson" href="capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Reference</span>
+        <a class="drawer__lesson" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="drawer__lesson" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="drawer__lesson" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="drawer__empty" data-filter-empty>No lessons match.</p>
+    </nav>
+  </div>
+</dialog>
+<!-- End: Mobile Drawer                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Lesson Layout                     -->
+<!-- ======================================== -->
+<main id="main">
+  <div class="lesson-layout">
+<!-- Start: Sidebar / Curriculum Tree -->
+<aside class="sidebar" aria-label="Curriculum">
+  <div class="sidebar__filter">
+    <span class="sidebar__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+    <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="sidebar-nav">
+  </div>
+  <nav class="sidebar__nav" id="sidebar-nav" aria-label="Curriculum lessons">
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Start here</span>
+        <a class="sidebar__link" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="sidebar__link" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="sidebar__link" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Language core</span>
+        <a class="sidebar__link" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="sidebar__link" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="sidebar__link" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="sidebar__link" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="sidebar__link" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="sidebar__link" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="sidebar__link" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="sidebar__link" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="sidebar__link" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="sidebar__link" href="text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="sidebar__link" href="generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="sidebar__link" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="sidebar__link" href="refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Ownership and memory</span>
+        <a class="sidebar__link" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="sidebar__link" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="sidebar__link" href="clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
+        <a class="sidebar__link" href="linear-types-box-shared.html" data-filter-item aria-current="page">Linear types, Box, and Shared</a>
+        <a class="sidebar__link" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Effects and errors</span>
+        <a class="sidebar__link" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="sidebar__link" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="sidebar__link" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="sidebar__link" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="sidebar__link" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Testing and verification</span>
+        <a class="sidebar__link" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="sidebar__link" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="sidebar__link" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="sidebar__link" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="sidebar__link" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Concurrency</span>
+        <a class="sidebar__link" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="sidebar__link" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="sidebar__link" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="sidebar__link" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Packages and the standard library</span>
+        <a class="sidebar__link" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="sidebar__link" href="std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="sidebar__link" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="sidebar__link" href="toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Professional practice</span>
+        <a class="sidebar__link" href="style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
+        <a class="sidebar__link" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="sidebar__link" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="sidebar__link" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Capstones</span>
+        <a class="sidebar__link" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="sidebar__link" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="sidebar__link" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="sidebar__link" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="sidebar__link" href="capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Reference</span>
+        <a class="sidebar__link" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="sidebar__link" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="sidebar__link" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="sidebar__empty" data-filter-empty>No lessons match.</p>
+  </nav>
+</aside>
+<!-- End: Sidebar / Curriculum Tree -->
+
+    <!-- Start: Lesson Article -->
+    <article class="article">
+      <!-- Start: Lesson Header -->
+      <header class="article__header">
+        <div class="article__crumb">
+          <a href="../index.html#part-ownership-memory">Ownership and memory</a>
+          <span aria-hidden="true">/</span>
+          <span>Lesson</span>
+        </div>
+        <h1 class="article__title">Linear types, Box, and Shared</h1>
+        <p class="article__lead">Linear types that must be consumed once, Box for recursion, Shared and Channel reference counting, and linear Vec operations.</p>
+        <div class="article__meta">
+          <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> About 12 min read</span>
+          <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Blood v0.0.27</span>
+        </div>
+      </header>
+      <!-- End: Lesson Header -->
+
+      <!-- Start: Lesson Body -->
+      <div class="article__body">
+<p>Most Blood types are affine: the scope drops them automatically at the end of their life. A <code>linear</code> type is different. It must be consumed exactly once, by an explicit call that takes it, so a file descriptor, a lock, a task handle, or a reference-counted handle cannot leak silently. <code>Box&lt;T&gt;</code> gives one recursive value a stable 8-byte address, and <code>Shared&lt;T&gt;</code>, <code>Channel&lt;T&gt;</code>, and <code>Sink&lt;T&gt;</code> are linear handles over atomic reference counts for values that must cross scopes or tasks.</p>
+<p>This lesson covers how consumption works, what <code>Discard</code> and <code>?Discard</code> mean in generic code, the linear <code>Vec</code> verbs, <code>Box</code> for recursion and unique ownership, the <code>Shared</code> and <code>Mutex</code> APIs, and how to choose between plain ownership and shared handles.</p>
+<h2 id="linear-values-are-consumed-exactly-once">Linear values are consumed exactly once</h2>
+<p>Declare a linear type with <code>linear</code> on the definition: <code>linear struct Token { id: u64 }</code> or <code>linear enum Mode { ... }</code>. A linear type:</p>
+<ul>
+<li>has no <code>Copy</code> and is not <code>Clone</code>;</li>
+<li>cannot be dropped by a scope: leaving one unused at function exit is <code>linear_not_consumed</code>, and copying one is <code>linear_copy</code>;</li>
+<li>must be consumed by a function that takes it with <code>move</code>, by destructuring it in its home namespace, or by returning it to the caller.</li>
+</ul>
+<p>Construction and destructuring of a <code>linear struct</code> or <code>linear enum</code> are sealed to its home package and exact stored namespace. Code elsewhere cannot build <code>Token { id }</code> or destructure <code>let Token { id } = ...</code> even when the fields are <code>pub</code>; it gets <code>privacy_violation</code> and must call a public constructor or consuming operation instead. That keeps every linear value flowing through the owner's API.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/token.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> linear</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">id</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    id</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "consume a linear value once"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">7</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 7</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>This test would fail to compile:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "linear values cannot be dropped"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">   // linear_not_consumed: t is never consumed</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p><code>close</code> takes <code>move t: Token</code>; calling it with an existing local writes <code>close(move t)</code>. Omitting <code>move</code> on the local gives <code>convention_mismatch</code> (&quot;the callee keeps this argument: write <code>move</code> on it, or <code>.clone()</code> it&quot;), and <code>Token</code> has no <code>.clone()</code>. <code>let _ = open(1)</code> also leaves the token unconsumed, and a pattern that skips a linear field with <code>..</code> reports <code>linear_not_consumed</code>.</p>
+<p>Linear values compose through wrappers, so <code>Option&lt;linear T&gt;</code> needs a little care. <code>if x is .Some(v)</code> borrows the local <code>x</code> unless you write <code>if move x is .Some(v)</code>, and <code>let .Some(v) = x else { return }</code> consumes an owned local or a fresh temporary. A nested linear payload such as <code>Option&lt;Option&lt;Fd&gt;&gt;</code> needs <code>match move x</code> to consume both layers. In <code>defer</code> and <code>errdefer</code>, a cleanup that consumes a linear value works on structured exits: <code>defer close(move t)</code> runs when the scope leaves, normal or failing, while <code>errdefer close(move t)</code> runs only on a failing exit, so a value consumed only by <code>errdefer</code> still needs a normal-exit consumption. Structuring cleanup with <code>defer</code> is the normal way to release linear handles.</p>
+<h2 id="discard-discard-and-linear-vectors">Discard, ?Discard, and linear vectors</h2>
+<p><code>std.Discard</code> is the structural permission for a scope to drop a value. Every type satisfies <code>Discard</code> except a <code>linear</code> type and any type that holds one. You never implement <code>Discard</code>; it is decided from the type's parts.</p>
+<p>Generic bounds decide whether a function may accept a linear argument:</p>
+<ul>
+<li>On <code>fn</code>, <code>trait</code>, and <code>impl</code> headers, plain <code>&lt;T&gt;</code> carries an implicit <code>Discard</code> bound. Passing a linear type to <code>fn f&lt;T&gt;(x: T)</code> fails with <code>type_argument</code>.</li>
+<li><code>&lt;T: ?Discard&gt;</code> relaxes the bound so linear values are accepted, and the body must then consume or return each <code>T</code>. Write <code>fn pass&lt;T: ?Discard&gt;(move x: T) -&gt; T { x }</code> to relay a possibly linear value; dropping it inside the body is <code>linear_not_consumed</code>.</li>
+<li>On <code>struct</code>, <code>enum</code>, and <code>type</code> headers, plain <code>&lt;T&gt;</code> imposes no <code>Discard</code> bound and allows linear arguments, <code>&lt;T: Discard&gt;</code> opts into the bound, and <code>?Discard</code> is rejected there (<code>type_argument</code>). Never pair <code>?Discard</code> with <code>Discard</code>, <code>Clone</code>, or <code>Copy</code>.</li>
+<li>A failure type in <code>fails { E }</code> must satisfy <code>Discard</code>, or the signature is refused with <code>invalid_error_type</code>.</li>
+</ul>
+<p>The standard containers spell the relaxed bound on the methods that need it. <code>Vec.new_linear&lt;T&gt;()</code> is the named linear-vector constructor, with matching operations:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Call</th>
+<th scope="col">Signature focus</th>
+<th scope="col">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vec.new_linear&lt;T&gt;()</code></td>
+<td><code>T: ?Discard</code></td>
+<td>Empty vector that may hold linear items. <code>Vec.new&lt;T&gt;()</code> accepts them too.</td>
+</tr>
+<tr>
+<td><code>v.len_linear()</code> / <code>v.is_empty_linear()</code></td>
+<td><code>T: ?Discard</code></td>
+<td>Length and emptiness without requiring <code>Discard</code>.</td>
+</tr>
+<tr>
+<td><code>v.push_linear(move x)</code></td>
+<td><code>T: ?Discard</code></td>
+<td>Append a possibly linear item.</td>
+</tr>
+<tr>
+<td><code>v.pop_linear()</code></td>
+<td><code>T: ?Discard</code>, fails <code>NotFound</code></td>
+<td>Remove and return the last item.</td>
+</tr>
+<tr>
+<td><code>v.view_linear()</code></td>
+<td><code>T: ?Discard</code></td>
+<td>Read-only <code>[T]</code> slice of the items.</td>
+</tr>
+<tr>
+<td><code>Vec.into_empty(move v)</code></td>
+<td><code>T: ?Discard</code></td>
+<td>Consume an empty vector and free its buffer, or return <code>.Err(v)</code> with items inside.</td>
+</tr>
+<tr>
+<td><code>Vec.drain_with(move v) { move x =&gt; ... }</code></td>
+<td><code>T: ?Discard</code></td>
+<td>Consume the vector and pass every item by <code>move</code> to the callback.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>Vec.clear</code>, <code>Vec.truncate</code>, <code>Vec.sort</code>, and <code>Vec.retain</code> use plain <code>&lt;T&gt;</code> and therefore require <code>Discard</code>; they cannot drop linear items. To empty a vector of linear values, pop each item in a loop, use <code>Vec.drain_with</code>, or use <code>Vec.into_empty</code> when it is already empty. <code>std.mem.replace</code>, <code>std.mem.take</code>, and <code>std.mem.swap</code> accept <code>?Discard</code> so they also work on linear slots, and <code>Box</code> methods do the same.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/linear_vec.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> linear</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">id</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    id</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "a linear vector consumes every item once"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new_linear</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Token</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    v.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push_linear</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">))</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    v.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push_linear</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">))</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len_linear</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">view_linear</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">drain_with</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Token</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "pop_linear removes one item and leaves a linear vector"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new_linear</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Token</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    v.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push_linear</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">7</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">))</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> discarded</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> first </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">pop_linear</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> catch</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        std.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">NotFound</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ..</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">            Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">drain_with</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Token</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> discarded </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> discarded </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">            return</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">        },</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> first</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 7</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">drain_with</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Token</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> discarded </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> discarded </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> discarded </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p><code>drain_with</code> consumes the vector and hands each item to the callback by <code>move</code>; the callback must consume or return the item, which <code>close(move t)</code> does. <code>pop_linear</code> returns the item or fails with <code>std.NotFound</code>, and the item is consumed with <code>close(move first)</code>. The compiler checks the count on every path, including branches, catch blocks, and loop exits.</p>
+<h2 id="box-for-recursion-and-unique-ownership">Box for recursion and unique ownership</h2>
+<p>A struct cannot contain itself inline (<code>unsupported_type</code>). Break the cycle with storage: <code>Vec&lt;T&gt;</code> for a list of children, or <code>Box&lt;T&gt;</code> for one owned child. <code>Box&lt;T&gt;</code> holds one value on the heap behind a single handle. On 64-bit native targets it is 8 bytes (4 on 32-bit), <code>Option&lt;Box&lt;T&gt;&gt;</code> is the same size through a null niche, and there is no reference count, sharing, or copy-on-write. Moving the box transfers the sole owner; <code>.clone()</code> deep-copies the boxed value into a fresh allocation.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/box_ops.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "box moves and refills one slot"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Box</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Box</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">7</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">view</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 7</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">view_of</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">take</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 7</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_empty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">set</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Box</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">into_inner</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 8</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "views and mutation through a box"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Box</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Box</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> m</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">view_of_mut</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    m</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 55</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">view</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 55</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> copied</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">get</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> copied </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 55</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>The <code>Box</code> operations are small and explicit:</p>
+<ul>
+<li><code>Box.new(move value)</code> allocates one slot and moves <code>value</code> into it.</li>
+<li><code>b.view()</code> returns <code>view T</code> and <code>b.view_of()</code> returns a one-element <code>[T]</code> (or an empty slice after <code>take</code>); <code>b.view_of_mut()</code> gives a mutable one-element slice.</li>
+<li><code>b.get()</code> returns an owned clone of the value (<code>T: std.Clone</code>), leaving the box populated.</li>
+<li><code>b.take()</code> moves the value out, leaving the box empty, and <code>b.set(move value)</code> puts a new value back into that same slot.</li>
+<li><code>b.into_inner()</code> consumes the box and returns the value. For linear payloads the box is always populated; after <code>take</code> on a <code>Discard</code> box, <code>into_inner</code> traps <code>bounds_check</code>.</li>
+</ul>
+<p><code>Box</code> verbs are spelled with <code>?Discard</code>, so a box can hold a linear value. <code>Box.new</code> and <code>Box.into_inner</code> accept <code>?Discard</code> payloads, and <code>Box&lt;LinToken&gt;</code> has the same 8-byte handle as <code>Box&lt;u64&gt;</code>. There is no <code>Clone</code> for a linear payload, so moving the box is the only way to pass it on.</p>
+<p>Recursion is the main reason to reach for <code>Box</code>. Enum recursion through <code>Box</code> avoids the deep-clone trap of <code>match move</code> on an implicitly recursive enum (where extracted owning tails are deep-cloned, turning repeated pops into quadratic work). With an explicit boxed child, <code>match move</code> moves the box handle and <code>.take()</code> moves the child out with no copy:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/expr.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> enum</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Expr</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Num</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">),</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Neg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Box</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Expr</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">),</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Add</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Box</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Expr</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Box</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Expr</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">),</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> eval</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> e</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Expr</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    match</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> e </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Num</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Neg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">inner</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">eval</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">inner.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">take</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()),</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Add</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">a</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> eval</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">a.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">take</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> +</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> eval</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">take</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()),</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "boxed recursion evaluates without cloning tails"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> e </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Expr</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Add</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Box</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Expr</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Num</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)),</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Box</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Expr</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Neg</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Box</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Expr</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Num</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">5</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)))))</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> eval</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> e</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">3</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><div class="callout callout--trap">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Do not reach for Box to fix a linear drop</span>
+    <p><code>Box&lt;T&gt;</code> is unique ownership, not a way to bypass linear rules. Putting a linear value in a <code>Box</code> still requires consuming the value through <code>into_inner()</code>, <code>.take()</code>, or a consuming function; a <code>Box&lt;Fd&gt;</code> left unused at scope exit is still <code>linear_not_consumed</code>. Use <code>Box</code> for recursion and stable one-value ownership, and use consuming functions for release.</p>
+
+  </div>
+</div>
+<h2 id="shared-atomic-reference-counting">Shared: atomic reference counting</h2>
+<p><code>Shared&lt;T&gt;</code> is Blood's explicit opt-in to reference counting. It is a <code>linear</code> handle over a heap block <code>{ count, padding, T }</code>: not <code>Copy</code>, not <code>Discard</code>, and never cloned implicitly. Sharing happens through <code>.share()</code>, and the handle must be released with <code>Shared.release</code>, <code>Shared.release_mutex</code>, or <code>Shared.release_with</code> (or unwrapped with <code>try_unwrap</code> / <code>try_unwrap_mutex</code>). The payload must be <code>std.Portable + std.Shareable</code>; <code>Shared.new&lt;T&gt;</code> also accepts <code>?Discard</code> so linear payloads work when released with <code>release_with</code>.</p>
+<p>The immutable-payload API is:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> base </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">21</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> copy </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> base.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">share</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> base.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">strong_count</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> copy.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">with</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">|</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">|</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">*</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> })</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 42</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">release</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> copy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> got </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> match</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">try_unwrap</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> base</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Ok</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Err</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">back</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">release</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> back</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">);</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> },</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> got </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 21</span></span></code></pre></div>
+</div><p><code>Shared.with(s, f)</code> borrows the payload in place and runs <code>f</code> without copying it; <code>f</code> takes <code>T</code> by view and any attempt to keep a view of <code>T</code> past the call is rejected. <code>try_unwrap(move s)</code> returns <code>.Err(handle)</code> with ownership intact when another handle still exists. <code>Shared.new_atomic&lt;T&gt;(init)</code> wraps an <code>Atomic&lt;T&gt;</code> for a lock-free shared counter, released with <code>Shared.release_atomic</code>.</p>
+<p>Mutable shared state uses the mutex specialization, <code>Shared&lt;Mutex&lt;T&gt;&gt;</code>. <code>Shared.new_mutex(move value)</code> allocates the box with an inline linear mutex; <code>Shared.with_mutex(handle, |mut v| -&gt; R)</code> borrows the handle (<code>view Shared&lt;Mutex&lt;T&gt;&gt;</code>), locks, writes the value back, and unlocks on every exit, forwarding failures. A dot call writes <code>hits.with_mutex { mut n =&gt; ... }</code>. The handle remains yours, so the usual pattern is <code>defer Shared.release_mutex(move hits)</code>.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/shared_counts.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared mutex counts across handles"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hits </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new_mutex</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    defer</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">release_mutex</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hits</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    hits</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">with_mutex </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    hits</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">with_mutex </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hits</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">with_mutex </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> extra </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hits.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">share</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> extra.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">strong_count</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">release_mutex</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> extra</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hits.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">strong_count</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared mutex unwraps when uniquely owned"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hits </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new_mutex</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">4</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    match</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">try_unwrap_mutex</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> hits</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Ok</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">value</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> value </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 4</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Err</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">back</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">release_mutex</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> back</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">),</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p><code>try_with_mutex</code> is the non-blocking variant: it returns <code>.None</code> immediately when the lock is held and otherwise runs the closure under the same write-back and unlock guarantee. <code>try_unwrap_mutex(move s)</code> returns <code>.Ok(value)</code> when the handle is unique and <code>.Err(handle)</code> when other handles remain; it traps if the mutex is locked or poisoned. <code>release_mutex(move s)</code> requires a discardable <code>T</code>; when the payload is linear, use <code>release_mutex_with(move s) { move value =&gt; ... }</code> so the last release disposes of it, or <code>release_with</code> for a non-mutex linear payload.</p>
+<p><code>Shared</code> is linear because sharing must be visible. Every handle has a release point, <code>.share()</code> makes a new owned handle, and a borrowed handle can mint one inside a helper or a <code>fork</code>:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bump</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sh</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sync.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Shared</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sync.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Mutex</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">>></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> own </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sh.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">share</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    defer</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sync.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">release_mutex</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> own</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sync.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Shared</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">with_mutex</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">own</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>A <code>fork { ... }</code> can borrow <code>sh</code> and call <code>bump(sh)</code>; <code>bump</code>'s <code>sh</code> parameter is a read borrow, and <code>sh.share()</code> inside it creates the owned handle that keeps the allocation alive for the duration of the work. <code>defer</code> releases it when the helper returns. This is the pattern to use when work in a structured scope needs shared state. <code>Shared</code> requires <code>needs { std.tasks.Tasks }</code> only through the task code that uses it; plain <code>Shared.new</code>, <code>share</code>, <code>with</code>, and <code>release</code> need no service.</p>
+<h2 id="channels-sink-and-choosing-ownership">Channels, Sink, and choosing ownership</h2>
+<p><code>std.sync.Channel&lt;T&gt;</code> is a linear MPMC FIFO channel that also accepts linear items (<code>T: ?Discard + std.Portable</code>). <code>Channel.new(cap)</code> creates a bounded channel (<code>cap == 0</code> is unbounded); <code>Channel.unbounded&lt;T&gt;()</code> is the named unbounded constructor. The channel, every <code>Sink&lt;T&gt;</code> producer handle, and every <code>Receiver&lt;T&gt;</code> consumer handle own one atomic reference to the same queue block, so moving or releasing a handle never leaves another handle pointing at dead memory.</p>
+<ul>
+<li><code>ch.sink()</code> mints a producer handle; <code>Sink.share(s)</code> mints another producer; <code>Sink.close(s)</code> closes the producing side; <code>Sink.release(move s)</code> drops one handle.</li>
+<li><code>ch.send(move item)</code> waits for room and queues the item, returning <code>.Ok(())</code> or <code>.Err(SendError.Closed { item })</code> when the channel is closed or the calling task is cancelled while waiting; <code>ch.try_send(move item)</code> returns immediately with <code>.Full { item }</code> or <code>.Closed { item }</code> when it cannot queue.</li>
+<li><code>ch.recv()</code> waits for an item and fails <code>ChannelClosed</code> once the channel is empty and closed; <code>ch.try_recv()</code> returns <code>.Ok(item)</code>, <code>.Err(.Empty)</code>, or <code>.Err(.Closed)</code>; <code>ch.recv_timeout(ns)</code> bounds the wait.</li>
+<li><code>ch.with_receiver { rx =&gt; ... }</code> runs a body with a temporary <code>Receiver</code> and releases it afterwards; <code>rx.share()</code> inside the body mints more consumers. <code>Receiver.release(move rx)</code> releases a consumer.</li>
+<li><code>ch.close()</code> closes the channel while keeping the handle (waking waiters); <code>Sink.close(s)</code> closes producers. To finish with the channel, use <code>Channel.release(move ch)</code> for discardable <code>T</code>, or <code>Channel.close_drain(move ch) { move item =&gt; ... }</code> / <code>Channel.into_vec(move ch)</code> when items are linear.</li>
+</ul>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/channel.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "channel passes items and closes cleanly"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sync.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Channel</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">3</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sink </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">sink</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">try_send</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">10</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_ok</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">try_send</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">20</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_ok</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">try_send</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">30</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_ok</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">try_send</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">40</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_err</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> (</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">recv</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ??</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 10</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">send</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">40</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_ok</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    sink.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">send</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">50</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_err</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> (</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">ch.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">recv</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ??</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 20</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sync.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Sink</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">release</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sink</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sync.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Channel</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">release</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ch</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p><code>ch.try_send(10)</code> takes the literal by value; for an existing local write <code>ch.send(move item)</code>. <code>ch.recv() ?? 0</code> turns the <code>ChannelClosed</code> failure into <code>0</code> for the test; in production code, catch <code>ChannelClosed</code> or propagate it. The channel is linear, so the final <code>Channel.release(move ch)</code> is not optional: forgetting it is <code>linear_not_consumed</code>. For a linear item type such as <code>std.os.Fd</code>, <code>Channel.close_drain(move ch) { move fd =&gt; ... }</code> consumes every queued item on the way out.</p>
+<p>Choosing between plain ownership, Box, Shared, and a channel comes down to one question: who keeps the value alive?</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Need</th>
+<th scope="col">Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One owner inside a scope, passed by borrow or moved once</td>
+<td>Plain <code>str</code>, <code>Vec</code>, struct, or <code>Box</code>; no reference counting</td>
+</tr>
+<tr>
+<td>Recursive data</td>
+<td><code>Box&lt;T&gt;</code> for one child, <code>Vec&lt;T&gt;</code> for many; explicit <code>Box</code> plus <code>.take()</code> avoids deep-cloning recursive tails</td>
+</tr>
+<tr>
+<td>A value shared across <code>fork</code> tasks or held in a long-lived service</td>
+<td><code>Shared&lt;T&gt;</code> for immutable payloads, <code>Shared&lt;Mutex&lt;T&gt;&gt;</code> for mutable state, <code>Shared&lt;Atomic&lt;T&gt;&gt;</code> for counters and flags</td>
+</tr>
+<tr>
+<td>Handing items from producers to consumers</td>
+<td><code>Channel&lt;T&gt;</code> plus <code>Sink&lt;T&gt;</code> and <code>Receiver&lt;T&gt;</code> handles</td>
+</tr>
+<tr>
+<td>A resource that must be released at a known point</td>
+<td>A <code>linear</code> wrapper with consuming close or release functions; store it in <code>Box</code> or a linear <code>Vec</code> when it must be owned in a container</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>Shared</code> is the exception, not the default. It adds an atomic count, an allocation, and a release point to remember; plain ownership gives you the same moves and borrows with no atomics and automatic cleanup. Reach for <code>Shared</code> only when a lexical scope is not enough, and prefer <code>Channel</code> when tasks are exchanging items instead of locking shared state. The concurrency part develops <code>scope</code>, <code>fork</code>, and task pools in <a href="tasks-structured-scopes.html">Tasks and structured scopes</a> and <a href="channels-mutex-atomics-shared.html">Channels, Mutex, atomics, and Shared</a>.</p>
+<div class="callout callout--trap">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Forgetting to release a linear handle</span>
+    <p><code>Shared&lt;T&gt;</code>, <code>Channel&lt;T&gt;</code>, <code>Sink&lt;T&gt;</code>, <code>Receiver&lt;T&gt;</code>, <code>std.os.Fd</code>, <code>DirFd</code>, and <code>Task&lt;T, E&gt;</code> are all linear. A scope exit that leaves one unconsumed is <code>linear_not_consumed</code>, and a trap is not a release. Put <code>defer Shared.release_mutex(move handle)</code> (or the matching <code>release</code>, <code>Sink.release</code>, <code>Channel.release</code>) right after you create the handle, so every structured exit releases it exactly once.</p>
+
+  </div>
+</div>
+<div class="exercise">
+  <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
+<path d="M16 4L8 4" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 4.5L9 10.2602C9 10.7376 8.82922 11.1992 8.51851 11.5617L3.48149 17.4383C3.17078 17.8008 3 18.2624 3 18.7398V19C3 20.1046 3.89543 21 5 21L19 21C20.1046 21 21 20.1046 21 19V18.7398C21 18.2624 20.8292 17.8008 20.5185 17.4383L15.4815 11.5617C15.1708 11.1992 15 10.7376 15 10.2602L15 4.5" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 9.01L12.01 8.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Try it</span>
+  <h3 class="exercise__title">Consume a linear token pipeline</h3>
+  <p>Build a function <code>sum_tokens(n: u64) -&gt; u64</code> that creates <code>n</code> linear tokens with ids <code>1..=n</code> using <code>open(id)</code>, stores them in a <code>Vec.new_linear&lt;Token&gt;()</code> with <code>push_linear</code>, then drains the vector with <code>Vec.drain_with</code> and sums what <code>close(move t)</code> returns. Add a test that checks <code>sum_tokens(4) == 10</code>. Explain why <code>Vec.clear()</code> cannot replace <code>drain_with</code> here.</p>
+<details class="exercise__details">
+  <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Show solution</summary>
+  <div class="exercise__answer"><div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> linear</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">id</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Token</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> id </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    id</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> sum_tokens</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new_linear</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Token</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> i </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">..=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        v.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push_linear</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">i</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">))</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">    Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">drain_with</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Token</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> close</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">move</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> t</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    total</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "sums every consumed token"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> sum_tokens</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">4</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 10</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> sum_tokens</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p><code>v.push_linear(open(i))</code> moves a fresh token into the vector; <code>open</code> is a call result, so the <code>move</code> on the argument can be left out at the call. <code>Vec.drain_with</code> consumes the vector and passes each token by <code>move</code> to the closure, which calls <code>close(move t)</code>; every path consumes each token exactly once. <code>Vec.clear()</code> requires <code>T: std.Discard</code> (plain <code>&lt;T&gt;</code>), so it cannot be called on a <code>Vec&lt;Token&gt;</code> and would drop the tokens if it could; use <code>drain_with</code>, <code>pop_linear</code> in a loop, or <code>into_empty</code> for an already empty vector.</p>
+</div>
+</details>
+
+</div>
+<h2 id="what-comes-next">What comes next</h2>
+<p>You now know how linear values are consumed, how <code>?Discard</code> lets generic code and linear vectors hold them, how <code>Box</code> breaks recursion without reference counting, and how <code>Shared</code>, <code>Channel</code>, and <code>Sink</code> add atomic reference counts only when a value must outlive its scope. <a href="bytes-buffers-utf8.html">Bytes, buffers, and UTF-8</a> continues with the byte-buffer side of the memory model, and the concurrency lessons build on <code>Shared</code> and channels in <a href="tasks-structured-scopes.html">Tasks and structured scopes</a> and <a href="channels-mutex-atomics-shared.html">Channels, Mutex, atomics, and Shared</a>.</p>
+
+      </div>
+      <!-- End: Lesson Body -->
+
+      <!-- Start: Lesson Footer -->
+      <footer class="article__footer">
+<!-- Start: Prev / Next Pager -->
+<nav class="pager" aria-label="Lesson navigation">
+    <a class="pager__item pager__item--prev" href="clones-clone-ladder.html">
+      <span class="pager__label"><svg class="icon icon--nav-arrow-left" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M15 6L9 12L15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Previous</span>
+      <span class="pager__title">Clones and the clone ladder</span>
+    </a>
+    <a class="pager__item pager__item--next" href="bytes-buffers-utf8.html">
+      <span class="pager__label">Next <svg class="icon icon--nav-arrow-right" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M9 6L15 12L9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <span class="pager__title">Bytes, buffers, and UTF-8</span>
+    </a>
+</nav>
+<!-- End: Prev / Next Pager -->
+      </footer>
+      <!-- End: Lesson Footer -->
+    </article>
+    <!-- End: Lesson Article -->
+
+<!-- Start: On This Page Rail -->
+<aside class="toc" aria-label="On this page">
+  <span class="toc__label">On this page</span>
+  <ul class="toc__list">
+      <li><a class="toc__link" href="#linear-values-are-consumed-exactly-once">Linear values are consumed exactly once</a></li>
+      <li><a class="toc__link" href="#discard-discard-and-linear-vectors">Discard, ?Discard, and linear vectors</a></li>
+      <li><a class="toc__link" href="#box-for-recursion-and-unique-ownership">Box for recursion and unique ownership</a></li>
+      <li><a class="toc__link" href="#shared-atomic-reference-counting">Shared: atomic reference counting</a></li>
+      <li><a class="toc__link" href="#channels-sink-and-choosing-ownership">Channels, Sink, and choosing ownership</a></li>
+      <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
+  </ul>
+</aside>
+<!-- End: On This Page Rail -->
+  </div>
+</main>
+<!-- End: Lesson Layout                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Footer                            -->
+<!-- ======================================== -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Official</span>
+        <a class="footer__link" href="https://blood-lang.org" target="_blank" rel="noreferrer">blood-lang.org</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub repository</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" target="_blank" rel="noreferrer">Releases</a>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Guide</span>
+        <a class="footer__link" href="../index.html">Start here</a>
+        <a class="footer__link" href="../index.html#curriculum">Curriculum</a>
+        <a class="footer__link" href="../index.html#capstones">Capstones</a>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>Blood Handbook - static pages, no tracking.</span>
+      <span>Blood v0.0.27 reference build.</span>
+    </div>
+  </div>
+</footer>
+<!-- End: Footer                              -->
+<!-- ======================================== -->
+
+</body>
+</html>

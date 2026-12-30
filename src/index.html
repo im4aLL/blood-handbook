@@ -1,0 +1,165 @@
+<!--DRAWER-->
+
+<!-- ======================================== -->
+<!-- Start: Home                             -->
+<!-- ======================================== -->
+<main id="main">
+
+  <!-- ======================================== -->
+  <!-- Start: Hero                              -->
+  <!-- ======================================== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__inner container">
+      <div class="hero__copy">
+        <div class="hero__eyebrow">
+          <p class="ornament__eyebrow" data-reveal>
+            <span class="ornament__caliper" aria-hidden="true"><span class="ornament__caliper-bead"></span></span>
+            <span>Blood v0.0.27 - Pre-alpha</span>
+          </p>
+        </div>
+        <h1 class="hero__title" id="hero-title">
+          <span class="animate-rise"><span>Learn <span class="hero__title-accent">Blood</span></span></span>
+          <span class="animate-rise"><span style="--rise-delay: 90ms;">from first run to</span></span>
+          <span class="animate-rise"><span style="--rise-delay: 180ms;">production shape.</span></span>
+        </h1>
+        <p class="hero__lead animate-fade" style="--fade-delay: 260ms;">A complete, hands-on path through the Blood programming language: ownership, effects, testing, concurrency, packages, CLI apps, HTTP services, native UI, and WebAssembly.</p>
+        <div class="hero__actions animate-fade" style="--fade-delay: 340ms;">
+          <a class="button button--primary" href="lessons/install-blood.html">Start with install {{icon:arrow-right}}</a>
+          <a class="button button--outline" href="#curriculum">Browse the curriculum</a>
+        </div>
+      </div>
+      <div class="hero__visual animate-fade-in" style="--fade-delay: 280ms;">
+        <div class="terminal">
+          <div class="terminal__bar">
+            <span class="terminal__label">{{icon:terminal}} bash</span>
+            <button class="button button--icon-square terminal__copy" type="button" data-copy data-copy-text="curl -fsSL https://blood-lang.org/install.sh | sh&#10;export PATH=&quot;$HOME/.blood/bin:$PATH&quot;&#10;blood new hello &amp;&amp; cd hello&#10;blood test&#10;blood run" aria-label="Copy install commands"><span class="button__state button__state--copy">{{icon:copy}}</span><span class="button__state button__state--check">{{icon:check}}</span></button>
+          </div>
+          <pre class="terminal__body"><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">curl -fsSL https://blood-lang.org/install.sh | sh</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">export PATH="$HOME/.blood/bin:$PATH"</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood new hello &amp;&amp; cd hello</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood test</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood run</span></span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End: Hero                                -->
+  <!-- ======================================== -->
+
+  <!-- ======================================== -->
+  <!-- Start: Meta Strip                        -->
+  <!-- ======================================== -->
+  <div class="page-meta">
+    <div class="container page-meta__inner">
+      <span>Static pages. No account. No tracking.</span>
+      <div class="page-meta__links">
+        <a class="page-meta__link" href="https://blood-lang.org" target="_blank" rel="noreferrer">blood-lang.org</a>
+        <a class="page-meta__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="page-meta__link" href="https://github.com/anomalyco/blood/releases" target="_blank" rel="noreferrer">Releases</a>
+        <a class="page-meta__link" href="https://blood-lang.org/install.sh" target="_blank" rel="noreferrer">Install script</a>
+      </div>
+    </div>
+  </div>
+  <!-- End: Meta Strip                          -->
+  <!-- ======================================== -->
+
+  <!-- ======================================== -->
+  <!-- Start: Learning Paths                    -->
+  <!-- ======================================== -->
+  <section class="paths" aria-labelledby="paths-title">
+    <div class="container">
+      <div class="paths__head" data-reveal>
+        <h2 class="paths__title" id="paths-title">Four ways to use what you learn</h2>
+        <span class="paths__hint">Each branch ends in a tested capstone project</span>
+      </div>
+      <div class="paths__grid">
+        <article class="paths__card" data-reveal>
+          <span class="paths__icon">{{icon:terminal}}</span>
+          <h3 class="paths__name">Command-line apps</h3>
+          <p class="paths__copy">Arg parsing, files, JSON, effects, tests, release builds.</p>
+          <ul class="paths__list">
+            <li>main and args</li>
+            <li>Fs, Env, Process</li>
+            <li>cli.Command derive</li>
+          </ul>
+          <a class="paths__link" href="lessons/capstone-cli.html">Go to CLI capstone {{icon:arrow-up-right}}</a>
+        </article>
+        <article class="paths__card" data-reveal data-reveal-delay="70">
+          <span class="paths__icon">{{icon:globe}}</span>
+          <h3 class="paths__name">Web services and frameworks</h3>
+          <p class="paths__copy">HTTP routing, layers, JSON, SQL, and testable services.</p>
+          <ul class="paths__list">
+            <li>http.Api derive</li>
+            <li>Loopback tests</li>
+            <li>Router and layers</li>
+          </ul>
+          <a class="paths__link" href="lessons/capstone-json-api.html">Go to web capstone {{icon:arrow-up-right}}</a>
+        </article>
+        <article class="paths__card" data-reveal data-reveal-delay="140">
+          <span class="paths__icon">{{icon:computer}}</span>
+          <h3 class="paths__name">Native apps and TUIs</h3>
+          <p class="paths__copy">GPU-drawn native UI, terminal UI, and state-update apps.</p>
+          <ul class="paths__list">
+            <li>pkg/ui</li>
+            <li>pkg/tui</li>
+            <li>pkg/terminal</li>
+          </ul>
+          <a class="paths__link" href="lessons/capstone-native-ui.html">Go to UI capstone {{icon:arrow-up-right}}</a>
+        </article>
+        <article class="paths__card" data-reveal data-reveal-delay="210">
+          <span class="paths__icon">{{icon:cpu}}</span>
+          <h3 class="paths__name">Browser and WebAssembly</h3>
+          <p class="paths__copy">Compile Blood to Wasm and draw with WebGL2 in the browser.</p>
+          <ul class="paths__list">
+            <li>Wasm targets</li>
+            <li>Small modules</li>
+            <li>Canvas and shaders</li>
+          </ul>
+          <a class="paths__link" href="lessons/capstone-wasm-browser.html">Go to Wasm capstone {{icon:arrow-up-right}}</a>
+        </article>
+      </div>
+    </div>
+  </section>
+  <!-- End: Learning Paths                      -->
+  <!-- ======================================== -->
+
+  <!-- ======================================== -->
+  <!-- Start: Curriculum Index                  -->
+  <!-- ======================================== -->
+  <section class="curriculum" id="curriculum" aria-labelledby="curriculum-title">
+    <div class="container">
+      <div class="curriculum__head" data-reveal>
+        <h2 class="curriculum__title" id="curriculum-title">The full curriculum</h2>
+        <span class="curriculum__hint">One page per lesson - sidebar navigation on every lesson</span>
+      </div>
+      <div class="curriculum__list">
+{{curriculum_index}}
+      </div>
+    </div>
+  </section>
+  <!-- End: Curriculum Index                    -->
+  <!-- ======================================== -->
+
+  <!-- ======================================== -->
+  <!-- Start: How It Works                      -->
+  <!-- ======================================== -->
+  <section class="flow" aria-label="How this guide works">
+    <div class="container">
+      <div class="flow__grid">
+        <div class="flow__item" data-reveal>
+          <h2 class="flow__title">Read the idea, then run the code</h2>
+          <p class="flow__copy">Every lesson pairs a short explanation with a complete Blood file and the exact command to verify it.</p>
+        </div>
+        <div class="flow__item" data-reveal data-reveal-delay="70">
+          <h2 class="flow__title">Learn the laws early</h2>
+          <p class="flow__copy">Ownership, effects, and tests are introduced before larger programs so later lessons feel predictable.</p>
+        </div>
+        <div class="flow__item" data-reveal data-reveal-delay="140">
+          <h2 class="flow__title">Finish with a real build</h2>
+          <p class="flow__copy">Capstones combine packages, testing, error handling, and deployment targets into working projects.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- End: How It Works                        -->
+  <!-- ======================================== -->
+
+</main>
+<!-- End: Home                               -->
+<!-- ======================================== -->

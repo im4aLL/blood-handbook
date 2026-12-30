@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js-enabled");
+      try {
+        var theme = localStorage.getItem("blood-theme");
+        if (theme === "light" || theme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Toolchain versions, updates, and rewrites - Blood Handbook</title>
+  <meta name="description" content="Pin compiler versions, update the toolchain, preview rewrites across releases, and keep dependencies current.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<!-- ======================================== -->
+<!-- Start: Skip Link                         -->
+<!-- ======================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
+<!-- End: Skip Link                           -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Header / Navigation               -->
+<!-- ======================================== -->
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Blood Handbook home">
+      <span class="nav__mark" aria-hidden="true">B/</span>
+      <span class="nav__name">Blood Handbook</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="../index.html">Start here</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="../index.html#capstones" data-section-link>Capstones</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle__icon theme-toggle__icon--sun"><svg class="icon icon--sun-light" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+        <span class="theme-toggle__icon theme-toggle__icon--moon"><svg class="icon icon--half-moon" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 11.5066C3 16.7497 7.25034 21 12.4934 21C16.2209 21 19.4466 18.8518 21 15.7259C12.4934 15.7259 8.27411 11.5066 8.27411 3C5.14821 4.55344 3 7.77915 3 11.5066Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      </button>
+      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="Open curriculum menu"><svg class="icon icon--menu" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 5H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 12H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 19H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<!-- End: Header / Navigation                 -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Mobile Drawer                     -->
+<!-- ======================================== -->
+<dialog class="drawer" id="site-drawer" aria-label="Site menu">
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <span class="drawer__title"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+      <button class="button button--icon-square drawer__close" type="button" data-drawer-close aria-label="Close menu"><svg class="icon icon--xmark" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+    <nav class="drawer__links" aria-label="Primary mobile">
+      <a class="drawer__link" href="../index.html">Start here</a>
+      <a class="drawer__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <a class="drawer__link" href="../index.html#capstones" data-section-link>Capstones</a>
+      <a class="drawer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="drawer__filter">
+      <span class="drawer__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="drawer-nav">
+    </div>
+    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum lessons">
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Start here</span>
+        <a class="drawer__lesson" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="drawer__lesson" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="drawer__lesson" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Language core</span>
+        <a class="drawer__lesson" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="drawer__lesson" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="drawer__lesson" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="drawer__lesson" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="drawer__lesson" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="drawer__lesson" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="drawer__lesson" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="drawer__lesson" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="drawer__lesson" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="drawer__lesson" href="text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="drawer__lesson" href="generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="drawer__lesson" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="drawer__lesson" href="refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Ownership and memory</span>
+        <a class="drawer__lesson" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="drawer__lesson" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="drawer__lesson" href="clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
+        <a class="drawer__lesson" href="linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
+        <a class="drawer__lesson" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Effects and errors</span>
+        <a class="drawer__lesson" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="drawer__lesson" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="drawer__lesson" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="drawer__lesson" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="drawer__lesson" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Testing and verification</span>
+        <a class="drawer__lesson" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="drawer__lesson" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="drawer__lesson" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="drawer__lesson" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="drawer__lesson" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Concurrency</span>
+        <a class="drawer__lesson" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="drawer__lesson" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="drawer__lesson" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="drawer__lesson" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Packages and the standard library</span>
+        <a class="drawer__lesson" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="drawer__lesson" href="std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="drawer__lesson" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="drawer__lesson" href="toolchain-versions-upgrades.html" data-filter-item aria-current="page">Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Professional practice</span>
+        <a class="drawer__lesson" href="style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
+        <a class="drawer__lesson" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="drawer__lesson" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="drawer__lesson" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Capstones</span>
+        <a class="drawer__lesson" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="drawer__lesson" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="drawer__lesson" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="drawer__lesson" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="drawer__lesson" href="capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Reference</span>
+        <a class="drawer__lesson" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="drawer__lesson" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="drawer__lesson" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="drawer__empty" data-filter-empty>No lessons match.</p>
+    </nav>
+  </div>
+</dialog>
+<!-- End: Mobile Drawer                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Lesson Layout                     -->
+<!-- ======================================== -->
+<main id="main">
+  <div class="lesson-layout">
+<!-- Start: Sidebar / Curriculum Tree -->
+<aside class="sidebar" aria-label="Curriculum">
+  <div class="sidebar__filter">
+    <span class="sidebar__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+    <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="sidebar-nav">
+  </div>
+  <nav class="sidebar__nav" id="sidebar-nav" aria-label="Curriculum lessons">
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Start here</span>
+        <a class="sidebar__link" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="sidebar__link" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="sidebar__link" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Language core</span>
+        <a class="sidebar__link" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="sidebar__link" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="sidebar__link" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="sidebar__link" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="sidebar__link" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="sidebar__link" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="sidebar__link" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="sidebar__link" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="sidebar__link" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="sidebar__link" href="text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="sidebar__link" href="generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="sidebar__link" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="sidebar__link" href="refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Ownership and memory</span>
+        <a class="sidebar__link" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="sidebar__link" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="sidebar__link" href="clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
+        <a class="sidebar__link" href="linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
+        <a class="sidebar__link" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Effects and errors</span>
+        <a class="sidebar__link" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="sidebar__link" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="sidebar__link" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="sidebar__link" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="sidebar__link" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Testing and verification</span>
+        <a class="sidebar__link" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="sidebar__link" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="sidebar__link" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="sidebar__link" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="sidebar__link" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Concurrency</span>
+        <a class="sidebar__link" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="sidebar__link" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="sidebar__link" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="sidebar__link" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Packages and the standard library</span>
+        <a class="sidebar__link" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="sidebar__link" href="std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="sidebar__link" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="sidebar__link" href="toolchain-versions-upgrades.html" data-filter-item aria-current="page">Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Professional practice</span>
+        <a class="sidebar__link" href="style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
+        <a class="sidebar__link" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="sidebar__link" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="sidebar__link" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Capstones</span>
+        <a class="sidebar__link" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="sidebar__link" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="sidebar__link" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="sidebar__link" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="sidebar__link" href="capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Reference</span>
+        <a class="sidebar__link" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="sidebar__link" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="sidebar__link" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="sidebar__empty" data-filter-empty>No lessons match.</p>
+  </nav>
+</aside>
+<!-- End: Sidebar / Curriculum Tree -->
+
+    <!-- Start: Lesson Article -->
+    <article class="article">
+      <!-- Start: Lesson Header -->
+      <header class="article__header">
+        <div class="article__crumb">
+          <a href="../index.html#part-packages-std">Packages and the standard library</a>
+          <span aria-hidden="true">/</span>
+          <span>Lesson</span>
+        </div>
+        <h1 class="article__title">Toolchain versions, updates, and rewrites</h1>
+        <p class="article__lead">Pin compiler versions, update the toolchain, preview rewrites across releases, and keep dependencies current.</p>
+        <div class="article__meta">
+          <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> About 8 min read</span>
+          <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Blood v0.0.27</span>
+        </div>
+      </header>
+      <!-- End: Lesson Header -->
+
+      <!-- Start: Lesson Body -->
+      <div class="article__body">
+<p>Blood is pre-alpha and makes no backward-compatibility promise before 1.0, so compiler versions are part of a project's build contract. The toolchain can update itself, download the version a project pins, and migrate source between releases, but it never runs those steps behind your back. <code>blood</code> sends no usage data and never checks for updates by itself.</p>
+<p>This lesson covers updating the compiler, pinning a version in a manifest, reading the migrations shipped with a release (<code>UPGRADE.md</code>, <code>api-diff.txt</code>, and <code>to-*.blood</code>), keeping <code>package.lock</code> in step, previewing and applying <code>blood rewrite</code>, and the environment variables that control repositories, caches, offline runs, and automatic downloads.</p>
+<h2 id="updating-the-compiler">Updating the compiler</h2>
+<p>On macOS and Linux, <code>blood update</code> installs the latest release and makes it the default. It updates only <code>~/.blood/toolchains/</code>, prints <code>UPGRADE.md</code> when the release includes one, and leaves an existing <code>toolchain:</code> pin in your project untouched. Check first when you want to know whether a new release exists without changing anything:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --version</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --check</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span></span></code></pre></div>
+</div><p><code>blood update --check</code> exits 0 when the compiler is current, when a rollout is paused, or when this install is outside the rollout, 1 when an update is available, and 2 on an error. <code>--offline</code>, or <code>BLOOD_OFFLINE=1</code>, exits 2. <code>blood update</code> also accepts <code>--json</code>.</p>
+<p>On Windows, <code>blood update</code> prints the <code>install.ps1</code> steps instead of installing. Run the installer again for the new version; see the install lesson for the Windows archive layout.</p>
+<div class="callout callout--note">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--info-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 11.5V16.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 7.51L12.01 7.49889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> No telemetry, no background checks</span>
+    <p>Blood never contacts a release server unless you run a command that asks it to (<code>blood update</code>, a toolchain download, <code>blood pkg</code> without <code>--offline</code>). Nothing runs on a timer or in the background.</p>
+
+  </div>
+</div>
+<h2 id="pinning-a-version-with-toolchain">Pinning a version with <code>toolchain</code></h2>
+<p>A project can require an exact compiler version with <code>toolchain: &quot;X.Y.Z&quot;</code> in the root <code>workspace.blood</code>, or in a standalone <code>package.blood</code> when the package has no workspace. The version has no <code>v</code> prefix. If the pinned compiler is too old for the project's syntax or manifests, the error names the oldest allowed version.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">workspace.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Workspace</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    members</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"app"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shared"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    toolchain</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "0.0.27"</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>When you run <code>blood</code> inside the project, it searches upward for a manifest, reads <code>toolchain:</code>, and switches to that version before loading the workspace. If the version is not installed, Blood prompts before downloading it. Four commands manage installed compilers and pins:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> install</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> list</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> default</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> use</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span></span></code></pre></div>
+</div><div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Command</th>
+<th scope="col">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>install &lt;X.Y.Z&gt;</code></td>
+<td>Downloads that version into <code>~/.blood/toolchains/</code>. Works on macOS arm64, Linux x86-64, and Linux arm64 when the release has an archive.</td>
+</tr>
+<tr>
+<td><code>list</code></td>
+<td>Lists installed versions; <code>*</code> marks the version currently running.</td>
+</tr>
+<tr>
+<td><code>default &lt;X.Y.Z&gt;</code></td>
+<td>Points <code>~/.blood/bin/blood</code> at an installed version.</td>
+</tr>
+<tr>
+<td><code>use &lt;X.Y.Z&gt;</code></td>
+<td>Writes the <code>toolchain:</code> pin into the project manifest.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Windows lacks <code>install</code>, automatic download, and <code>default</code>. Install each version into its own folder with <code>install.ps1 -Version X.Y.Z -InstallRoot &quot;$env:LOCALAPPDATA\Blood\toolchains\vX.Y.Z&quot; -NoPathUpdate</code>. In GitHub Actions, <code>anomalyco/blood/.github/actions/setup-blood@v&lt;version&gt;</code> reads the pin and caches the compiler and fetched packages.</p>
+<p>Environment variables and flags control which toolchain runs and whether Blood may download one:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Setting</th>
+<th scope="col">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BLOOD_TOOLCHAIN=X.Y.Z</code></td>
+<td>Overrides the manifest pin for this invocation.</td>
+</tr>
+<tr>
+<td><code>BLOOD_TOOLCHAIN=local</code></td>
+<td>Ignores the manifest pin and uses the running compiler.</td>
+</tr>
+<tr>
+<td><code>BLOOD_TOOLCHAIN_AUTO=1</code></td>
+<td>Skips the download prompt, even with no terminal.</td>
+</tr>
+<tr>
+<td><code>BLOOD_TOOLCHAIN_AUTO=0</code></td>
+<td>Refuses automatic downloads.</td>
+</tr>
+<tr>
+<td><code>BLOOD_OFFLINE=1</code></td>
+<td>Offline mode; toolchain auto-downloads and <code>blood update</code> refuse.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Without <code>BLOOD_TOOLCHAIN_AUTO=1</code>, a missing pinned version fails when there is no terminal, in CI, or under an agent harness. <code>BLOOD_TOOLCHAIN_AUTO=0</code>, <code>BLOOD_OFFLINE=1</code>, <code>--offline</code>, and <code>--frozen</code> always refuse an automatic download. <code>--frozen</code> also refuses network access in package commands.</p>
+<p>Blood's own packages lock to <code>refs/tags/vX.Y.Z</code>, so run <code>blood pkg update</code> after changing <code>X.Y.Z</code> in a project that depends on them.</p>
+<p>Two more variables change where packages and compilers come from, which is useful for mirrors, forks, and prerelease testing:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Variable</th>
+<th scope="col">Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BLOOD_TOOLCHAIN_REPO=owner/repo</code></td>
+<td>GitHub repository for compilers and Blood's own packages (default <code>anomalyco/blood</code>). If unset, compiler downloads try <code>BLOOD_RELEASE_REPO</code>.</td>
+</tr>
+<tr>
+<td><code>BLOOD_PKG_OFFICIAL_REPO</code></td>
+<td>Overrides the official repository URL while keeping the <code>.Blood</code> release tag. Use an <code>https://</code> URL or a clone's full path.</td>
+</tr>
+<tr>
+<td><code>BLOOD_PKG_CACHE</code></td>
+<td>Package cache outside the checkout; default <code>~/.cache/blood/v1/pkgs</code> (<code>%LOCALAPPDATA%\blood\cache\v1\pkgs</code> on Windows).</td>
+</tr>
+<tr>
+<td><code>BLOOD_PKG_ALLOW_LOCAL=1</code></td>
+<td>For testing, lets fetched packages depend on local <code>file://</code> repositories. Your own <code>deps</code> never need it.</td>
+</tr>
+<tr>
+<td><code>BLOOD_STD_STORE</code></td>
+<td>Precompiled <code>std</code> store; default <code>std-store</code> beside the <code>blood</code> binary. <code>0</code>, <code>off</code>, <code>none</code>, or a blank value disables it until unset or set to a path. A path is ignored on a version switch, while an off value stays set.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Keep these variables set for <code>blood check</code>, <code>blood test</code>, and <code>blood build</code>, not only for one command. For private GitHub repositories, run <code>gh auth login</code> and <code>gh auth setup-git</code>.</p>
+<h2 id="read-the-release-notes-and-api-diff">Read the release notes and API diff</h2>
+<p>Every release archive ships its migrations and a copy of the agent skill. On macOS and Linux the installed layout places them under the toolchain directory; on Windows they live under the shared <code>share/blood/</code> folder:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Platform</th>
+<th scope="col">Toolchain root</th>
+<th scope="col">Migrations</th>
+<th scope="col">Skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POSIX</td>
+<td><code>~/.blood/toolchains/v&lt;X.Y.Z&gt;/</code></td>
+<td><code>share/migrations/</code></td>
+<td><code>share/skill/</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%LOCALAPPDATA%\Programs\Blood\</code></td>
+<td><code>share/blood/migrations/</code></td>
+<td><code>share/blood/skill/</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The migrations folder holds <code>UPGRADE.md</code>, <code>api-diff.txt</code>, and any <code>to-*.blood</code> migration files. Read <code>UPGRADE.md</code> first, then scan <code>api-diff.txt</code> for public signatures that changed or disappeared. Refresh any local copy of the Blood skill from the new <code>share/skill/</code> folder so agent instructions match the installed compiler.</p>
+<p>On POSIX, manual extracts that are group- or world-writable (mode <code>0775</code>) are refused. Fix the permissions with <code>chmod -R go-w &lt;dir&gt;</code>.</p>
+<h2 id="keep-packages-and-packagelock-in-step">Keep packages and <code>package.lock</code> in step</h2>
+<p><code>blood pkg update</code> rewrites <code>package.lock</code> only; <code>blood pkg fetch</code> fetches and verifies what the lock names. A dependency with <code>source: .Blood</code> locks to <code>refs/tags/v&lt;X.Y.Z&gt;</code> and refuses an <code>@ref</code> suffix or <code>--tag</code>, <code>--branch</code>, and <code>--rev</code>.</p>
+<p>Before running a source rewrite for a new compiler version, update the lockfile. Stale lock references fail the rewrite preview too. On projects pinned to older versions, prefix commands with <code>BLOOD_TOOLCHAIN=local</code> or the explicit version <code>X.Y.Z</code> so the pin does not select the old compiler.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lock</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> fetch</span></span></code></pre></div>
+</div><p><code>blood pkg update</code> accepts a single <code>NAME</code>, <code>--dry-run</code>, and <code>--offline</code>; it has no <code>--frozen</code>. <code>blood pkg lock</code> regenerates <code>package.lock</code> from the manifests (accepts <code>--offline</code>) after you edit <code>Dep</code> or <code>Grant</code> entries by hand. <code>blood pkg fetch</code> keeps <code>package.lock</code> untouched, accepts <code>--offline</code>, and with <code>--frozen</code> checks the cache offline. <code>BLOOD_OFFLINE=1</code>, <code>--offline</code>, and <code>--frozen</code> also block native archive downloads from a package's <code>ffi</code> block.</p>
+<h2 id="preview-and-apply-rewrites">Preview and apply rewrites</h2>
+<p><code>blood rewrite</code> migrates source in place on macOS and Linux; on Windows these live rewrite modes exit 2. It is preview-first: without <code>--apply</code>, it prints the planned changes and writes nothing.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --list</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --to</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --from</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.26</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --to</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --from</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.26</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --apply</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --pass</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> namespace-semicolon</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> RULES.blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --from</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.26</span></span></code></pre></div>
+</div><ul>
+<li><code>--list</code> prints the built-in passes and accepts <code>--json</code>; it rejects every other flag.</li>
+<li><code>--to X.Y.Z [--from A.B.C] [--apply]</code> composes all bundled <code>to-*.blood</code> migrations in the half-open range <code>(from, to]</code>, stops at a release marked <code>bridge</code>, and bumps the root manifest's <code>toolchain:</code> pin unless you pass <code>--in DIR</code>.</li>
+<li><code>--to</code> reads only the <code>toolchain:</code> pin. Pass <code>--from A.B.C</code> when the manifest is unpinned or was already bumped; migration files also accept <code>from_before</code>.</li>
+<li>For trusted pins below <code>0.0.26</code>, prefix the command with <code>BLOOD_TOOLCHAIN=local</code>.</li>
+<li><code>--pass NAME [--apply] [--in DIR]...</code> previews one built-in pass; <code>RULES.blood [--from A.B.C] [--apply]</code> runs a declarative migration file. <code>--in DIR</code> is repeatable and takes a relative directory; <code>--json</code> works on these modes too.</li>
+</ul>
+<p><code>--apply</code> requires a clean Git tree, including <code>package.lock</code> and untracked files. Commit first, or pass <code>--allow-dirty</code>; a single untracked <code>RULES.blood</code> file is allowed. Syntax-only passes and <code>RULES.blood</code> runs commit per file; planned runs (<code>leading-dot</code>, <code>drop-batches</code>) and <code>--to</code> commit as one batch.</p>
+<p>These built-in passes are idempotent:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Pass</th>
+<th scope="col">Rewrites</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>namespace-semicolon</code></td>
+<td>Strips a trailing <code>;</code> after <code>namespace</code>.</td>
+</tr>
+<tr>
+<td><code>explicit-visibility</code></td>
+<td>Adds <code>pub</code> to bare top-level items (not <code>test</code> or <code>impl</code>) and bare struct fields.</td>
+</tr>
+<tr>
+<td><code>bare-match-variant</code></td>
+<td>Drops empty <code>{}</code> or <code>{ .. }</code> on <code>.V</code> in <code>match</code>, <code>is</code>, and <code>let ... else</code>.</td>
+</tr>
+<tr>
+<td><code>leading-dot</code></td>
+<td>Rewrites <code>E.V</code> to <code>.V</code> where type checking stays clean (batch).</td>
+</tr>
+<tr>
+<td><code>callable-type</code></td>
+<td>Turns pipe closure types into <code>A -&gt; R</code> and drops extra one-parameter parentheses.</td>
+</tr>
+<tr>
+<td><code>attribute-syntax</code></td>
+<td>Changes <code>=</code>-keyed attribute arguments to <code>:</code> and drops empty <code>@attr()</code> parentheses.</td>
+</tr>
+<tr>
+<td><code>drop-batches</code></td>
+<td>Drops default-equivalent <code>batches:</code> in <code>package.blood</code>; refuses when not equivalent (batch).</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>flip-visibility</code> is disabled: it is reserved, not idempotent, not listed by <code>--list</code>, and exits 2 if named.</p>
+<div class="callout callout--trap">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> An empty preview can mean the pin is already at the target</span>
+    <p><code>blood rewrite --to</code> reads only the <code>toolchain:</code> pin. If the manifest is unpinned or was already bumped to the target version, pass <code>--from A.B.C</code>; otherwise the <code>(from, to]</code> range is empty and nothing changes. Stale <code>package.lock</code> references fail the preview too, so run <code>blood pkg update</code> first.</p>
+
+  </div>
+</div>
+<p>A migration file uses <code>schema_version: 1</code>, with optional <code>to</code>, <code>bridge</code>, <code>.Pass.from_before</code>, and <code>origin</code> (<code>.Std</code>, <code>.Blood</code>, <code>.Workspace</code>, or <code>.Git</code>):</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">RULES.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Migration</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rules</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">  .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Rename</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> from</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "cache.Old"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> to</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "cache.New"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> origin</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Blood</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">  .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Replace</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> pattern</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> r#"cache.old($x)"#</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> to</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> r#"cache.new($x)"#</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">  .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Note</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> symbol</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "cache.gone"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> message</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "use cache.New"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> origin</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Blood</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">  .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Pass</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "namespace-semicolon"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
+</div><p>Migrations run in a fixed order: manifest <code>.Pass</code> (<code>drop-batches</code>), <code>.Rename</code> and <code>.Note</code>, typed <code>.Replace</code> on exact live public paths before bumping the pin, <code>leading-dot</code>, then syntax passes. <code>.Rename</code> re-stages the affected file and exits 1 when blocked; it skips <code>x.method()</code> forms and notes unpaired local moves. <code>.Replace</code> is isolated and holds the pin when deferred, skipped, or unbound.</p>
+<p>After rewriting, use the linter's autofix for the four machine-applicable fixes (<code>redundant_self_copy</code>, <code>needless_clone</code>, <code>dead_provide_arena</code>, <code>needless_get_cloned</code>):</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --fix</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --fix</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span></span></code></pre></div>
+</div><p><code>blood lint --fix</code> writes directly without a clean-tree check, aborts if the overlay re-check fails, and requires <code>--dry-run</code> when <code>--frozen</code> is set. Finish with <code>blood test</code>, <code>blood check</code>, and <code>blood lint</code>; run <code>blood build</code> before shipping a binary.</p>
+<div class="exercise">
+  <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
+<path d="M16 4L8 4" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 4.5L9 10.2602C9 10.7376 8.82922 11.1992 8.51851 11.5617L3.48149 17.4383C3.17078 17.8008 3 18.2624 3 18.7398V19C3 20.1046 3.89543 21 5 21L19 21C20.1046 21 21 20.1046 21 19V18.7398C21 18.2624 20.8292 17.8008 20.5185 17.4383L15.4815 11.5617C15.1708 11.1992 15 10.7376 15 10.2602L15 4.5" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 9.01L12.01 8.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Try it</span>
+  <h3 class="exercise__title">Upgrade a project pinned to 0.0.26</h3>
+  <p>Your workspace has <code>toolchain: &quot;0.0.26&quot;</code> and <code>.Blood</code> dependencies. Write the command sequence to update the compiler, pin <code>0.0.27</code>, refresh the lockfile, preview and apply the migrations, run lint fixes, and verify the result.</p>
+<details class="exercise__details">
+  <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Show the sequence</summary>
+  <div class="exercise__answer"><div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Terminal <span class="code-block__lang">bash</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --check</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> toolchain</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> use</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> pkg</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> update</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --to</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --from</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.26</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> rewrite</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --to</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.27</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --from</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0.0.26</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --apply</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --fix</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --dry-run</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> --fix</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> test</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> check</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">blood</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> lint</span></span></code></pre></div>
+</div><p>Read <code>UPGRADE.md</code> and <code>api-diff.txt</code> from the new toolchain before applying. Commit the tree (including <code>package.lock</code>) before <code>--apply</code>, or add <code>--allow-dirty</code> when you deliberately keep uncommitted work. <code>blood toolchain use 0.0.27</code> writes the pin, so pass <code>--from 0.0.26</code> to tell <code>--to</code> where the migration range starts. Finish with a <code>blood build</code> if you ship a binary.</p>
+</div>
+</details>
+
+</div>
+<h2 id="what-comes-next">What comes next</h2>
+<p>You can now move a project across compiler releases without surprises: update the toolchain, pin it, read the migration notes, refresh the lockfile, and apply rewrites with a clean diff. Next, apply <a href="style-naming-structure.html">style, naming, and project structure</a> so rewrites and reviews stay predictable, and keep <a href="glossary-upgrade-notes.html">glossary and upgrade notes</a> nearby for pre-alpha caveats. When you want to build a full program, continue with the <a href="capstone-cli.html">command-line capstone</a> or revisit <a href="packages-dependencies-workspaces.html">packages, dependencies, and workspaces</a>.</p>
+
+      </div>
+      <!-- End: Lesson Body -->
+
+      <!-- Start: Lesson Footer -->
+      <footer class="article__footer">
+<!-- Start: Prev / Next Pager -->
+<nav class="pager" aria-label="Lesson navigation">
+    <a class="pager__item pager__item--prev" href="first-party-packages.html">
+      <span class="pager__label"><svg class="icon icon--nav-arrow-left" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M15 6L9 12L15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Previous</span>
+      <span class="pager__title">First-party packages and libraries</span>
+    </a>
+    <a class="pager__item pager__item--next" href="style-naming-structure.html">
+      <span class="pager__label">Next <svg class="icon icon--nav-arrow-right" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M9 6L15 12L9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <span class="pager__title">Style, naming, and project structure</span>
+    </a>
+</nav>
+<!-- End: Prev / Next Pager -->
+      </footer>
+      <!-- End: Lesson Footer -->
+    </article>
+    <!-- End: Lesson Article -->
+
+<!-- Start: On This Page Rail -->
+<aside class="toc" aria-label="On this page">
+  <span class="toc__label">On this page</span>
+  <ul class="toc__list">
+      <li><a class="toc__link" href="#updating-the-compiler">Updating the compiler</a></li>
+      <li><a class="toc__link" href="#pinning-a-version-with-toolchain">Pinning a version with toolchain</a></li>
+      <li><a class="toc__link" href="#read-the-release-notes-and-api-diff">Read the release notes and API diff</a></li>
+      <li><a class="toc__link" href="#keep-packages-and-packagelock-in-step">Keep packages and package.lock in step</a></li>
+      <li><a class="toc__link" href="#preview-and-apply-rewrites">Preview and apply rewrites</a></li>
+      <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
+  </ul>
+</aside>
+<!-- End: On This Page Rail -->
+  </div>
+</main>
+<!-- End: Lesson Layout                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Footer                            -->
+<!-- ======================================== -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Official</span>
+        <a class="footer__link" href="https://blood-lang.org" target="_blank" rel="noreferrer">blood-lang.org</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub repository</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" target="_blank" rel="noreferrer">Releases</a>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Guide</span>
+        <a class="footer__link" href="../index.html">Start here</a>
+        <a class="footer__link" href="../index.html#curriculum">Curriculum</a>
+        <a class="footer__link" href="../index.html#capstones">Capstones</a>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>Blood Handbook - static pages, no tracking.</span>
+      <span>Blood v0.0.27 reference build.</span>
+    </div>
+  </div>
+</footer>
+<!-- End: Footer                              -->
+<!-- ======================================== -->
+
+</body>
+</html>

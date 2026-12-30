@@ -1,0 +1,86 @@
+/* ==========================================================================
+   Exercise - try-it box with revealable solution
+   ========================================================================== */
+
+.exercise {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.exercise__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-accent-ink);
+}
+
+.exercise__title {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  letter-spacing: var(--tracking-snug);
+  color: var(--color-text);
+}
+
+.exercise__text,
+.exercise > p {
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+}
+
+.exercise > p {
+  margin: 0;
+}
+
+.exercise > .code-block {
+  margin-top: var(--space-1);
+}
+
+.exercise__details {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.exercise__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--text-xs);
+  color: var(--color-text);
+}
+
+.exercise__summary::-webkit-details-marker {
+  display: none;
+}
+
+.exercise__summary .icon {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.exercise__details[open] .exercise__summary .icon {
+  transform: rotate(45deg);
+}
+
+.exercise__answer {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.exercise__answer > * {
+  margin: 0;
+}

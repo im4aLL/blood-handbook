@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js-enabled");
+      try {
+        var theme = localStorage.getItem("blood-theme");
+        if (theme === "light" || theme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Style, naming, and project structure - Blood Handbook</title>
+  <meta name="description" content="Apply Blood's prefer and avoid idioms, canonical naming vocabulary, package layout, and visibility rules to code others can maintain.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<!-- ======================================== -->
+<!-- Start: Skip Link                         -->
+<!-- ======================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
+<!-- End: Skip Link                           -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Header / Navigation               -->
+<!-- ======================================== -->
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Blood Handbook home">
+      <span class="nav__mark" aria-hidden="true">B/</span>
+      <span class="nav__name">Blood Handbook</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="../index.html">Start here</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="../index.html#capstones" data-section-link>Capstones</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle__icon theme-toggle__icon--sun"><svg class="icon icon--sun-light" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+        <span class="theme-toggle__icon theme-toggle__icon--moon"><svg class="icon icon--half-moon" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 11.5066C3 16.7497 7.25034 21 12.4934 21C16.2209 21 19.4466 18.8518 21 15.7259C12.4934 15.7259 8.27411 11.5066 8.27411 3C5.14821 4.55344 3 7.77915 3 11.5066Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      </button>
+      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="Open curriculum menu"><svg class="icon icon--menu" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 5H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 12H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 19H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<!-- End: Header / Navigation                 -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Mobile Drawer                     -->
+<!-- ======================================== -->
+<dialog class="drawer" id="site-drawer" aria-label="Site menu">
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <span class="drawer__title"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+      <button class="button button--icon-square drawer__close" type="button" data-drawer-close aria-label="Close menu"><svg class="icon icon--xmark" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+    <nav class="drawer__links" aria-label="Primary mobile">
+      <a class="drawer__link" href="../index.html">Start here</a>
+      <a class="drawer__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <a class="drawer__link" href="../index.html#capstones" data-section-link>Capstones</a>
+      <a class="drawer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="drawer__filter">
+      <span class="drawer__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="drawer-nav">
+    </div>
+    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum lessons">
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Start here</span>
+        <a class="drawer__lesson" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="drawer__lesson" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="drawer__lesson" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Language core</span>
+        <a class="drawer__lesson" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="drawer__lesson" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="drawer__lesson" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="drawer__lesson" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="drawer__lesson" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="drawer__lesson" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="drawer__lesson" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="drawer__lesson" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="drawer__lesson" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="drawer__lesson" href="text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="drawer__lesson" href="generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="drawer__lesson" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="drawer__lesson" href="refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Ownership and memory</span>
+        <a class="drawer__lesson" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="drawer__lesson" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="drawer__lesson" href="clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
+        <a class="drawer__lesson" href="linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
+        <a class="drawer__lesson" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Effects and errors</span>
+        <a class="drawer__lesson" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="drawer__lesson" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="drawer__lesson" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="drawer__lesson" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="drawer__lesson" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Testing and verification</span>
+        <a class="drawer__lesson" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="drawer__lesson" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="drawer__lesson" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="drawer__lesson" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="drawer__lesson" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Concurrency</span>
+        <a class="drawer__lesson" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="drawer__lesson" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="drawer__lesson" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="drawer__lesson" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Packages and the standard library</span>
+        <a class="drawer__lesson" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="drawer__lesson" href="std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="drawer__lesson" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="drawer__lesson" href="toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Professional practice</span>
+        <a class="drawer__lesson" href="style-naming-structure.html" data-filter-item aria-current="page">Style, naming, and project structure</a>
+        <a class="drawer__lesson" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="drawer__lesson" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="drawer__lesson" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Capstones</span>
+        <a class="drawer__lesson" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="drawer__lesson" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="drawer__lesson" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="drawer__lesson" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="drawer__lesson" href="capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Reference</span>
+        <a class="drawer__lesson" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="drawer__lesson" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="drawer__lesson" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="drawer__empty" data-filter-empty>No lessons match.</p>
+    </nav>
+  </div>
+</dialog>
+<!-- End: Mobile Drawer                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Lesson Layout                     -->
+<!-- ======================================== -->
+<main id="main">
+  <div class="lesson-layout">
+<!-- Start: Sidebar / Curriculum Tree -->
+<aside class="sidebar" aria-label="Curriculum">
+  <div class="sidebar__filter">
+    <span class="sidebar__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+    <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="sidebar-nav">
+  </div>
+  <nav class="sidebar__nav" id="sidebar-nav" aria-label="Curriculum lessons">
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Start here</span>
+        <a class="sidebar__link" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="sidebar__link" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="sidebar__link" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Language core</span>
+        <a class="sidebar__link" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="sidebar__link" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="sidebar__link" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="sidebar__link" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="sidebar__link" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="sidebar__link" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="sidebar__link" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="sidebar__link" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="sidebar__link" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="sidebar__link" href="text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="sidebar__link" href="generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="sidebar__link" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="sidebar__link" href="refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Ownership and memory</span>
+        <a class="sidebar__link" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="sidebar__link" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="sidebar__link" href="clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
+        <a class="sidebar__link" href="linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
+        <a class="sidebar__link" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Effects and errors</span>
+        <a class="sidebar__link" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="sidebar__link" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="sidebar__link" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="sidebar__link" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="sidebar__link" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Testing and verification</span>
+        <a class="sidebar__link" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="sidebar__link" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="sidebar__link" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="sidebar__link" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="sidebar__link" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Concurrency</span>
+        <a class="sidebar__link" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="sidebar__link" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="sidebar__link" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="sidebar__link" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Packages and the standard library</span>
+        <a class="sidebar__link" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="sidebar__link" href="std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="sidebar__link" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="sidebar__link" href="toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Professional practice</span>
+        <a class="sidebar__link" href="style-naming-structure.html" data-filter-item aria-current="page">Style, naming, and project structure</a>
+        <a class="sidebar__link" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="sidebar__link" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="sidebar__link" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Capstones</span>
+        <a class="sidebar__link" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="sidebar__link" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="sidebar__link" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="sidebar__link" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="sidebar__link" href="capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Reference</span>
+        <a class="sidebar__link" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="sidebar__link" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="sidebar__link" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="sidebar__empty" data-filter-empty>No lessons match.</p>
+  </nav>
+</aside>
+<!-- End: Sidebar / Curriculum Tree -->
+
+    <!-- Start: Lesson Article -->
+    <article class="article">
+      <!-- Start: Lesson Header -->
+      <header class="article__header">
+        <div class="article__crumb">
+          <a href="../index.html#part-professional-practice">Professional practice</a>
+          <span aria-hidden="true">/</span>
+          <span>Lesson</span>
+        </div>
+        <h1 class="article__title">Style, naming, and project structure</h1>
+        <p class="article__lead">Apply Blood's prefer and avoid idioms, canonical naming vocabulary, package layout, and visibility rules to code others can maintain.</p>
+        <div class="article__meta">
+          <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> About 9 min read</span>
+          <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Blood v0.0.27</span>
+        </div>
+      </header>
+      <!-- End: Lesson Header -->
+
+      <!-- Start: Lesson Body -->
+      <div class="article__body">
+<p>Blood style is part of the API. A name predicts what a call borrows, copies, mutates, or consumes; a manifest and folder tree show capability and dependency boundaries; a function signature carries its failures and services, so the name does not repeat them. These rules are crossroads, not decoration: they make code easier to read, review, and rewrite across pre-alpha releases.</p>
+<p>This lesson collects the prefer and avoid idioms, the canonical naming vocabulary and suffixes, visibility guidance, fluent configuration and build DSL patterns, package and file layout rules, and conventions for test names, comments, and docs. The offline cards <code>blood guide style</code> and <code>blood guide naming</code> carry the same rules, and the canonical vocabulary is also collected in <a href="glossary-upgrade-notes.html">glossary and upgrade notes</a>.</p>
+<h2 id="prefer-and-avoid-in-everyday-code">Prefer and avoid in everyday code</h2>
+<p>Write plain <code>let</code>: omit trailing semicolons, binder types, generic arguments, and numeric suffixes when context fixes them. Keep one cue such as <code>0u8</code> when the type of a literal would be ambiguous. Use <code>xs.len()</code> and leading-dot variants such as <code>.Some(v)</code>.</p>
+<p>A loop that filters and collects has a shorter form. Start with the loop:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> names</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> []</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> entry </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> entries </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> entry</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">ok </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        names.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">entry</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>Then let the comprehension say which names belong in the list:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> names </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">entry</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> entry </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> entries </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> entry</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">ok</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span></code></pre></div>
+</div><p>The <code>.clone()</code> stays. Each name belongs to the new list, and the copy is worth seeing.</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Prefer</th>
+<th scope="col">Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>let i: u64 = 0</code> and <code>i += 1</code></td>
+<td><code>let mut i</code></td>
+</tr>
+<tr>
+<td><code>loop (i: u64 = 0) { if at_end { break i } else { continue(i + 1) } }</code></td>
+<td><code>recur(..)</code></td>
+</tr>
+<tr>
+<td><code>.Some(x)</code>, <code>.None</code>, <code>.Ok(x)</code>, <code>.Err(e)</code></td>
+<td><code>Option.Some { value: x }</code></td>
+</tr>
+<tr>
+<td><code>f()?</code>, <code>f() ?? v</code>, <code>f() catch { E { .. } =&gt; v }</code></td>
+<td><code>match (try f())</code></td>
+</tr>
+<tr>
+<td><code>if x is .Some(v)</code> and <code>let .Some(v) = x else { return }</code></td>
+<td>two-arm <code>match</code></td>
+</tr>
+<tr>
+<td><code>s.len()</code>, <code>v.len()</code>, <code>m.len()</code></td>
+<td><code>s.len</code></td>
+</tr>
+<tr>
+<td><code>get_view</code> or <code>get_cloned</code></td>
+<td><code>v.get(i)?</code> when you want an <code>Option</code></td>
+</tr>
+<tr>
+<td><code>pub</code> on exports and <code>priv</code> on hidden items</td>
+<td>bare new items</td>
+</tr>
+<tr>
+<td><code>@derive(Copy)</code></td>
+<td><code>copy struct</code></td>
+</tr>
+<tr>
+<td><code>provide { std.mem.Arena } { work() }</code></td>
+<td><code>region { work() }</code></td>
+</tr>
+<tr>
+<td><code>[]</code>, <code>Vec.filled(n, 0)</code>, <code>Map.new()</code></td>
+<td><code>[0; n]</code> for <code>Vec</code>, repeated generic arguments</td>
+</tr>
+<tr>
+<td><code>std.u64.MAX</code>, <code>fail .BadInput</code>, <code>Malformed { at: 0 }</code></td>
+<td><code>u64::MAX</code>, <code>fail MyError.BadInput</code></td>
+</tr>
+<tr>
+<td><code>for i in 0..n</code>, <code>1..=n</code>, guard <code>x if ...</code></td>
+<td>typed binder, range pattern</td>
+</tr>
+<tr>
+<td><code>xs.filter { x =&gt; x.ok }</code>, <code>A -&gt; B</code></td>
+<td>pipe closure syntax, `</td>
+</tr>
+<tr>
+<td><code>std.sys.Stdio.write_out(s)?</code> in a <code>Host</code> program</td>
+<td><code>std.os.print</code> (raw FFI)</td>
+</tr>
+<tr>
+<td><code>pub fn main() -&gt; u8</code> for an exit code</td>
+<td><code>std.os.exit(1)</code></td>
+</tr>
+<tr>
+<td><code>std.os.args()[0]</code> for the first argument</td>
+<td><code>std.os.args()[1]</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Match idioms also matter. Name every variant in a <code>match</code> over a closed enum; for one case, write <code>if x is .Some(v) { use(v) }</code>. Hand owned values on with <code>match move x { ... }</code>. Use <code>m.get_view(k)</code> when a borrow will do and <code>m.get_cloned(k)</code> when you need an owned clone. <code>m.get(k) ?? d</code> gives a fallback on a miss, but it still clones on a hit. Use <code>errdefer close(move h)</code> for failure cleanup.</p>
+<p>Model states so impossible combinations cannot exist. A door with two booleans can be open and locked at once:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@derive</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Copy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Door</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bool</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> locked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> bool</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
+</div><p>An enum cannot be in an invalid combination, so nobody has to check:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@derive</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Copy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> enum</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Door</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Open</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Closed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Locked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
+</div><h2 id="naming-vocabulary-and-suffixes">Naming vocabulary and suffixes</h2>
+<p>Reuse the standard library's words so every name tells callers what a call does. The naming guide's first example is removal. With <code>[&quot;Ada&quot;, &quot;Bo&quot;, &quot;Cam&quot;, &quot;Dee&quot;]</code> and <code>i = 1</code>:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> gone </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> names.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">remove</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">i</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span></span></code></pre></div>
+</div><p>That leaves Ada, Cam, Dee. With the same four names:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> gone </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> names.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">swap_remove</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">i</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span></span></code></pre></div>
+</div><p>Now you have Ada, Dee, Cam. Both return Bo. <code>remove</code> shifts later names up; <code>swap_remove</code> fills the gap with the last. The longer name signals the lost order.</p>
+<p>Do not repeat the namespace. Name it <code>parse_row</code>, not <code>parse_csv_row</code>, because callers already write <code>csv.parse_row</code>. Omit <code>_exn</code>, <code>io_</code>, and <code>_async</code>; <code>fails</code> and <code>needs</code> show those effects. Use <code>snake_case</code> for files, functions, and fields, <code>UpperCamel</code> for types and variants, <code>kebab-case</code> for app folders and app package names, and <code>*_tests.blood</code> for test files.</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Form</th>
+<th scope="col">Promise and example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>as_*</code></td>
+<td>Reads the same data another way: a view, or an <code>Option</code> from a tagged value (<code>json.as_i64()</code>). Borrows only, with no <code>to_*</code> twin; chain <code>.to_owned()</code> to copy.</td>
+</tr>
+<tr>
+<td><code>to_*</code></td>
+<td>Borrows and returns an owned value (<code>buf.to_str()?</code> copies bytes).</td>
+</tr>
+<tr>
+<td><code>into_*</code></td>
+<td>Consumes the receiver and reuses storage (<code>buf.into_str()?</code>).</td>
+</tr>
+<tr>
+<td><code>from_*</code></td>
+<td>Constructs or validates from typed inputs (<code>from_raw</code> pairs with <code>.raw()</code> or <code>into_raw</code> by <code>move</code>).</td>
+</tr>
+<tr>
+<td><code>clone</code>, <code>cloned</code>, <code>to_owned</code></td>
+<td>Exact-type copy, own the inner view of <code>Option&lt;view T&gt;</code>, own a <code>view T</code>.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>to_*</code>, <code>into_*</code>, and <code>from_*</code> may declare <code>fails</code>; never add <code>try_from_*</code> for validation. A failed consuming conversion must dispose of ownership or return a <code>Result</code> holding the input.</p>
+<p>Mutation and lifecycle words carry meaning too:</p>
+<ul>
+<li><code>xs.sort()</code> edits in place. To keep the original, run <code>let ranked = xs.clone()</code>, then <code>ranked.sort()</code>. The current exception is <code>s.trim()</code>, which returns an owned copy.</li>
+<li><code>with_*</code> borrows a <code>Copy</code> receiver and consumes an owning one. <code>Vec.with_capacity</code> is a constructor, not a configuration step. Getters are bare nouns such as <code>timeout()</code>.</li>
+<li><code>take()</code> empties a slot, <code>pop()</code> shortens, and <code>remove(k)</code> removes an element. Builders end with <code>finish</code>.</li>
+<li>Most <code>close</code> calls consume the handle (<code>grpc.Channel.close(move ch)</code>); <code>std.sync.Channel.close(ch)</code> borrows so live sinks get <code>Closed</code> while the owner drains buffered items.</li>
+</ul>
+<p>Lookup, failure, and predicates follow the same vocabulary. <code>m.get(k)</code> fails <code>NotFound</code> and clones on a hit; <code>m.get_view(k)</code> and <code>m.get_cloned(k)</code> return <code>Option</code>. Reserve <code>try_*</code> for immediate non-blocking or non-growing calls (<code>try_with</code>, <code>try_send</code>, <code>Vec.try_push</code>). Questions use <code>contains(x)</code>, <code>has_body()</code>, <code>is_open()</code>, and <code>is_empty()</code>; <code>len()</code> counts elements and <code>capacity()</code> names reserved slots (the target spelling; <code>Vec.cap()</code> and <code>Bytes.cap()</code> remain today).</p>
+<p>Spell out nouns: <code>Error</code>, <code>Options</code>, <code>Config</code>, and <code>Context</code>, never <code>Opts</code>, <code>Cfg</code>, or <code>Ctx</code>. Put ambient capabilities in <code>needs</code> instead of hiding them in a <code>Context</code>. When a package is one service, keep the exact noun (<code>tls.Tls</code>, <code>gpu.Gpu</code>, <code>blas.Blas</code>), like <code>image.Image</code>, instead of <code>*.Provider</code>, <code>*.Backend</code>, or <code>*Service</code>; use a role noun only when it is more specific (<code>http.Client</code>, <code>sql.Db</code>, <code>lua.Host</code>). Use <code>Owner.Companion</code> for one type's helpers (<code>Record.Kind</code>, <code>Client.Request</code>). Package errors stay bare (<code>sql.Error</code>, never <code>*Err</code>), and shared-field errors use <code>kind: Error.Kind</code>. Layers are named <code>Service.Impl</code>, such as <code>std.sys.Net.Live</code>, <code>std.sys.Dns.Memory</code>, or <code>std.sys.Clock.Fixed</code>; single-primary-service and dedicated backend packages may use a flat <code>Impl</code> (<code>tls.Unaudited</code>, <code>blas.cblas.Live</code>).</p>
+<p>Put representation before encoding. <code>std.bytes.load_u32_le</code> is <code>load</code> (verb), <code>u32</code> (representation), and <code>_le</code> (little-endian encoding). <code>into_*</code> consumes the receiver and reuses storage; <code>_into</code> writes into a destination you pass. Long names follow the order <code>[try_] verb [_selector] [_object] [_representation] [_encoding] [_position] [_strategy] [_safety] [_mode]</code>, as in <code>read_u32_le_into</code>, <code>as_bytes_mut</code>, <code>get_header_unchecked_mut</code>, and <code>try_read_u32_be_into</code>. To enforce public naming on non-test paths, set <code>{&quot;lexicon&quot;: true}</code> in a root <code>blood-lint.json</code> and run <code>blood lint</code>.</p>
+<h2 id="visibility-fluent-configuration-and-build-dsls">Visibility, fluent configuration, and build DSLs</h2>
+<p>Bare items are public today, but write the intent explicitly: mark exports and exported fields <code>pub</code>, and hidden items and fields <code>priv</code>. Sibling files in the same package and namespace can call a private free function by its short name; a private method stays in its file.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/cart.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> cart</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sku</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    pub</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">/// Total price of `lines` in cents; an empty list totals 0.</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">lines</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Line</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sum</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> line </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> lines </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sum </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> line_subtotal</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    sum</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">priv</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> line_subtotal</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">qty </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">*</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 10</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span></code></pre></div>
+</div><p><code>Line</code> and its fields are public so other packages can build values; <code>line_subtotal</code> is private and can move between sibling files in <code>cart</code> without changing callers. Check callers before removing <code>priv</code>, because lookup rules can change.</p>
+<p>A fluent configuration step such as <code>with_confidence</code> returns a configured <code>Self</code>. A <code>Copy</code> receiver borrows so the base stays reusable; an owning receiver takes <code>move</code>:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> base </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">perf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">stats.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">VerdictConfig</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">default</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ship </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> base.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">with_confidence</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">990</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">with_min_effect</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">30</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span></code></pre></div>
+</div><p>When you change one field, use struct update syntax instead of a chain:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ship </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">perf</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">stats.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">VerdictConfig</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> min_effect_permille</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 50</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ..</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">base </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>Build DSLs are ordinary functions. Pass the builder first, either as the receiver or as the first argument; put options next and the callback last:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">ui</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">kit.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">card_toned</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "account"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Elevated</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> theme</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    ui</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">kit.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">section_heading</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> v</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "title"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "Account"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> theme</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    v.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">text</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"name"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> ui.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">StyleId</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">none</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>Single-item helpers and value records omit the callback. Callers use scoped blocks. Primitive <code>open_*</code> groups require an immediate <code>defer v.end(move g)</code> and a direct <code>body(mut v)</code>; when <code>v.begin_memo(...)</code> returns <code>.Some(g)</code>, close it with <code>v.end_memo(move g)</code>.</p>
+<h2 id="package-folder-and-file-layout">Package, folder, and file layout</h2>
+<p><code>Package { name: &quot;ui.desktop&quot; }</code> in <code>pkg/ui/desktop</code> matches <code>namespace ui.desktop</code> and the folder. Internal subfolders keep the parent namespace without a manifest. Nest dot-chained package names when they clarify call sites, avoid grab-bag names such as <code>util.*</code>, <code>misc.*</code>, and <code>common.*</code>, and give each leaf its own <code>package.blood</code> at a capability, FFI, optional-dependency, architecture, or format/codec/driver boundary.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Repository layout <span class="code-block__lang">text</span></span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki"><code>pkg/
+  ui/
+    package.blood          // name: &quot;ui&quot;
+    desktop/
+      package.blood        // name: &quot;ui.desktop&quot;
+    tokens/
+      package.blood        // name: &quot;ui.tokens&quot;
+  csv/
+    package.blood          // name: &quot;csv&quot;
+    csv.blood
+    csv_tests.blood
+apps/
+  bgrep/
+    package.blood          // name: &quot;bgrep&quot;</code></pre></div>
+</div><p>Fold three or more <code>x_*</code> files into <code>x/</code>. Do not create <code>util/</code>, <code>misc/</code>, <code>helpers/</code>, <code>common/</code>, or <code>foo/foo.blood</code>. Split files when a file mixes concepts or a hotspot becomes hard to maintain, not to hit a line count. Tests use <code>*_tests.blood</code> in <code>Batch &quot;tests&quot;</code>; app folders and app package names use kebab-case. For the manifest fields and namespace resolution rules, see <a href="packages-dependencies-workspaces.html">packages, dependencies, and workspaces</a> and <a href="files-namespaces-visibility.html">files, namespaces, and visibility</a>.</p>
+<h2 id="tests-comments-and-kernel-notes">Tests, comments, and kernel notes</h2>
+<p>Test titles are sentences that state the fact being checked, and each test checks one fact with real data and defaults before literals:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/cart_tests.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> cart</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "total multiplies quantity by the unit price"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> lines</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Line</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> sku</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "A"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }]</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">lines</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 20</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>The sibling file shares the package and namespace, so it calls <code>total</code> and <code>Line</code> by short name without an import. Prefer one <code>assert</code> per fact; when a check needs a label and both values, <code>std.test.assert_eq(label, got, want)</code> prints them. See <a href="unit-tests-asserts-dbg.html">unit tests, asserts, and dbg</a> for the runner and flags.</p>
+<p>Use <code>///</code> only for contracts the signature does not already carry: an invariant, unit, range, ownership rule, or ordering guarantee. Keep <code>//</code> comments inside items across write-back. Line comments only; <code>//</code> and <code>///</code> are supported, <code>/* */</code> is refused. One statement per line, and an empty block is <code>{}</code>.</p>
+<p>When a hand-tuned technique obscures the operation in a dedicated file, add exactly three <code>//</code> lines after any license and above <code>namespace</code>:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Text</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki"><code>// Kernel: unescape_into uses SIMD to copy runs of non-quote bytes at once.
+// Reference: pkg/csv/csv_tests.blood#ref_unescape
+// Test: pkg/csv/csv_tests.blood#SIMD unescape_into matches scalar reference across short fields, lone quotes, and high bytes</code></pre></div>
+</div><p><code>Kernel</code> names the operation and technique, <code>Reference</code> gives the scalar implementation as <code>path#symbol</code>, and <code>Test</code> gives the exact test title comparing both on the same inputs.</p>
+<div class="callout callout--tip">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--check-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Run the linter before a rewrite or review</span>
+    <p><code>blood lint</code> checks soundness, style, and dead code. Optional rules live in a root <code>blood-lint.json</code>; <code>{&quot;lexicon&quot;: true}</code> enables public-item naming rules on non-test paths, and <code>blood lint --help</code> lists the rest. Treat lint failures as defects, not noise.</p>
+
+  </div>
+</div>
+<div class="exercise">
+  <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
+<path d="M16 4L8 4" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 4.5L9 10.2602C9 10.7376 8.82922 11.1992 8.51851 11.5617L3.48149 17.4383C3.17078 17.8008 3 18.2624 3 18.7398V19C3 20.1046 3.89543 21 5 21L19 21C20.1046 21 21 20.1046 21 19V18.7398C21 18.2624 20.8292 17.8008 20.5185 17.4383L15.4815 11.5617C15.1708 11.1992 15 10.7376 15 10.2602L15 4.5" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 9.01L12.01 8.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Try it</span>
+  <h3 class="exercise__title">Rewrite a loop and tighten the names</h3>
+  <p>Rewrite this fragment with plain <code>let</code>, a comprehension, and predicate naming. The field <code>enabled</code> is a boolean state:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> results</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">new</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> i </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">..</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">items.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> item </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> items</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">i</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> item</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">enabled </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> true</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        results.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">item</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">title.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><details class="exercise__details">
+  <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Show the rewrite</summary>
+  <div class="exercise__answer"><div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> results </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">item</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">title.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> item </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> items </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> item</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">is_enabled</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span></code></pre></div>
+</div><p>The binder type and generic arguments are inferred, and the comprehension states the filter and copy in one expression. Rename the boolean field from <code>enabled</code> to <code>is_enabled</code> so the question reads as a question, and keep <code>.clone()</code> because each <code>title</code> belongs to the new list. Values that are only read can stay borrowed instead (<code>item.title</code> in a loop that does not store them).</p>
+</div>
+</details>
+
+</div>
+<h2 id="what-comes-next">What comes next</h2>
+<p>You now have the idioms, naming vocabulary, visibility rules, DSL conventions, and file layout that make Blood code predictable. Next, keep the reference pages close: <a href="glossary-upgrade-notes.html">glossary and upgrade notes</a> for canonical vocabulary and pre-alpha caveats, and <a href="syntax-quick-reference.html">syntax quick reference</a> for the compact grammar. For a performance pass that follows the same discipline, continue with <a href="performance-bench-profiling.html">performance: benchmarks, profiling, and SIMD</a>, then apply these conventions in the <a href="capstone-cli.html">command-line capstone</a>.</p>
+
+      </div>
+      <!-- End: Lesson Body -->
+
+      <!-- Start: Lesson Footer -->
+      <footer class="article__footer">
+<!-- Start: Prev / Next Pager -->
+<nav class="pager" aria-label="Lesson navigation">
+    <a class="pager__item pager__item--prev" href="toolchain-versions-upgrades.html">
+      <span class="pager__label"><svg class="icon icon--nav-arrow-left" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M15 6L9 12L15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Previous</span>
+      <span class="pager__title">Toolchain versions, updates, and rewrites</span>
+    </a>
+    <a class="pager__item pager__item--next" href="performance-bench-profiling.html">
+      <span class="pager__label">Next <svg class="icon icon--nav-arrow-right" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M9 6L15 12L9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <span class="pager__title">Performance: benchmarks, profiling, and SIMD</span>
+    </a>
+</nav>
+<!-- End: Prev / Next Pager -->
+      </footer>
+      <!-- End: Lesson Footer -->
+    </article>
+    <!-- End: Lesson Article -->
+
+<!-- Start: On This Page Rail -->
+<aside class="toc" aria-label="On this page">
+  <span class="toc__label">On this page</span>
+  <ul class="toc__list">
+      <li><a class="toc__link" href="#prefer-and-avoid-in-everyday-code">Prefer and avoid in everyday code</a></li>
+      <li><a class="toc__link" href="#naming-vocabulary-and-suffixes">Naming vocabulary and suffixes</a></li>
+      <li><a class="toc__link" href="#visibility-fluent-configuration-and-build-dsls">Visibility, fluent configuration, and build DSLs</a></li>
+      <li><a class="toc__link" href="#package-folder-and-file-layout">Package, folder, and file layout</a></li>
+      <li><a class="toc__link" href="#tests-comments-and-kernel-notes">Tests, comments, and kernel notes</a></li>
+      <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
+  </ul>
+</aside>
+<!-- End: On This Page Rail -->
+  </div>
+</main>
+<!-- End: Lesson Layout                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Footer                            -->
+<!-- ======================================== -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Official</span>
+        <a class="footer__link" href="https://blood-lang.org" target="_blank" rel="noreferrer">blood-lang.org</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub repository</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" target="_blank" rel="noreferrer">Releases</a>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Guide</span>
+        <a class="footer__link" href="../index.html">Start here</a>
+        <a class="footer__link" href="../index.html#curriculum">Curriculum</a>
+        <a class="footer__link" href="../index.html#capstones">Capstones</a>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>Blood Handbook - static pages, no tracking.</span>
+      <span>Blood v0.0.27 reference build.</span>
+    </div>
+  </div>
+</footer>
+<!-- End: Footer                              -->
+<!-- ======================================== -->
+
+</body>
+</html>

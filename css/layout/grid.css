@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Layout: Grid - lesson shell and shared responsive grids
+   ========================================================================== */
+
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  width: 100%;
+  max-width: var(--layout-max);
+  margin-inline: auto;
+}
+
+@media (min-width: 64rem) {
+  .lesson-layout {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 75rem) {
+  .lesson-layout {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
+  }
+
+  .lesson-layout--no-toc {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  }
+}

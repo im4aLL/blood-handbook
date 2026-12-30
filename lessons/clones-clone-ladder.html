@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js-enabled");
+      try {
+        var theme = localStorage.getItem("blood-theme");
+        if (theme === "light" || theme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Clones and the clone ladder - Blood Handbook</title>
+  <meta name="description" content="Clone only when you mean to own: .clone() on views, .to_owned() on view T, .to_vec() on slices, and the zero-RC buffer rules.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <script src="../js/main.js" defer></script>
+</head>
+<body>
+
+<!-- ======================================== -->
+<!-- Start: Skip Link                         -->
+<!-- ======================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
+<!-- End: Skip Link                           -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Header / Navigation               -->
+<!-- ======================================== -->
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="../index.html" aria-label="Blood Handbook home">
+      <span class="nav__mark" aria-hidden="true">B/</span>
+      <span class="nav__name">Blood Handbook</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="../index.html">Start here</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="../index.html#capstones" data-section-link>Capstones</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle__icon theme-toggle__icon--sun"><svg class="icon icon--sun-light" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+        <span class="theme-toggle__icon theme-toggle__icon--moon"><svg class="icon icon--half-moon" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 11.5066C3 16.7497 7.25034 21 12.4934 21C16.2209 21 19.4466 18.8518 21 15.7259C12.4934 15.7259 8.27411 11.5066 8.27411 3C5.14821 4.55344 3 7.77915 3 11.5066Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      </button>
+      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="Open curriculum menu"><svg class="icon icon--menu" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 5H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 12H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 19H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<!-- End: Header / Navigation                 -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Mobile Drawer                     -->
+<!-- ======================================== -->
+<dialog class="drawer" id="site-drawer" aria-label="Site menu">
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <span class="drawer__title"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+      <button class="button button--icon-square drawer__close" type="button" data-drawer-close aria-label="Close menu"><svg class="icon icon--xmark" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+    <nav class="drawer__links" aria-label="Primary mobile">
+      <a class="drawer__link" href="../index.html">Start here</a>
+      <a class="drawer__link" href="../index.html#curriculum" data-section-link>Curriculum</a>
+      <a class="drawer__link" href="../index.html#capstones" data-section-link>Capstones</a>
+      <a class="drawer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="drawer__filter">
+      <span class="drawer__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="drawer-nav">
+    </div>
+    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum lessons">
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Start here</span>
+        <a class="drawer__lesson" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="drawer__lesson" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="drawer__lesson" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Language core</span>
+        <a class="drawer__lesson" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="drawer__lesson" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="drawer__lesson" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="drawer__lesson" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="drawer__lesson" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="drawer__lesson" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="drawer__lesson" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="drawer__lesson" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="drawer__lesson" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="drawer__lesson" href="text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="drawer__lesson" href="generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="drawer__lesson" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="drawer__lesson" href="refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Ownership and memory</span>
+        <a class="drawer__lesson" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="drawer__lesson" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="drawer__lesson" href="clones-clone-ladder.html" data-filter-item aria-current="page">Clones and the clone ladder</a>
+        <a class="drawer__lesson" href="linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
+        <a class="drawer__lesson" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Effects and errors</span>
+        <a class="drawer__lesson" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="drawer__lesson" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="drawer__lesson" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="drawer__lesson" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="drawer__lesson" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Testing and verification</span>
+        <a class="drawer__lesson" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="drawer__lesson" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="drawer__lesson" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="drawer__lesson" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="drawer__lesson" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Concurrency</span>
+        <a class="drawer__lesson" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="drawer__lesson" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="drawer__lesson" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="drawer__lesson" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Packages and the standard library</span>
+        <a class="drawer__lesson" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="drawer__lesson" href="std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="drawer__lesson" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="drawer__lesson" href="toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Professional practice</span>
+        <a class="drawer__lesson" href="style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
+        <a class="drawer__lesson" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="drawer__lesson" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="drawer__lesson" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Capstones</span>
+        <a class="drawer__lesson" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="drawer__lesson" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="drawer__lesson" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="drawer__lesson" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="drawer__lesson" href="capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Reference</span>
+        <a class="drawer__lesson" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="drawer__lesson" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="drawer__lesson" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="drawer__empty" data-filter-empty>No lessons match.</p>
+    </nav>
+  </div>
+</dialog>
+<!-- End: Mobile Drawer                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Lesson Layout                     -->
+<!-- ======================================== -->
+<main id="main">
+  <div class="lesson-layout">
+<!-- Start: Sidebar / Curriculum Tree -->
+<aside class="sidebar" aria-label="Curriculum">
+  <div class="sidebar__filter">
+    <span class="sidebar__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+    <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="sidebar-nav">
+  </div>
+  <nav class="sidebar__nav" id="sidebar-nav" aria-label="Curriculum lessons">
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Start here</span>
+        <a class="sidebar__link" href="install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="sidebar__link" href="tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="sidebar__link" href="blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Language core</span>
+        <a class="sidebar__link" href="files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="sidebar__link" href="values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="sidebar__link" href="operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="sidebar__link" href="control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="sidebar__link" href="functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="sidebar__link" href="structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="sidebar__link" href="enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="sidebar__link" href="option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="sidebar__link" href="collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="sidebar__link" href="text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="sidebar__link" href="generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="sidebar__link" href="derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="sidebar__link" href="refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Ownership and memory</span>
+        <a class="sidebar__link" href="ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="sidebar__link" href="mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="sidebar__link" href="clones-clone-ladder.html" data-filter-item aria-current="page">Clones and the clone ladder</a>
+        <a class="sidebar__link" href="linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
+        <a class="sidebar__link" href="bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Effects and errors</span>
+        <a class="sidebar__link" href="services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="sidebar__link" href="error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="sidebar__link" href="cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="sidebar__link" href="main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="sidebar__link" href="diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Testing and verification</span>
+        <a class="sidebar__link" href="unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="sidebar__link" href="property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="sidebar__link" href="deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="sidebar__link" href="model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="sidebar__link" href="incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Concurrency</span>
+        <a class="sidebar__link" href="tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="sidebar__link" href="racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="sidebar__link" href="channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="sidebar__link" href="pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Packages and the standard library</span>
+        <a class="sidebar__link" href="packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="sidebar__link" href="std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="sidebar__link" href="first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="sidebar__link" href="toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Professional practice</span>
+        <a class="sidebar__link" href="style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
+        <a class="sidebar__link" href="performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="sidebar__link" href="ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="sidebar__link" href="wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Capstones</span>
+        <a class="sidebar__link" href="capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="sidebar__link" href="capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="sidebar__link" href="capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="sidebar__link" href="capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="sidebar__link" href="capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="sidebar__group" data-filter-group>
+        <span class="sidebar__label">Reference</span>
+        <a class="sidebar__link" href="syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="sidebar__link" href="std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="sidebar__link" href="glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="sidebar__empty" data-filter-empty>No lessons match.</p>
+  </nav>
+</aside>
+<!-- End: Sidebar / Curriculum Tree -->
+
+    <!-- Start: Lesson Article -->
+    <article class="article">
+      <!-- Start: Lesson Header -->
+      <header class="article__header">
+        <div class="article__crumb">
+          <a href="../index.html#part-ownership-memory">Ownership and memory</a>
+          <span aria-hidden="true">/</span>
+          <span>Lesson</span>
+        </div>
+        <h1 class="article__title">Clones and the clone ladder</h1>
+        <p class="article__lead">Clone only when you mean to own: .clone() on views, .to_owned() on view T, .to_vec() on slices, and the zero-RC buffer rules.</p>
+        <div class="article__meta">
+          <span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> About 10 min read</span>
+          <span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Blood v0.0.27</span>
+        </div>
+      </header>
+      <!-- End: Lesson Header -->
+
+      <!-- Start: Lesson Body -->
+      <div class="article__body">
+<p>Cloning is how Blood makes a second owner, and it is always explicit. <code>.clone()</code> is built into the language, <code>@derive(Copy)</code> handles bitwise records, and the rest is a short ladder: borrow first, move when the caller is done, own what a view shows with <code>.to_owned()</code> or <code>.to_vec()</code>, and clone an owner only when two independent owners must exist.</p>
+<p>This lesson explains what <code>.clone()</code> actually copies for each type, why views and slices clone their reference instead of their contents, how the zero-RC buffer layout keeps costs predictable, and how to spot hidden clones in library calls and replace them with borrowing or moving methods.</p>
+<h2 id="what-clone-copies">What .clone() copies</h2>
+<p><code>.clone()</code> is built in and never derived or implemented. Do not write <code>Clone</code> in <code>@derive(...)</code> and do not write <code>impl std.Clone</code>; both are refused (<code>derive_attr</code> and <code>unsupported_type</code>). <code>std.Clone</code> is decided structurally: a non-linear type without interior mutability is <code>Clone</code> when all of its parts are <code>Clone</code>. A <code>linear</code> type or an <code>@interior_mut</code> type is never <code>Clone</code>, and neither is a <code>mut</code> reference. Views and slices are the borrowing exception: a <code>view T</code> or <code>[T]</code> is <code>Clone</code> even when <code>T</code> is not, because the clone copies only the reference or slice header; for example, <code>[std.cell.Cell&lt;u64&gt;]</code> is <code>Clone</code>. Inside generic code, a type parameter <code>T</code> needs a <code>std.Clone</code> or <code>std.Copy</code> bound before you can call <code>.clone()</code> on it; without one the error is <code>not_copyable</code>.</p>
+<p>What the call costs depends on what you call it on:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Receiver</th>
+<th scope="col"><code>.clone()</code> result</th>
+<th scope="col">Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Copy</code> value of a <code>@derive(Copy)</code> record</td>
+<td>Another value of the same type</td>
+<td>One bitwise load, no allocation</td>
+</tr>
+<tr>
+<td>Owner (<code>str</code>, <code>Vec&lt;T&gt;</code>, <code>buf&lt;T&gt;</code>, <code>Map</code>, <code>Set</code>, <code>Box&lt;T&gt;</code>)</td>
+<td>Independent owner of the same type</td>
+<td>Copies the heap storage; <code>Box</code> deep-copies the boxed value</td>
+</tr>
+<tr>
+<td><code>view T</code> (for example <code>view str</code>)</td>
+<td>Still a <code>view T</code></td>
+<td>Copies the borrow; it does not make an owner</td>
+</tr>
+<tr>
+<td><code>[T]</code> slice</td>
+<td>Still a <code>[T]</code></td>
+<td>Copies the slice header; it does not copy the elements</td>
+</tr>
+<tr>
+<td><code>Option&lt;view T&gt;</code></td>
+<td><code>.cloned()</code> gives <code>Option&lt;T&gt;</code></td>
+<td>Allocates owned values; <code>.cloned()</code> is on <code>std.Option</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>For inline or static <code>str</code> values, a clone is free: text of 23 bytes or fewer lives inside the 24-byte <code>str</code> inline, and a static literal is never freed. Heap text and heap containers are where <code>.clone()</code> allocates and copies.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/clones.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Order</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> customer</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "owner clone copies, view clone borrows"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> source </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "alpha"</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">concat</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">",beta"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> duplicate </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> source.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> duplicate </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> source</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> parts</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">view </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> source.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">split_views</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">","</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> first</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> view </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> parts</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> still_a_view</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> view </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> first.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> owned</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> still_a_view.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_owned</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> owned </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "alpha"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> owned_parts</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> []</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> part </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> parts </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        owned_parts.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">part.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_owned</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> owned_parts.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> owned_parts</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "beta"</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "cloning a Vec of views keeps views, not text"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> line </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "one two"</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> words</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">view </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> line.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">split_views</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">" "</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> copied</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">view </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> words.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> copied.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> copied</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_owned</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "one"</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "get_view borrows and get_cloned owns"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> orders</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Order</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Order</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> customer</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "Acme"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 45</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> },</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Order</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> customer</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "Beacon"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 180</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> },</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    ]</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> borrowed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Option</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">view </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Order</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> orders.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">get_view</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> borrowed.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_some</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> owned</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Option</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Order</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> borrowed.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">cloned</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> owned.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">is_some</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p><code>source.split_views(&quot;,&quot;)</code> returns <code>Vec&lt;view str&gt;</code> pointing into <code>source</code>; cloning that vector with <code>.clone()</code> duplicates the vector of borrows and still points into <code>source</code>. To build a <code>Vec&lt;str&gt;</code> of owned text, copy each part with <code>.to_owned()</code> (or <code>w.clone()</code> when <code>w</code> is an owned <code>str</code>). <code>Option&lt;view T&gt;.cloned()</code> is the same idea for one value, and <code>Vec.get_cloned(i)</code> is the explicit one-clone accessor; <code>get_view(i)</code> and <code>get_view(k)</code> on maps borrow instead.</p>
+<p>For a slice expression, the rule follows the type you are storing. A <code>str</code> slice you intend to keep in a <code>Vec&lt;str&gt;</code> or a struct field is written <code>s[a..b].clone()</code> (or <code>view.to_owned()</code> when the slice is already a <code>view str</code>). A <code>[T]</code> slice you intend to keep is written <code>slice.to_vec()</code>. A <code>view str</code> kept as a local should stay a <code>view str</code>; writing <code>let tail: view str = s[a..b]</code> is what avoids a needless owned copy in the first place.</p>
+<h2 id="the-clone-ladder">The clone ladder</h2>
+<p>Use the cheapest rung that satisfies the code. In order:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Rung</th>
+<th scope="col">Tool</th>
+<th scope="col">When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Borrow</td>
+<td>Read parameter, <code>view</code>, <code>v[i]</code>, <code>get_view</code>, <code>get_view_str</code>, <code>view_of</code>, <code>view_of_mut</code>, <code>keys_view</code>, <code>items_view</code>, <code>split_views</code></td>
+<td>The value is read during a call or a short scope and the source stays alive.</td>
+</tr>
+<tr>
+<td>2. Move</td>
+<td><code>move</code> at the parameter and call site, <code>for x in move xs</code>, <code>Vec.append_move</code>, <code>.into_vec()</code></td>
+<td>The caller will not use the value again. The last use of a local already moves it for free.</td>
+</tr>
+<tr>
+<td>3. Own a view</td>
+<td><code>.to_owned()</code> on <code>view T</code>, <code>.to_vec()</code> on <code>[T]</code>, <code>.cloned()</code> on <code>Option&lt;view T&gt;</code>, <code>s[a..b].clone()</code> for a <code>str</code> slice</td>
+<td>The value must outlive its source or be stored in an owning container.</td>
+</tr>
+<tr>
+<td>4. Clone an owner</td>
+<td><code>.clone()</code> on <code>str</code>, <code>Vec</code>, <code>Map</code>, <code>Set</code>, <code>Box</code>, a struct holding them</td>
+<td>Two independent owners must exist at the same time.</td>
+</tr>
+<tr>
+<td>5. Reuse</td>
+<td><code>.clear()</code>, <code>.truncate(0)</code>, <code>Vec.with_capacity</code>, <code>v.reserve(spare)</code>, <code>Bytes.clear()</code></td>
+<td>A loop builds the same output every round. Keep the capacity and refill it.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>The ladder matters because rungs 3 and 4 look similar in source and cost very different amounts. Calling <code>.clone()</code> on a <code>Vec</code> of 10,000 <code>str</code> values clones the vector spine and every string. Iterating the vector by read borrow and calling <code>.to_owned()</code> only on the strings you keep copies exactly what you need. Calling <code>.get_view(i)</code> in a loop copies nothing.</p>
+<p>A worked example is reading a line of text and keeping only the fields you need:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> split_fields</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> fields</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">view </span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> line.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">split_views</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">","</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> []</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> f </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> fields </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">f.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">trim_view</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">to_owned</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>Every part of the line stays a borrow until <code>to_owned()</code>; <code>trim_view</code> narrows the borrow without allocating, and only the final owned copy enters <code>out</code>.</p>
+<h2 id="copy-records-instead-of-clones">Copy records instead of clones</h2>
+<p>Small records should copy. <code>@derive(Copy)</code> makes a struct or enum bitwise-copyable, so assigning it, passing it by value, and storing it in a vector never allocate and never require <code>.clone()</code>. The bound is structural: every field must meet <code>std.Copy</code>. Primitive numbers and <code>bool</code> copy; another <code>@derive(Copy)</code> record or enum copies; views and slices copy their reference header; <code>str</code>, <code>Buf</code>, <code>Vec</code>, <code>Map</code>, <code>Set</code>, and <code>Box</code> do not.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/spans.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@derive</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Copy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Eq</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Show</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Span</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> start</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u32</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "copy records need no clone"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Span</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> start</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 8</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 4</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> spans</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Span</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">a</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> spans.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>If a field is an owner, <code>@derive(Copy)</code> fails with <code>invalid_copy</code> and names the field. Drop <code>Copy</code> from the derive and clone deliberately where two owners are required. In generic code, bound by <code>T: std.Copy</code> when the body can copy bits, or <code>T: std.Clone</code> when it may clone heap owners; <code>std.Copy</code> implies <code>std.Clone</code>, so a <code>Copy</code> type can use <code>.clone()</code> too, at bitwise cost.</p>
+<div class="callout callout--tip">
+  <span class="callout__rule" aria-hidden="true"></span>
+  <div>
+    <span class="callout__label"><svg class="icon icon--check-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Copy is for small values</span>
+    <p>A <code>Span</code>, a pointer-sized handle, or a small coordinate pair is a good <code>Copy</code> record. A record with a <code>str</code> or <code>Vec</code> field is not: those own heap storage, so copying them bitwise would create two owners of one allocation. Let them be affine and move them, or clone at the two places that truly need independent storage.</p>
+
+  </div>
+</div>
+<h2 id="zero-rc-buffers-and-hidden-clones">Zero-RC buffers and hidden clones</h2>
+<p>Blood's buffers are compact and have no hidden reference counting or copy-on-write. On 64-bit hosts:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Type</th>
+<th scope="col">Size</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>buf&lt;T&gt;</code> / <code>Vec&lt;T&gt;</code></td>
+<td>24 bytes</td>
+<td><code>{ ptr, len, cap }</code>. One owner; <code>.clone()</code> duplicates the heap block.</td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td>24 bytes</td>
+<td>Up to 23 bytes inline; longer text is on the heap. Static literals are never freed.</td>
+</tr>
+<tr>
+<td><code>Box&lt;T&gt;</code></td>
+<td>8 bytes</td>
+<td>4 on 32-bit. One owner; null niche makes <code>Option&lt;Box&lt;T&gt;&gt;</code> the same size; <code>.clone()</code> deep-copies.</td>
+</tr>
+<tr>
+<td><code>Map&lt;K, V&gt;</code> / <code>Set&lt;T&gt;</code></td>
+<td>Header of buffers plus a growth counter</td>
+<td>One owner; <code>.clone()</code> duplicates keys and values.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>Shared&lt;T&gt;</code>, <code>Channel&lt;T&gt;</code>, <code>Sink&lt;T&gt;</code>, and <code>std.sys.Waker</code> are the exceptions that use atomic reference counts; the <code>Shared</code>, <code>Channel</code>, and <code>Sink</code> handles are linear and covered in <a href="linear-types-box-shared.html">Linear types, Box, and Shared</a>. Recursive enum cells are headerless and uniquely owned, and <code>.clone()</code> deep-copies them. Slices and views do not keep a buffer alive: a <code>view str</code> or <code>[T]</code> points into storage its lender owns, and the loan ends at the holder's last use.</p>
+<p>Hidden clones come from library methods that clone under a short name. The main ones in 0.0.27 are:</p>
+<div class="table"><div class="table__scroll"><table class="table__el">
+<thead>
+<tr>
+<th scope="col">Call</th>
+<th scope="col">Hidden clone</th>
+<th scope="col">Prefer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Vec.get(i)</code></td>
+<td>Clones the element on a hit</td>
+<td><code>v.get_view(i)</code>, <code>v[i]</code>, or <code>get_cloned(i)</code> when owning</td>
+</tr>
+<tr>
+<td><code>Vec.find(pred)</code></td>
+<td>Clones the first match</td>
+<td><code>v.find_index(pred)</code> or <code>for x in v</code></td>
+</tr>
+<tr>
+<td><code>Vec.filter(keep)</code></td>
+<td>Clones every kept item into a new <code>Vec</code></td>
+<td><code>v.retain(keep)</code> in place, or a loop</td>
+</tr>
+<tr>
+<td><code>Vec.slice(v, a, b)</code></td>
+<td>Allocates and clones items into a new <code>Vec</code></td>
+<td><code>v.view_of()[a..b]</code> or <code>v.slice_mut(a, b)</code></td>
+</tr>
+<tr>
+<td><code>Map.get</code>, <code>Map.lookup*</code></td>
+<td>Clones the value on a hit</td>
+<td><code>m.get_view(k)</code>, <code>m.get_view_str(key)</code></td>
+</tr>
+<tr>
+<td><code>Map.keys/values/entries</code></td>
+<td>Clones into new vectors</td>
+<td><code>keys_view</code>, <code>values_view</code>, <code>for_each</code>, <code>into_entries</code></td>
+</tr>
+<tr>
+<td><code>OrderedMap.get</code>, <code>at_index</code>, <code>keys</code>, <code>values</code>, <code>entries</code></td>
+<td>Clones keys or values</td>
+<td><code>get_view</code>, <code>key_view_at</code>, <code>value_view_at</code>, <code>for_each</code>, <code>into_entries</code></td>
+</tr>
+<tr>
+<td><code>Set.items()</code></td>
+<td>Clones into a new <code>Vec</code></td>
+<td><code>items_view()</code> or <code>for_each</code></td>
+</tr>
+<tr>
+<td><code>Vec.append_cloned(mut v, more)</code></td>
+<td>Clones every item of <code>more</code></td>
+<td><code>append_move(mut v, move more)</code> or <code>append_copy</code></td>
+</tr>
+<tr>
+<td><code>std.json.Value.get</code> / <code>.at</code></td>
+<td>Clones the matched subtree</td>
+<td><code>Value.get_view</code> / <code>Value.at_view</code></td>
+</tr>
+<tr>
+<td><code>b.to_str()?.clone()</code></td>
+<td><code>to_str()</code> already returns owned text</td>
+<td>Drop the <code>.clone()</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>A few more clone traps are worth memorizing:</p>
+<ul>
+<li><code>match move</code> on an implicitly recursive enum (such as <code>enum List { Empty, Node { value: u64, next: List } }</code>) deep-clones every extracted tail. Use an explicit <code>Box&lt;T&gt;</code> with <code>.take()</code>, or a <code>Vec</code> index arena.</li>
+<li>Cloning a field through a <code>get_view</code> borrow in generic code can fail with <code>view_escapes</code> or <code>moved_read_param</code>; use <code>Vec.get_cloned(i)</code> and destructure the owned value, or index the element directly.</li>
+<li>Keys passed to <code>contains</code>, <code>contains_str</code>, <code>contains_bytes</code>, <code>remove</code>, and <code>shift_remove</code> are already borrowed; cloning them adds an allocation for nothing.</li>
+<li><code>v[i]</code>, <code>v[i].field</code>, and <code>for x in v</code> never produce an owner. They stay views until their last use; if you need to break the loan before mutating the container, clone the one field you need.</li>
+<li>Binding a temporary <code>.view_of()</code> slice across calls can cut the borrow short; bind the owning <code>Vec</code> to a <code>let</code> first so the view stays tied to a live binding.</li>
+</ul>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/audit.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">/// Copies one string per row, because the result owns its names.</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> names</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Row</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> []</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> r </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rows </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">r</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#8A8A83;--shiki-light-font-style:italic;--shiki-dark:#7F7F78;--shiki-dark-font-style:italic">/// Borrows the first row instead of cloning it for a fallback.</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> first_qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Row</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    match</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rows.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">get_view</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Some</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">r</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> r</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        .</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">None</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "names owns, first_qty borrows"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Row</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "bolt"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> },</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "nut"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 9</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> },</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    ]</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> got </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> names</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> got </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"bolt"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "nut"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> first_qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p><code>first_qty</code> never clones a row: <code>rows.get_view(0)</code> borrows the element as <code>Option&lt;view Row&gt;</code>, and reading <code>r.qty</code> copies a <code>u64</code>. <code>names</code> must clone <code>r.name</code> because the returned <code>Vec&lt;str&gt;</code> owns its strings; the loop itself only borrows each row.</p>
+<h2 id="moves-reuse-and-a-clone-audit">Moves, reuse, and a clone audit</h2>
+<p>Before adding a clone, ask whether the old binding is used later. If not, let the last use move it for free: pass <code>move v</code> into a function that stores or consumes it, use <code>for x in move v</code> when iterating consumes the vector, and prefer <code>Vec.append_move(mut dst, move src)</code> over <code>append_cloned</code>. <code>b.into_vec()</code> and <code>Bytes.from_vec(move v)</code> transfer byte storage without copying. When a struct is updated, <code>Row { n: 6, ..old }</code> moves the non-<code>Copy</code> fields out of <code>old</code> instead of cloning them.</p>
+<p>For repeated output, keep the allocation and reset the length: <code>v.clear()</code> and <code>v.truncate(0)</code> keep capacity, <code>Vec.with_capacity(n)</code> reserves up front, <code>v.reserve(spare)</code> grows once, and <code>std.bytes.Bytes</code> is the buffer for hot byte output. Avoid <code>Vec.remove(0)</code> in a loop because it shifts the rest; use <code>std.VecDeque.pop_front</code>, a cursor, or <code>for x in move v</code>. For slot updates, <code>std.mem.replace(mut slot, move value)</code> and <code>std.mem.take(mut slot)</code> swap owners in place with no clone, and <code>Vec.replace</code> / <code>Vec.take</code> do the same by index.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/reuse.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "clear keeps capacity for the next round"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">u64</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">with_capacity</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">16</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> cap </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">cap</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clear</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">cap</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> >=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> cap</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">3</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 3</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "move out and replace a slot"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> slot</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "old"</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> previous </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">mem.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">replace</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">mut</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> slot</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "new"</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> previous </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "old"</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> slot </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "new"</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>A quick audit method for an unfamiliar file: find every <code>.clone()</code>, classify it as a <code>Copy</code> value (drop it), a view becoming owned (keep <code>.to_owned()</code> or <code>.to_vec()</code> and consider whether the owner really needs it), or an owner duplicated (check whether the first owner is dead afterwards; if so, replace the clone with a move). Then check the hidden-clone table for <code>get</code>, <code>filter</code>, <code>find</code>, <code>keys</code>, <code>values</code>, <code>entries</code>, and <code>items</code> calls. The <a href="performance-bench-profiling.html">performance lesson</a> covers how to measure the remaining copies with <code>buffer_copies()</code> and <code>@budget</code> budgets.</p>
+<div class="exercise">
+  <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
+<path d="M16 4L8 4" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 4.5L9 10.2602C9 10.7376 8.82922 11.1992 8.51851 11.5617L3.48149 17.4383C3.17078 17.8008 3 18.2624 3 18.7398V19C3 20.1046 3.89543 21 5 21L19 21C20.1046 21 21 20.1046 21 19V18.7398C21 18.2624 20.8292 17.8008 20.5185 17.4383L15.4815 11.5617C15.1708 11.1992 15 10.7376 15 10.2602L15 4.5" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 9.01L12.01 8.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Try it</span>
+  <h3 class="exercise__title">Remove the unnecessary clones</h3>
+  <p>This function compiles but makes three copies it does not need. Rewrite it so it clones only the final strings that must be owned, and explain each change.</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> str</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> labels</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Row</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> picked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Row</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">filter </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> r </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=></span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> r</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">qty </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> []</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> i </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">..</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">picked.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">len</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> row </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> picked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">[</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">i</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><details class="exercise__details">
+  <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Show solution</summary>
+  <div class="exercise__answer"><p><code>filter</code> clones every kept row into a new vector, <code>let row = picked[i].clone()</code> clones the row again, and <code>picked</code> is a new owner. Borrow rows instead and clone only the name that enters the returned <code>Vec&lt;str&gt;</code>:</p>
+<div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">Blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> labels</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Row</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> out</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">str</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> []</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    for</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> row </span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">in</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rows </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">qty </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">            out.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">push</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">name.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">clone</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">        }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    out</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "labels"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Vec</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Row</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">></span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "bolt"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> },</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "spare"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> },</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Row</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> name</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "nut"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> qty</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 9</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> },</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    ]</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> labels</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">rows</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> [</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"bolt"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "nut"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">]</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div><p>The loop borrows each row from <code>rows</code>; <code>row.name.clone()</code> is the one copy that survives because the returned vector must own its strings. If the caller did not need <code>rows</code> afterwards, passing <code>move rows</code> and consuming the vector would still work; either way no <code>Row</code> itself is cloned.</p>
+</div>
+</details>
+
+</div>
+<h2 id="what-comes-next">What comes next</h2>
+<p>You can now pick the right rung of the ladder: borrow with views and <code>get_view</code>, move at the last use, own with <code>.to_owned()</code> or <code>.to_vec()</code>, clone only for two real owners, and reuse buffers instead of reallocating each round. <a href="linear-types-box-shared.html">Linear types, Box, and Shared</a> shows how <code>linear</code> values change the rules by requiring explicit consumption, and how <code>Box</code> and <code>Shared</code> handle recursion and shared ownership without hidden clones.</p>
+
+      </div>
+      <!-- End: Lesson Body -->
+
+      <!-- Start: Lesson Footer -->
+      <footer class="article__footer">
+<!-- Start: Prev / Next Pager -->
+<nav class="pager" aria-label="Lesson navigation">
+    <a class="pager__item pager__item--prev" href="mut-move-views.html">
+      <span class="pager__label"><svg class="icon icon--nav-arrow-left" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M15 6L9 12L15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Previous</span>
+      <span class="pager__title">Mut, move, and views</span>
+    </a>
+    <a class="pager__item pager__item--next" href="linear-types-box-shared.html">
+      <span class="pager__label">Next <svg class="icon icon--nav-arrow-right" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M9 6L15 12L9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <span class="pager__title">Linear types, Box, and Shared</span>
+    </a>
+</nav>
+<!-- End: Prev / Next Pager -->
+      </footer>
+      <!-- End: Lesson Footer -->
+    </article>
+    <!-- End: Lesson Article -->
+
+<!-- Start: On This Page Rail -->
+<aside class="toc" aria-label="On this page">
+  <span class="toc__label">On this page</span>
+  <ul class="toc__list">
+      <li><a class="toc__link" href="#what-clone-copies">What .clone() copies</a></li>
+      <li><a class="toc__link" href="#the-clone-ladder">The clone ladder</a></li>
+      <li><a class="toc__link" href="#copy-records-instead-of-clones">Copy records instead of clones</a></li>
+      <li><a class="toc__link" href="#zero-rc-buffers-and-hidden-clones">Zero-RC buffers and hidden clones</a></li>
+      <li><a class="toc__link" href="#moves-reuse-and-a-clone-audit">Moves, reuse, and a clone audit</a></li>
+      <li><a class="toc__link" href="#what-comes-next">What comes next</a></li>
+  </ul>
+</aside>
+<!-- End: On This Page Rail -->
+  </div>
+</main>
+<!-- End: Lesson Layout                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Footer                            -->
+<!-- ======================================== -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Official</span>
+        <a class="footer__link" href="https://blood-lang.org" target="_blank" rel="noreferrer">blood-lang.org</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub repository</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" target="_blank" rel="noreferrer">Releases</a>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Guide</span>
+        <a class="footer__link" href="../index.html">Start here</a>
+        <a class="footer__link" href="../index.html#curriculum">Curriculum</a>
+        <a class="footer__link" href="../index.html#capstones">Capstones</a>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>Blood Handbook - static pages, no tracking.</span>
+      <span>Blood v0.0.27 reference build.</span>
+    </div>
+  </div>
+</footer>
+<!-- End: Footer                              -->
+<!-- ======================================== -->
+
+</body>
+</html>

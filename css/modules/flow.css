@@ -1,0 +1,41 @@
+/* ==========================================================================
+   Flow - how this guide works band
+   ========================================================================== */
+
+.flow {
+}
+
+.flow__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+.flow__item {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding-left: var(--space-6);
+  border-left: 1px solid var(--color-border);
+}
+
+.flow__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-snug);
+}
+
+.flow__copy {
+  max-width: 38ch;
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 48rem) {
+  .flow__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}

@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Table - hairline data table with horizontal scroll wrapper
+   ========================================================================== */
+
+.table {
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.table__scroll {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.table__el {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.table__el th,
+.table__el td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table__el tr:last-child td {
+  border-bottom: 0;
+}
+
+.table__el th {
+  background: var(--color-surface-muted);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.table__el td {
+  color: var(--color-text-secondary);
+}
+
+.table__el td:first-child {
+  color: var(--color-text);
+}
+
+.table__el tbody tr {
+  transition: background-color var(--duration-fast) ease;
+}
+
+.table__el tbody tr:hover {
+  background: var(--color-surface-muted);
+}

@@ -1,0 +1,85 @@
+/* ==========================================================================
+   Code block - Shiki dual-theme output with title bar and copy control
+   ========================================================================== */
+
+.code-block {
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-code-bg);
+  overflow: hidden;
+}
+
+.code-block__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+}
+
+.code-block__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.code-block__lang {
+  color: var(--color-text-faint);
+}
+
+.code-block__copy {
+  width: 1.875rem;
+  height: 1.875rem;
+  flex: none;
+  font-size: 0.95rem;
+}
+
+.code-block__pre {
+  margin: 0;
+  padding: 1rem 1.125rem 1.15rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  tab-size: 4;
+  scrollbar-width: thin;
+}
+
+.code-block__pre code {
+  font-family: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  white-space: pre;
+}
+
+.code-block .shiki {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}
+
+.code-block .shiki code {
+  font-family: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.code-block .shiki span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark));
+}

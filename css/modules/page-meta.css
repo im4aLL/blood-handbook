@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Page meta - thin fact strip under the home hero
+   ========================================================================== */
+
+.page-meta {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.page-meta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-4);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.page-meta__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.page-meta__link {
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 0.25em;
+  transition: color var(--duration-fast) ease, text-decoration-color var(--duration-fast) ease;
+}
+
+.page-meta__link:hover {
+  color: var(--color-text);
+  text-decoration-color: var(--color-accent);
+}

@@ -1,0 +1,55 @@
+/* ==========================================================================
+   Theme toggle - two-state control that follows the system scheme by default
+   ========================================================================== */
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  background: transparent;
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.theme-toggle:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+.theme-toggle__icon {
+  font-size: 1.0625rem;
+  line-height: 1;
+}
+
+.theme-toggle__icon--sun {
+  display: block;
+}
+
+.theme-toggle__icon--moon {
+  display: none;
+}
+
+/* Explicit stored override */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle__icon--sun {
+  display: none;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle__icon--moon {
+  display: block;
+}
+
+/* System preference when no explicit override is pinned */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle__icon--sun {
+    display: none;
+  }
+
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-toggle__icon--moon {
+    display: block;
+  }
+}

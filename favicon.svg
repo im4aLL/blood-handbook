@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Blood Handbook">
+  <rect width="64" height="64" rx="10" fill="#e42430"/>
+  <path fill-rule="evenodd" d="M11 15H25C31.5 15 35 18 35 23.5C35 27 33 29.5 29.5 31C33.5 32.5 36 35.5 36 40C36 45.5 32 49 25 49H11V15ZM19 21.5V28H24.5C27.2 28 28.8 26.9 28.8 24.8C28.8 22.7 27.2 21.5 24.5 21.5H19ZM19 34V42H25C28 42 29.8 40.8 29.8 38C29.8 35.2 28 34 25 34H19Z" fill="#ffffff"/>
+  <path d="M46 14H53L44 50H37L46 14Z" fill="#ffffff"/>
+</svg>

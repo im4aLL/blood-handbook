@@ -1,0 +1,45 @@
+/* ==========================================================================
+   Blood Handbook - CSS entry point (SMACSS order)
+   ========================================================================== */
+
+/* Base */
+@import url("./base/reset.css");
+@import url("./base/tokens.css");
+@import url("./themes/accent.css");
+@import url("./base/typography.css");
+@import url("./base/animations.css");
+
+/* Layout */
+@import url("./layout/container.css");
+@import url("./layout/grid.css");
+@import url("./layout/page-frame.css");
+
+/* Modules - one file per BEM block */
+@import url("./modules/skip-link.css");
+@import url("./modules/nav.css");
+@import url("./modules/theme-toggle.css");
+@import url("./modules/drawer.css");
+@import url("./modules/button.css");
+@import url("./modules/badge.css");
+@import url("./modules/ornament.css");
+@import url("./modules/code-block.css");
+@import url("./modules/callout.css");
+@import url("./modules/table.css");
+@import url("./modules/exercise.css");
+@import url("./modules/form.css");
+@import url("./modules/hero.css");
+@import url("./modules/terminal.css");
+@import url("./modules/page-meta.css");
+@import url("./modules/paths.css");
+@import url("./modules/curriculum.css");
+@import url("./modules/flow.css");
+@import url("./modules/sidebar.css");
+@import url("./modules/article.css");
+@import url("./modules/toc.css");
+@import url("./modules/pager.css");
+@import url("./modules/footer.css");
+@import url("./modules/not-found.css");
+@import url("./modules/ds.css");
+
+/* State */
+@import url("./state/states.css");

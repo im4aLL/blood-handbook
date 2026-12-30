@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Button - pills, outline, square utility, text links
+   ========================================================================== */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-normal);
+  color: var(--color-text);
+  background: transparent;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.button:hover {
+  transform: translateY(-0.0625rem);
+}
+
+.button:active {
+  transform: translateY(0);
+}
+
+.button .icon {
+  font-size: 1.05em;
+}
+
+.button__state {
+  display: inline-grid;
+  place-items: center;
+}
+
+.button__state--check {
+  display: none;
+}
+
+.button.is-copied .button__state--copy {
+  display: none;
+}
+
+.button.is-copied .button__state--check {
+  display: inline-grid;
+}
+
+.button__arrow {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.button:hover .button__arrow {
+  transform: translate(0.125rem, -0.125rem);
+}
+
+.button--primary {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.button--primary:hover {
+  background: color-mix(in srgb, var(--color-accent) 86%, var(--color-bg));
+}
+
+.button--outline {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.button--outline:hover {
+  border-color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+.button--ghost {
+  padding-inline: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.button--ghost:hover {
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+.button--square {
+  border-radius: var(--radius-sm);
+}
+
+.button--icon-square {
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  background: transparent;
+}
+
+.button--icon-square:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  background: var(--color-surface-muted);
+}
+
+.button--link {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, var(--color-accent-ink) 45%, transparent);
+}
+
+.button--link:hover {
+  transform: none;
+  text-decoration-color: var(--color-accent-ink);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}

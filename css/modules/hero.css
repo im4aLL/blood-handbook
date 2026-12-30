@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Hero - home page typographic stage with terminal install block
+   ========================================================================== */
+
+.hero {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: end;
+  min-height: min(78svh, 48rem);
+  padding-block: clamp(3.5rem, 8vw, 7.5rem) clamp(2.5rem, 4vw, 4rem);
+}
+
+.hero__copy {
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+  max-width: 46rem;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hero__title {
+  font-size: var(--text-hero);
+  font-weight: var(--weight-light);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-tightest);
+  color: var(--color-text);
+}
+
+.hero__title-accent {
+  color: var(--color-accent-ink);
+}
+
+.hero__lead {
+  max-width: 46ch;
+  font-size: var(--text-md);
+  line-height: var(--leading-base);
+  color: var(--color-text-secondary);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+}
+
+.hero__visual {
+  min-width: 0;
+  align-self: end;
+}
+
+@media (max-width: 64rem) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: var(--space-10);
+  }
+
+  .hero__visual {
+    width: 100%;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero__inner {
+    padding-block: var(--space-12) var(--space-10);
+  }
+
+  .hero__actions .button {
+    flex: 1 1 auto;
+  }
+}

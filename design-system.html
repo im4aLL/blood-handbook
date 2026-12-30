@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js-enabled");
+      try {
+        var theme = localStorage.getItem("blood-theme");
+        if (theme === "light" || theme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Design System - Blood Handbook</title>
+  <meta name="description" content="Design system for the Blood Handbook site: tokens, typography, components, forms, icons, motion, and BEM modules.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+<!-- ======================================== -->
+<!-- Start: Skip Link                         -->
+<!-- ======================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
+<!-- End: Skip Link                           -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Header / Navigation               -->
+<!-- ======================================== -->
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="./index.html" aria-label="Blood Handbook home">
+      <span class="nav__mark" aria-hidden="true">B/</span>
+      <span class="nav__name">Blood Handbook</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="./index.html">Start here</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="./index.html#curriculum">Curriculum</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="./index.html#capstones">Capstones</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle__icon theme-toggle__icon--sun"><svg class="icon icon--sun-light" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+        <span class="theme-toggle__icon theme-toggle__icon--moon"><svg class="icon icon--half-moon" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 11.5066C3 16.7497 7.25034 21 12.4934 21C16.2209 21 19.4466 18.8518 21 15.7259C12.4934 15.7259 8.27411 11.5066 8.27411 3C5.14821 4.55344 3 7.77915 3 11.5066Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      </button>
+      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="Open curriculum menu"><svg class="icon icon--menu" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 5H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 12H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 19H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<!-- End: Header / Navigation                 -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Mobile Drawer                     -->
+<!-- ======================================== -->
+<dialog class="drawer" id="site-drawer" aria-label="Site menu">
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <span class="drawer__title"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+      <button class="button button--icon-square drawer__close" type="button" data-drawer-close aria-label="Close menu"><svg class="icon icon--xmark" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+    <nav class="drawer__links" aria-label="Primary mobile">
+      <a class="drawer__link" href="./index.html">Start here</a>
+      <a class="drawer__link" href="./index.html#curriculum">Curriculum</a>
+      <a class="drawer__link" href="./index.html#capstones">Capstones</a>
+      <a class="drawer__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub</a>
+    </nav>
+    <nav class="drawer__nav" aria-label="Design system sections">
+      <div class="drawer__group">
+        <span class="drawer__label">Design system</span>
+        <a class="drawer__lesson" href="#typography">Typography</a>
+        <a class="drawer__lesson" href="#color">Color and themes</a>
+        <a class="drawer__lesson" href="#layout">Layout and spacing</a>
+        <a class="drawer__lesson" href="#actions">Buttons and links</a>
+        <a class="drawer__lesson" href="#code">Code and content</a>
+        <a class="drawer__lesson" href="#forms">Forms and controls</a>
+        <a class="drawer__lesson" href="#lesson-shell">Lesson shell</a>
+        <a class="drawer__lesson" href="#home-patterns">Home patterns</a>
+        <a class="drawer__lesson" href="#icons">Icons and ornament</a>
+        <a class="drawer__lesson" href="#motion">Motion</a>
+        <a class="drawer__lesson" href="#architecture">Architecture</a>
+      </div>
+    </nav>
+  </div>
+</dialog>
+<!-- End: Mobile Drawer                       -->
+<!-- ======================================== -->
+
+<main id="main" class="ds">
+  <div class="container">
+
+    <!-- ======================================== -->
+    <!-- Start: Design System Intro               -->
+    <!-- ======================================== -->
+    <header class="ds__intro">
+      <p class="ornament__eyebrow" data-reveal>
+        <span class="ornament__caliper" aria-hidden="true"><span class="ornament__caliper-bead"></span></span>
+        <span>Design system</span>
+      </p>
+      <h1 class="ds__title">
+        <span class="animate-rise"><span>Signals, measured</span></span>
+        <span class="animate-rise"><span>in monospace.</span></span>
+      </h1>
+      <p class="ds__lead animate-fade">A dual-theme hairline system for the Blood handbook site: JetBrains Mono across every surface, an obsidian and gallery-white palette that follows the browser preference, one Blood crimson accent, Shiki syntax colors, and custom controls with zero browser-default chrome.</p>
+      <div class="ds__badges animate-fade" style="--fade-delay: 280ms;">
+        <span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Pre-alpha</span>
+        <span class="badge">Blood v0.0.27</span>
+        <span class="badge">Light and dark</span>
+        <span class="badge">JetBrains Mono</span>
+        <span class="badge">Shiki dual theme</span>
+      </div>
+      <p class="ds__note animate-fade" style="--fade-delay: 340ms;">The theme follows your browser color preference by default. Use the toggle in the header to pin light or dark; toggling back to the system value clears the stored override. The page uses fluid width with responsive gutters and no fixed container max-width.</p>
+    </header>
+    <!-- End: Design System Intro                 -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Typography                        -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="typography" aria-labelledby="ds-type-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Type</span>
+        <h2 class="ds__section-title" id="ds-type-title">JetBrains Mono across the whole scale</h2>
+        <p class="ds__section-desc">One family carries display, body, code, and micro labels. Display sizes stay light with tight negative tracking; body copy keeps a steady line-height and a 70ch measure. Headings balance, paragraphs pretty-wrap.</p>
+      </div>
+
+      <div class="ds__panel" data-reveal>
+        <div class="ds__typescale">
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Display / Hero</strong>
+              <span>--text-hero, weight 300, tracking -0.045em</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--hero">Learn Blood.</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Article title</strong>
+              <span>--text-article, weight 400, leading 1.1</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--article">Functions, methods, and closures</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Section heading</strong>
+              <span>--text-2xl, weight 400, leading 1.12</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--h2">Ownership and memory</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Lead</strong>
+              <span>--text-md, secondary ink, 1.68 leading</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--lead">Every lesson pairs a short idea with a complete Blood file you can run and test.</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Body</strong>
+              <span>--text-base, 0.9375rem, 1.72 leading</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--body">Blood checks ownership at compile time, with no garbage collector and no lifetime parameters. Params borrow by default, and callers repeat mut or move where the callee needs them.</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Small</strong>
+              <span>--text-sm for code, nav, captions</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--small">Run <code>blood test</code> after every edit. Failures print the smallest input that still fails.</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Micro</strong>
+              <span>--text-2xs, uppercase, tracking 0.09em</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--micro">Pre-alpha - Blood v0.0.27 - Last verified build</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds__grid ds__grid--2">
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Weights</span>
+          <div class="ds__stack ds__stack--column ds__stack--tight">
+            <span class="ds__weight ds__weight--light">Light 300 - display and numerals</span>
+            <span class="ds__weight ds__weight--regular">Regular 400 - body and headings</span>
+            <span class="ds__weight ds__weight--medium">Medium 500 - labels and active states</span>
+            <span class="ds__weight ds__weight--semibold">Semibold 600 - names and strong marks</span>
+            <span class="ds__weight ds__weight--bold">Bold 700 - reserved for emphasis</span>
+          </div>
+        </div>
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Tabular numerals</span>
+          <p class="ds__note">Code, table cells, version numbers, and counters use tabular figures so columns stay aligned.</p>
+          <div class="ds__stack ds__numerals">
+            <span>0.0.27</span>
+            <span>0123456789</span>
+            <span>u64</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Typography                          -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Color and Themes                  -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="color" aria-labelledby="ds-color-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Color and themes</span>
+        <h2 class="ds__section-title" id="ds-color-title">Two polarities, one accent</h2>
+        <p class="ds__section-desc">Both palettes are always defined through semantic tokens with light-dark(). The root color-scheme follows the browser preference; the theme toggle updates the color-scheme meta tag without a page reload. Accent stays between two and six percent of any screen: brand mark, active markers, links, primary CTA, and syntax keywords.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--2">
+        <!-- Start: Light Theme Preview -->
+        <div class="ds__preview ds__preview--light" data-reveal>
+          <div class="ds__preview-title"><span>Light palette</span><span class="ds__preview-code">color-scheme: light</span></div>
+          <div class="ds__swatches">
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-bg);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-bg</span><span class="ds__swatch-hex">#f8f8f6</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-surface);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-surface</span><span class="ds__swatch-hex">#ffffff</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-surface-muted);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-surface-muted</span><span class="ds__swatch-hex">#f1f1ee</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-code-bg);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-code-bg</span><span class="ds__swatch-hex">#f4f4f1</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-border);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-border</span><span class="ds__swatch-hex">#e3e3de</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text</span><span class="ds__swatch-hex">#111110</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-secondary);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-secondary</span><span class="ds__swatch-hex">#42423e</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-muted);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-muted</span><span class="ds__swatch-hex">#66665f</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-faint);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-faint</span><span class="ds__swatch-hex">#8a8a83</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent</span><span class="ds__swatch-hex">#e42430</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-ink);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-ink</span><span class="ds__swatch-hex">#bf121c</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-soft-strong);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-soft-strong</span><span class="ds__swatch-hex">rgba(228, 36, 48, 0.16)</span></figcaption>
+            </figure>
+          </div>
+          <p class="ds__note">Text contrast: primary 17.4:1, secondary 9.6:1, muted 5.6:1 on the gallery ground. Accent ink 6.0:1 on white; white on accent fill 5.7:1.</p>
+        </div>
+        <!-- End: Light Theme Preview -->
+
+        <!-- Start: Dark Theme Preview -->
+        <div class="ds__preview ds__preview--dark" data-reveal>
+          <div class="ds__preview-title"><span>Dark palette</span><span class="ds__preview-code">color-scheme: dark</span></div>
+          <div class="ds__swatches">
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-bg);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-bg</span><span class="ds__swatch-hex">#070707</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-surface);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-surface</span><span class="ds__swatch-hex">#0e0e0e</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-surface-muted);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-surface-muted</span><span class="ds__swatch-hex">#101010</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-code-bg);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-code-bg</span><span class="ds__swatch-hex">#0b0b0b</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-border);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-border</span><span class="ds__swatch-hex">rgba(255, 255, 255, 0.10)</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text</span><span class="ds__swatch-hex">#f2f2ee</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-secondary);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-secondary</span><span class="ds__swatch-hex">#c2c2bb</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-muted);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-muted</span><span class="ds__swatch-hex">#92928b</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-faint);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-faint</span><span class="ds__swatch-hex">#6b6b65</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent</span><span class="ds__swatch-hex">#e42430</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-ink);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-ink</span><span class="ds__swatch-hex">#ff646d</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-soft-strong);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-soft-strong</span><span class="ds__swatch-hex">rgba(228, 36, 48, 0.26)</span></figcaption>
+            </figure>
+          </div>
+          <p class="ds__note">Text contrast: primary 16.9:1, secondary 11.3:1, muted 6.2:1 on obsidian. Accent ink 6.6:1 on obsidian; white on accent fill 5.7:1.</p>
+        </div>
+        <!-- End: Dark Theme Preview -->
+      </div>
+    </section>
+    <!-- End: Color and Themes                    -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Layout, Spacing, Radius, Hairlines -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="layout" aria-labelledby="ds-layout-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Layout and spacing</span>
+        <h2 class="ds__section-title" id="ds-layout-title">Fluid frame, rhythmic hairlines</h2>
+        <p class="ds__section-desc">The page spans the full viewport with responsive edge gutters. The lesson shell uses 17rem for the sidebar, a flexible article column capped at 70ch for reading, and 13rem for the on-this-page rail above 75rem. Everything sits on a 0.25rem spacing scale and a 0.25rem card radius.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--wide">
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Spacing scale (rem)</span>
+          <div class="ds__spacing">
+            <div class="ds__space-row"><span>--space-1</span><span>0.25rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-1);"></span></div>
+            <div class="ds__space-row"><span>--space-2</span><span>0.5rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-2);"></span></div>
+            <div class="ds__space-row"><span>--space-3</span><span>0.75rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-3);"></span></div>
+            <div class="ds__space-row"><span>--space-4</span><span>1rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-4);"></span></div>
+            <div class="ds__space-row"><span>--space-6</span><span>1.5rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-6);"></span></div>
+            <div class="ds__space-row"><span>--space-8</span><span>2rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-8);"></span></div>
+            <div class="ds__space-row"><span>--space-12</span><span>3rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-12);"></span></div>
+            <div class="ds__space-row"><span>--space-16</span><span>4rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-16);"></span></div>
+            <div class="ds__space-row"><span>--space-24</span><span>6rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-24);"></span></div>
+          </div>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Radius and hairlines</span>
+          <div class="ds__radius-row">
+            <div class="ds__radius-item"><span class="ds__radius-chip ds__radius-chip--xs"></span><span>--radius-xs 0.125rem</span></div>
+            <div class="ds__radius-item"><span class="ds__radius-chip ds__radius-chip--sm"></span><span>--radius-sm 0.25rem</span></div>
+            <div class="ds__radius-item"><span class="ds__radius-chip ds__radius-chip--md"></span><span>--radius-md 0.5rem</span></div>
+            <div class="ds__radius-item"><span class="ds__radius-chip ds__radius-chip--pill"></span><span>--radius-pill 9999px</span></div>
+          </div>
+          <div class="ds__hairlines">
+            <div class="ds__hairline-row"><span>--color-border 1px</span><span class="ds__hairline-line"></span></div>
+            <div class="ds__hairline-row"><span>--color-border-strong 1px</span><span class="ds__hairline-line ds__hairline-line--strong"></span></div>
+          </div>
+          <p class="ds__note">Breakpoints: 40rem mobile, 52rem nav collapse, 64rem sidebar column, 75rem on-this-page rail. 1px is reserved for hairline borders; every other measure uses rem.</p>
+        </div>
+      </div>
+    </section>
+    <!-- End: Layout, Spacing, Radius, Hairlines  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Buttons, Links, Badges, Nav, Pager -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="actions" aria-labelledby="ds-actions-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Actions</span>
+        <h2 class="ds__section-title" id="ds-actions-title">Quiet controls, clear returned state</h2>
+        <p class="ds__section-desc">Primary actions are solid crimson pills; secondary actions are hairline outline pills; utility controls are square 0.25rem buttons. Links are underlined with a thin accent-tinted decoration. Interaction moves at 160ms to 240ms with a slight lift, and every focus state uses the accent ring.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--2">
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Buttons</span>
+          <div class="ds__stack">
+            <button class="button button--primary" type="button">Start with install <svg class="icon icon--arrow-right" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 12L21 12M21 12L12.5 3.5M21 12L12.5 20.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+            <button class="button button--outline" type="button">Browse curriculum</button>
+            <button class="button button--primary button--square" type="button">Run tests</button>
+            <button class="button button--ghost" type="button">Copy command</button>
+            <button class="button button--icon-square" type="button" aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+            <button class="button button--outline" type="button" disabled>Disabled</button>
+          </div>
+          <span class="ds__label">Text links</span>
+          <div class="ds__stack">
+            <a class="button button--link" href="#actions">Go to CLI capstone <svg class="icon icon--arrow-up-right" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.00005 19L19 5.99996M19 5.99996V18.48M19 5.99996H6.52005" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a>
+            <a class="button button--link" href="#actions">Read the toolchain guide</a>
+          </div>
+          <p class="ds__note">Try hovering a button: the arrow nudges up-right, the outline brightens, and the copy button swaps to a check mark for 1.6s after click.</p>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Badges and status</span>
+          <div class="ds__stack">
+            <span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Pre-alpha</span>
+            <span class="badge"><span class="badge__dot" aria-hidden="true"></span>Live</span>
+            <span class="badge">Blood v0.0.27</span>
+            <span class="badge badge--plain">native + wasm</span>
+          </div>
+          <span class="ds__label">Nav states</span>
+          <div class="ds__specimen-nav">
+            <div class="nav__links ds__nav-demo">
+              <a class="nav__link" href="#actions" aria-current="page">Start here</a>
+              <span class="nav__sep" aria-hidden="true">/</span>
+              <a class="nav__link" href="#actions">Curriculum</a>
+              <span class="nav__sep" aria-hidden="true">/</span>
+              <a class="nav__link" href="#actions">Capstones</a>
+              <span class="nav__sep" aria-hidden="true">/</span>
+              <a class="nav__link" href="#actions">GitHub</a>
+            </div>
+            <span class="badge"><span class="badge__dot" aria-hidden="true"></span>System theme</span>
+          </div>
+          <span class="ds__label">Pager</span>
+          <div class="pager">
+            <a class="pager__item" href="#actions">
+              <span class="pager__label"><svg class="icon icon--nav-arrow-left" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M15 6L9 12L15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Previous</span>
+              <span class="pager__title">Operators, strings, and formatting</span>
+            </a>
+            <a class="pager__item pager__item--next" href="#actions">
+              <span class="pager__label">Next <svg class="icon icon--nav-arrow-right" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M9 6L15 12L9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+              <span class="pager__title">Structs, defaults, and update syntax</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Buttons, Links, Badges, Nav, Pager  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Code and Content Blocks           -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="code" aria-labelledby="ds-code-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Code and content</span>
+        <h2 class="ds__section-title" id="ds-code-title">Shiki code blocks and lesson furniture</h2>
+        <p class="ds__section-desc">Blood source is highlighted at build time with Shiki using a custom Blood TextMate grammar and paired light and dark themes. Token colors switch through CSS custom properties when the theme changes. Code blocks keep a filename strip, a copy control, and internal horizontal scrolling for long lines.</p>
+      </div>
+
+      <div class="ds__code" data-reveal>
+        <div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/app.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">namespace</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> app</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@derive</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Copy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> struct</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Point</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">@derive</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Copy</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> enum</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shape</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Dot</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Point</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Point</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> area</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">s</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shape</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    match</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> s </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">{</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Shape</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b </span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> (</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">x </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">-</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> *</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> (</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">y </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">-</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">y</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">),</span></span>
+<span class="line"><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">        Shape</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Dot</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> =></span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">pub</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> checked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">n</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> i64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> i64</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fails</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Malformed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    if</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> n </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">&#x3C;</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> fail</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Malformed</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> at</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    n</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "shapes"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> p </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Point</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 1</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> s </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Shape</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Line</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> a</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> p</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> b</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> Point</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> x</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 5</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> y</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">:</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 6</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> area</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">s</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">+</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> checked</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">2</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> total </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 18</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> area</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">Shape</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Dot</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 0</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div>
+      </div>
+
+      <div class="ds__grid ds__grid--wide">
+        <div class="ds__code" data-reveal>
+          <div class="code-block">
+  <div class="code-block__bar">
+    <span class="code-block__title">src/page_size.blood</span>
+    <button class="button button--icon-square code-block__copy" type="button" data-copy aria-label="Copy code"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+  </div>
+  <div class="code-block__pre"><pre class="shiki shiki-themes blood-light blood-dark" style="--shiki-light:#1a1a18;--shiki-dark:#e9e9e5;--shiki-light-bg:#f4f4f1;--shiki-dark-bg:#0b0b0b" tabindex="0"><code><span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">fn</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> page_size</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> -></span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> u64</span><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D"> needs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Fs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    let</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> text </span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">=</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">Fs</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">read_text</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"page_size.txt"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ??</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> ""</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">    std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">num.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">parse_u64</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">text.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">trim</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">())</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ??</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 25</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">test</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "read the page size from a file"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">    provide</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5"> std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#8A4A10;--shiki-dark:#E6B168">MemFs</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> }</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94"> {</span></span>
+<span class="line"><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">        std</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">.</span><span style="--shiki-light:#1A1A18;--shiki-dark:#E9E9E5">sys.</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA">write_text</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">(</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"page_size.txt"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">,</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E"> "50</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168">\n</span><span style="--shiki-light:#55623A;--shiki-dark:#B4C78E">"</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">)</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E">?</span></span>
+<span class="line"><span style="--shiki-light:#BF121C;--shiki-dark:#FF646D">        assert</span><span style="--shiki-light:#1B5264;--shiki-dark:#8AC8DA"> page_size</span><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">()</span><span style="--shiki-light:#5D5D57;--shiki-dark:#A5A59E"> ==</span><span style="--shiki-light:#91560F;--shiki-dark:#E6B168"> 50</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">    }</span></span>
+<span class="line"><span style="--shiki-light:#6F6F69;--shiki-dark:#9B9B94">}</span></span></code></pre></div>
+</div>
+        </div>
+        <div class="ds__stack ds__stack--column" data-reveal>
+          <div class="callout callout--note">
+            <span class="callout__rule" aria-hidden="true"></span>
+            <div>
+              <span class="callout__label"><svg class="icon icon--info-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 11.5V16.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 7.51L12.01 7.49889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Note</span>
+              <p class="callout__text">Inline code such as <code>blood test</code> picks up the hairline chip style inside lesson prose.</p>
+            </div>
+          </div>
+          <div class="callout callout--tip">
+            <span class="callout__rule" aria-hidden="true"></span>
+            <div>
+              <span class="callout__label"><svg class="icon icon--check-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Prefer this</span>
+              <p class="callout__text">Return an <code>Option</code> with <code>.get_view</code> or <code>.get_cloned</code> instead of trapping with <code>[i]</code>.</p>
+            </div>
+          </div>
+          <div class="callout callout--trap">
+            <span class="callout__rule" aria-hidden="true"></span>
+            <div>
+              <span class="callout__label"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Trap</span>
+              <p class="callout__text">There is no <code>let mut</code>. Bindings are mutable by default; <code>mut</code> appears only on parameters and call-site arguments.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table ds__table-demo" data-reveal>
+        <div class="table__scroll">
+          <table class="table__el">
+            <caption class="ds__label ds__table-caption">Function signature forms</caption>
+            <thead>
+              <tr><th scope="col">Form</th><th scope="col">Meaning</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>fn f(x: T) -&gt; U</code></td><td>Borrows x and returns U</td></tr>
+              <tr><td><code>fn f(mut x: T)</code></td><td>Exclusive borrow; caller passes mut</td></tr>
+              <tr><td><code>fn f(move x: T)</code></td><td>Takes ownership; caller passes move</td></tr>
+              <tr><td><code>fn f() needs { S } fails { E }</code></td><td>Requires service S and can fail with E</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="exercise" data-reveal>
+        <span class="exercise__label"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
+<path d="M16 4L8 4" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 4.5L9 10.2602C9 10.7376 8.82922 11.1992 8.51851 11.5617L3.48149 17.4383C3.17078 17.8008 3 18.2624 3 18.7398V19C3 20.1046 3.89543 21 5 21L19 21C20.1046 21 21 20.1046 21 19V18.7398C21 18.2624 20.8292 17.8008 20.5185 17.4383L15.4815 11.5617C15.1708 11.1992 15 10.7376 15 10.2602L15 4.5" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 9.01L12.01 8.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Try it</span>
+        <h3 class="exercise__title">Predict the compiler before you run it</h3>
+        <p class="exercise__text">Change the call to <code>area(Shape.Dot)</code> in the second assert so it returns 1. Run <code>blood test</code> and read the failure before opening the answer.</p>
+        <details class="exercise__details">
+          <summary class="exercise__summary"><svg class="icon icon--plus" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6 12H12M18 12H12M12 12V6M12 12V18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Show answer</summary>
+          <div class="exercise__answer">
+            <p>The test fails with an assertion mismatch: <code>area(Shape.Dot)</code> returns 0, not 1. The compiler catches nothing here because the types are valid; the test does the checking.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <!-- End: Code and Content Blocks             -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Forms and Controls                -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="forms" aria-labelledby="ds-forms-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Forms and controls</span>
+        <h2 class="ds__section-title" id="ds-forms-title">Custom controls, native semantics</h2>
+        <p class="ds__section-desc">Every control keeps its native input element, keyboard behavior, and label association. Appearance is fully custom: selects use an Iconoir chevron, checkboxes use an Iconoir check, radios use an accent dot, the standalone toggle is a switch, and the date field hides the native indicator in favor of an Iconoir calendar trigger.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--wide">
+        <div class="ds__panel" data-reveal>
+          <form class="form" data-demo-form action="#">
+            <div class="form__row">
+              <label class="form__label" for="ds-search">Search lessons</label>
+              <div class="form__field form__field--icon">
+                <span class="form__icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+                <input class="form__control" id="ds-search" name="ds-search" type="search" placeholder="ownership, http, wasm" autocomplete="off">
+              </div>
+              <span class="form__hint">Text input with an inline Iconoir search icon.</span>
+            </div>
+
+            <div class="form__row">
+              <label class="form__label" for="ds-target">Build target</label>
+              <div class="form__select-wrap">
+                <select class="form__control form__select" id="ds-target" name="ds-target">
+                  <option>Native binary</option>
+                  <option>WebAssembly module</option>
+                  <option>C library</option>
+                </select>
+                <span class="form__select-icon"><svg class="icon icon--nav-arrow-down" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6 9L12 15L18 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <label class="form__label" for="ds-date">Practice date</label>
+              <div class="form__date-wrap">
+                <input class="form__control form__date" id="ds-date" name="ds-date" type="date" value="2026-01-15">
+                <button class="form__date-trigger" type="button" data-date-trigger aria-label="Open calendar"><svg class="icon icon--calendar" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 10V6C3 4.89543 3.89543 4 5 4H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M21 10V6C21 4.89543 20.1046 4 19 4H18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <span class="form__label">Included modules</span>
+              <div class="form__options">
+                <label class="form__option">
+                  <span class="form__box">
+                    <input class="form__check-input" type="checkbox" name="ds-module" checked>
+                    <span class="form__box-icon"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+                  </span>
+                  <span class="form__option-text">Tests and asserts</span>
+                </label>
+                <label class="form__option">
+                  <span class="form__box">
+                    <input class="form__check-input" type="checkbox" name="ds-module">
+                    <span class="form__box-icon"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+                  </span>
+                  <span class="form__option-text">FFI and C ABI</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <span class="form__label">Preferred backend</span>
+              <div class="form__options">
+                <label class="form__option">
+                  <input class="form__radio-input" type="radio" name="ds-backend" checked>
+                  <span class="form__option-text">SQLite</span>
+                </label>
+                <label class="form__option">
+                  <input class="form__radio-input" type="radio" name="ds-backend">
+                  <span class="form__option-text">PostgreSQL</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <span class="form__label">Test output</span>
+              <label class="form__switch">
+                <input class="form__switch-input" type="checkbox" role="switch" checked>
+                <span class="form__option-text">Show passing tests</span>
+              </label>
+            </div>
+
+            <div class="form__actions">
+              <button class="button button--primary" type="submit">Apply filters</button>
+              <button class="button button--outline" type="reset">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Control rules</span>
+          <p class="ds__note">The switch is the only single-boolean control on the site. Timeline filtering in the lesson sidebar uses a plain text input with a keyboard-visible focus ring.</p>
+          <div class="ds__stack ds__stack--column">
+            <div class="callout callout--note">
+              <span class="callout__rule" aria-hidden="true"></span>
+              <div>
+                <span class="callout__label"><svg class="icon icon--eye" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 13C6.6 5 17.4 5 21 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 17C10.3431 17 9 15.6569 9 14C9 12.3431 10.3431 11 12 11C13.6569 11 15 12.3431 15 14C15 15.6569 13.6569 17 12 17Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Focus visible</span>
+                <p class="callout__text">Tab through the form: every control shows a 2px accent outline with a small offset. Pointer clicks do not show the ring.</p>
+              </div>
+            </div>
+            <div class="callout callout--tip">
+              <span class="callout__rule" aria-hidden="true"></span>
+              <div>
+                <span class="callout__label"><svg class="icon icon--check-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Hit targets</span>
+                <p class="callout__text">Options, switches, and buttons keep at least a 2.75rem (44px) touch height on mobile.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Forms and Controls                  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Lesson Shell Pattern              -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="lesson-shell" aria-labelledby="ds-lesson-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Lesson shell</span>
+        <h2 class="ds__section-title" id="ds-lesson-title">Sidebar, article, and on-this-page rail</h2>
+        <p class="ds__section-desc">The lesson template combines a sticky curriculum tree, a 70ch article column, and a sticky on-this-page rail. The filter input below is live: type to filter the lesson list. The sidebar hides below 64rem and moves into the drawer; the rail hides below 75rem.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--lesson">
+        <div class="ds__specimen-sidebar" data-reveal>
+          <aside class="sidebar" aria-label="Curriculum specimen">
+            <div class="sidebar__filter">
+              <span class="sidebar__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+              <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="ds-sidebar-nav">
+            </div>
+            <nav class="sidebar__nav" id="ds-sidebar-nav" aria-label="Curriculum groups">
+              <div class="sidebar__group" data-filter-group>
+                <span class="sidebar__label">Start here</span>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Install Blood and run your first program</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Tour the toolchain</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Understand a Blood project</a>
+              </div>
+              <div class="sidebar__group" data-filter-group>
+                <span class="sidebar__label">Language core</span>
+                <a class="sidebar__link" href="#lesson-shell" aria-current="page" data-filter-item>Functions, methods, and closures</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Structs, defaults, and update syntax</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Enums and pattern matching</a>
+              </div>
+              <div class="sidebar__group" data-filter-group>
+                <span class="sidebar__label">Ownership and memory</span>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Ownership and borrowing</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Mut, move, and views</a>
+              </div>
+              <p class="sidebar__empty" data-filter-empty>No lessons match.</p>
+            </nav>
+          </aside>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <div class="article__header ds__article-head">
+            <div class="article__crumb">Language core / Functions</div>
+            <h3 class="article__title ds__article-title">Functions, methods, and closures</h3>
+            <p class="article__lead ds__article-lead">Write reusable Blood functions, attach methods to types, and pass closures into generic helpers.</p>
+            <div class="article__meta"><span class="article__meta-item"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> About 9 minutes</span><span class="article__meta-item"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> blood test</span></div>
+          </div>
+          <div class="article__body ds__article-body">
+            <h2>Declaration shape</h2>
+            <p>A function lists its return type first, then optional <code>needs</code> and <code>fails</code> clauses, then its body. Read more in <a href="#lesson-shell">the toolchain lesson</a>.</p>
+            <ul>
+              <li>Params borrow by default.</li>
+              <li>Mark <code>mut</code> or <code>move</code> on the parameter and repeat it at the call site.</li>
+            </ul>
+            <p>The tail expression returns without a semicolon. Blood has no trailing semicolons anywhere.</p>
+          </div>
+          <div>
+            <span class="ds__label">On this page</span>
+            <div class="toc__list ds__toc-demo">
+              <a class="toc__link" href="#lesson-shell" aria-current="true">Declaration shape</a>
+              <a class="toc__link" href="#lesson-shell">Methods and closures</a>
+              <a class="toc__link" href="#lesson-shell">Try it</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Lesson Shell Pattern                -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Home Page Patterns                -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="home-patterns" aria-labelledby="ds-home-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Home patterns</span>
+        <h2 class="ds__section-title" id="ds-home-title">Hero terminal, path cards, and the guide flow</h2>
+        <p class="ds__section-desc">The home page pairs a typographic hero with an install terminal panel, four learning-path cards, the full curriculum index, and a quiet three-column explanation of how the guide works.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--3">
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Terminal install panel</span>
+          <div class="terminal">
+            <div class="terminal__bar">
+              <span class="terminal__label"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> bash</span>
+              <button class="button button--icon-square terminal__copy" type="button" data-copy data-copy-text="curl -fsSL https://blood-lang.org/install.sh | sh&#10;export PATH=&quot;$HOME/.blood/bin:$PATH&quot;&#10;blood new hello &amp;&amp; cd hello&#10;blood test&#10;blood run" aria-label="Copy install commands"><span class="button__state button__state--copy"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span><span class="button__state button__state--check"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span></button>
+            </div>
+            <pre class="terminal__body"><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">curl -fsSL https://blood-lang.org/install.sh | sh</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">export PATH="$HOME/.blood/bin:$PATH"</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood new hello &amp;&amp; cd hello</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood test</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood run</span></span></pre>
+          </div>
+          <p class="ds__note">Copy grabs the raw commands without the <code>$</code> prompts.</p>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Learning path card</span>
+          <article class="paths__card">
+            <span class="paths__icon"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+            <h3 class="paths__name">Command-line apps</h3>
+            <p class="paths__copy">Arg parsing, files, JSON, effects, tests, release builds.</p>
+            <ul class="paths__list">
+              <li>main and args</li>
+              <li>Fs, Env, Process</li>
+              <li>cli.Command derive</li>
+            </ul>
+            <a class="paths__link" href="#home-patterns">Go to CLI capstone <svg class="icon icon--arrow-up-right" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.00005 19L19 5.99996M19 5.99996V18.48M19 5.99996H6.52005" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></a>
+          </article>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Guide flow and curriculum links</span>
+          <div class="flow__item">
+            <h3 class="flow__title">Read the idea, then run the code</h3>
+            <p class="flow__copy">Every lesson pairs a short explanation with a complete Blood file and the exact command to verify it.</p>
+          </div>
+          <div>
+            <span class="ds__label">Curriculum part</span>
+            <ul class="curriculum__lessons ds__curriculum-demo">
+              <li><a class="curriculum__link" href="#home-patterns">Ownership and borrowing</a></li>
+              <li><a class="curriculum__link" href="#home-patterns">Mut, move, and views</a></li>
+              <li><a class="curriculum__link" href="#home-patterns">Clones and the clone ladder</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Home Page Patterns                  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Icons and Ornament                -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="icons" aria-labelledby="ds-icons-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Icons and ornament</span>
+        <h2 class="ds__section-title" id="ds-icons-title">Iconoir subset and one caliper</h2>
+        <p class="ds__section-desc">UI icons are the official Iconoir regular set, stroke 1.5, cached as a small local subset from the npm CDN at build time and inlined into the page. The single decorative ornament is the Kinetic Hairline Caliper; it measures section eyebrows and opens on hover or when revealed.</p>
+      </div>
+
+      <div class="ds__panel" data-reveal>
+        <span class="ds__label">Iconoir regular subset</span>
+        <div class="ds__icons">
+          <span class="ds__icon-cell"><svg class="icon icon--menu" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 5H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 12H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 19H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> menu</span>
+          <span class="ds__icon-cell"><svg class="icon icon--xmark" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> xmark</span>
+          <span class="ds__icon-cell"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> search</span>
+          <span class="ds__icon-cell"><svg class="icon icon--copy" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> copy</span>
+          <span class="ds__icon-cell"><svg class="icon icon--check" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M5 13L9 17L19 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> check</span>
+          <span class="ds__icon-cell"><svg class="icon icon--sun-light" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> sun-light</span>
+          <span class="ds__icon-cell"><svg class="icon icon--half-moon" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 11.5066C3 16.7497 7.25034 21 12.4934 21C16.2209 21 19.4466 18.8518 21 15.7259C12.4934 15.7259 8.27411 11.5066 8.27411 3C5.14821 4.55344 3 7.77915 3 11.5066Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> half-moon</span>
+          <span class="ds__icon-cell"><svg class="icon icon--nav-arrow-right" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M9 6L15 12L9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> nav-arrow-right</span>
+          <span class="ds__icon-cell"><svg class="icon icon--nav-arrow-left" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M15 6L9 12L15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> nav-arrow-left</span>
+          <span class="ds__icon-cell"><svg class="icon icon--nav-arrow-down" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6 9L12 15L18 9" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> nav-arrow-down</span>
+          <span class="ds__icon-cell"><svg class="icon icon--arrow-up-right" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.00005 19L19 5.99996M19 5.99996V18.48M19 5.99996H6.52005" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> arrow-up-right</span>
+          <span class="ds__icon-cell"><svg class="icon icon--calendar" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 10V6C3 4.89543 3.89543 4 5 4H7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 2V6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M21 10V6C21 4.89543 20.1046 4 19 4H18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> calendar</span>
+          <span class="ds__icon-cell"><svg class="icon icon--clock" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 6L12 12L18 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> clock</span>
+          <span class="ds__icon-cell"><svg class="icon icon--terminal" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13 17H20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M5 7L10 12L5 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> terminal</span>
+          <span class="ds__icon-cell"><svg class="icon icon--code" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M13.5 6L10 18.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M6.5 8.5L3 12L6.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17.5 8.5L21 12L17.5 15.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> code</span>
+          <span class="ds__icon-cell"><svg class="icon icon--book" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M4 19V5C4 3.89543 4.89543 3 6 3H19.4C19.7314 3 20 3.26863 20 3.6V16.7143" stroke="currentColor"  stroke-linecap="round"/>
+<path d="M6 17L20 17" stroke="currentColor"  stroke-linecap="round"/>
+<path d="M6 21L20 21" stroke="currentColor"  stroke-linecap="round"/>
+<path d="M6 21C4.89543 21 4 20.1046 4 19C4 17.8954 4.89543 17 6 17" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 7L15 7" stroke="currentColor"  stroke-linecap="round"/>
+</svg> book</span>
+          <span class="ds__icon-cell"><svg class="icon icon--github" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M16 22.0268V19.1568C16.0375 18.68 15.9731 18.2006 15.811 17.7506C15.6489 17.3006 15.3929 16.8902 15.06 16.5468C18.2 16.1968 21.5 15.0068 21.5 9.54679C21.4997 8.15062 20.9627 6.80799 20 5.79679C20.4558 4.5753 20.4236 3.22514 19.91 2.02679C19.91 2.02679 18.73 1.67679 16 3.50679C13.708 2.88561 11.292 2.88561 8.99999 3.50679C6.26999 1.67679 5.08999 2.02679 5.08999 2.02679C4.57636 3.22514 4.54413 4.5753 4.99999 5.79679C4.03011 6.81549 3.49251 8.17026 3.49999 9.57679C3.49999 14.9968 6.79998 16.1868 9.93998 16.5768C9.61098 16.9168 9.35725 17.3222 9.19529 17.7667C9.03334 18.2112 8.96679 18.6849 8.99999 19.1568V22.0268" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 20.0267C6 20.9999 3.5 20.0267 2 17.0267" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> github</span>
+          <span class="ds__icon-cell"><svg class="icon icon--flask" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M18.5 15L5.5 15" stroke="currentColor"  stroke-linejoin="round"/>
+<path d="M16 4L8 4" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 4.5L9 10.2602C9 10.7376 8.82922 11.1992 8.51851 11.5617L3.48149 17.4383C3.17078 17.8008 3 18.2624 3 18.7398V19C3 20.1046 3.89543 21 5 21L19 21C20.1046 21 21 20.1046 21 19V18.7398C21 18.2624 20.8292 17.8008 20.5185 17.4383L15.4815 11.5617C15.1708 11.1992 15 10.7376 15 10.2602L15 4.5" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 9.01L12.01 8.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 2.01L11.01 1.99889" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+</svg> flask</span>
+          <span class="ds__icon-cell"><svg class="icon icon--info-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 11.5V16.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 7.51L12.01 7.49889" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> info-circle</span>
+          <span class="ds__icon-cell"><svg class="icon icon--warning-triangle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M20.0429 21H3.95705C2.41902 21 1.45658 19.3364 2.22324 18.0031L10.2662 4.01533C11.0352 2.67792 12.9648 2.67791 13.7338 4.01532L21.7768 18.0031C22.5434 19.3364 21.581 21 20.0429 21Z" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 9V13" stroke="currentColor" stroke-linecap="round"/>
+<path d="M12 17.01L12.01 16.9989" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> warning-triangle</span>
+          <span class="ds__icon-cell"><svg class="icon icon--check-circle" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M7 12.5L10 15.5L17 8.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> check-circle</span>
+          <span class="ds__icon-cell"><svg class="icon icon--refresh" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M21.8883 13.5C21.1645 18.3113 17.013 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C16.1006 2 19.6248 4.46819 21.1679 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17 8H21.4C21.7314 8 22 7.73137 22 7.4V3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> refresh</span>
+          <span class="ds__icon-cell"><svg class="icon icon--multiple-pages" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M7 18H10.5H14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 14H7.5H8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 10H8.5H10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7 2L16.5 2L21 6.5V19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 20.5V6.5C3 5.67157 3.67157 5 4.5 5H14.2515C14.4106 5 14.5632 5.06321 14.6757 5.17574L17.8243 8.32426C17.9368 8.43679 18 8.5894 18 8.74853V20.5C18 21.3284 17.3284 22 16.5 22H4.5C3.67157 22 3 21.3284 3 20.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 5V8.4C14 8.73137 14.2686 9 14.6 9H18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> layers</span>
+          <span class="ds__icon-cell"><svg class="icon icon--open-new-window" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M21 3L15 3M21 3L12 12M21 3V9" stroke="currentColor"  stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M21 13V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V5C3 3.89543 3.89543 3 5 3H11" stroke="currentColor"  stroke-linecap="round"/>
+</svg> external-link</span>
+        </div>
+      </div>
+
+      <div class="ds__panel" data-reveal>
+        <span class="ds__label">Signature ornament</span>
+        <div class="ds__stack">
+          <p class="ornament__eyebrow">
+            <span class="ornament__caliper" aria-hidden="true"><span class="ornament__caliper-bead"></span></span>
+            <span>Kinetic hairline caliper</span>
+          </p>
+        </div>
+        <p class="ds__note">Two opposing 1px jaws bracket a neutral rail with a 0.25rem accent bead. On hover or reveal the jaws open from 1.375rem to 2rem and the bead glides to the right jaw. Under reduced motion it renders statically open.</p>
+      </div>
+    </section>
+    <!-- End: Icons and Ornament                  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Motion                            -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="motion" aria-labelledby="ds-motion-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Motion</span>
+        <h2 class="ds__section-title" id="ds-motion-title">First-glance choreography, calm by default</h2>
+        <p class="ds__section-desc">Hero headlines rise from a masked baseline, hairlines draw from the left, micro copy settles up, and the live status dot pulses a soft ring. CSS drives all of it on transform and opacity only. The replay button re-runs the sequence; prefers-reduced-motion collapses every duration.</p>
+      </div>
+
+      <div class="ds__panel">
+        <div class="ds__motion" id="motion-demo" data-motion-demo>
+          <p class="ds__motion-line">
+            <span class="animate-rise"><span>First-glance motion,</span></span>
+            <span class="animate-rise"><span style="--rise-delay: 90ms;">settled in under a second.</span></span>
+          </p>
+          <span class="ds__motion-rule animate-line" style="--line-delay: 180ms;"></span>
+          <div class="ds__stack">
+            <span class="badge badge--accent animate-fade" style="--fade-delay: 300ms;"><span class="badge__dot" aria-hidden="true"></span>Live status dot</span>
+            <span class="badge animate-fade" style="--fade-delay: 360ms;">Hairline draw</span>
+            <span class="badge animate-fade" style="--fade-delay: 420ms;">Masked headline rise</span>
+          </div>
+        </div>
+        <button class="button button--outline ds__motion-replay" type="button" data-replay-motion="#motion-demo"><svg class="icon icon--refresh" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M21.8883 13.5C21.1645 18.3113 17.013 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C16.1006 2 19.6248 4.46819 21.1679 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M17 8H21.4C21.7314 8 22 7.73137 22 7.4V3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg> Replay motion</button>
+      </div>
+    </section>
+    <!-- End: Motion                              -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Architecture Map                  -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="architecture" aria-labelledby="ds-architecture-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Architecture</span>
+        <h2 class="ds__section-title" id="ds-architecture-title">Strict BEM and SMACSS modules</h2>
+        <p class="ds__section-desc">Every BEM block in markup maps to one stylesheet in css/modules/, imported in SMACSS order from css/main.css. Base, layout, theme, and state files carry only their own concerns. JavaScript is a single dependency-free trigger layer.</p>
+      </div>
+
+      <div class="table" data-reveal>
+        <div class="table__scroll">
+          <table class="table__el">
+            <thead>
+              <tr><th scope="col">Layer</th><th scope="col">Files</th><th scope="col">Responsibility</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>base</td><td>reset, tokens, typography, animations</td><td>Element defaults, light-dark tokens, JetBrains Mono scale, keyframes</td></tr>
+              <tr><td>themes</td><td>accent</td><td>Blood crimson raw values and semantic accent tokens</td></tr>
+              <tr><td>layout</td><td>container, grid, page-frame</td><td>Fluid frame, lesson shell columns, body and anchor flow</td></tr>
+              <tr><td>modules</td><td>nav, drawer, theme-toggle, button, badge, ornament, hero, terminal, page-meta, paths, curriculum, flow, footer, sidebar, article, toc, pager, code-block, callout, table, exercise, form</td><td>One file per BEM block, flat selectors</td></tr>
+              <tr><td>state</td><td>states</td><td>Shared state classes such as is-open, is-copied, is-filtered-out</td></tr>
+              <tr><td>scripts</td><td>blood-shiki, icons, render-code, build</td><td>Build-time Shiki highlighting, Iconoir subset, page generation</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <!-- End: Architecture Map                    -->
+    <!-- ======================================== -->
+
+  </div>
+</main>
+
+<!-- ======================================== -->
+<!-- Start: Footer                            -->
+<!-- ======================================== -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Official</span>
+        <a class="footer__link" href="https://blood-lang.org" rel="noreferrer">blood-lang.org</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub repository</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" rel="noreferrer">Releases</a>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Guide</span>
+        <a class="footer__link" href="./index.html">Start here</a>
+        <a class="footer__link" href="./index.html#curriculum">Curriculum</a>
+        <a class="footer__link" href="./index.html#capstones">Capstones</a>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>Blood Handbook - static pages, no tracking.</span>
+      <span>Blood v0.0.27 reference build.</span>
+    </div>
+  </div>
+</footer>
+<!-- End: Footer                              -->
+<!-- ======================================== -->
+
+</body>
+</html>

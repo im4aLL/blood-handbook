@@ -1,0 +1,54 @@
+/* ==========================================================================
+   TOC - on-this-page rail
+   ========================================================================== */
+
+.toc {
+  position: sticky;
+  top: var(--nav-height);
+  align-self: start;
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  max-height: calc(100dvh - var(--nav-height));
+  overflow-y: auto;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+  font-size: var(--text-xs);
+  scrollbar-width: thin;
+}
+
+.toc__label {
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.toc__list {
+  display: grid;
+  gap: 0.1rem;
+  list-style: none;
+}
+
+.toc__link {
+  display: block;
+  padding: 0.2rem 0 0.2rem 0.65rem;
+  border-left: 1px solid var(--color-border);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  transition: color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.toc__link:hover {
+  color: var(--color-text);
+}
+
+.toc__link[aria-current="true"] {
+  color: var(--color-text);
+  border-left-color: var(--color-accent);
+}
+
+@media (max-width: 74.99rem) {
+  .toc {
+    display: none;
+  }
+}

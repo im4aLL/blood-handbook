@@ -1,0 +1,17 @@
+{
+  "name": "blood-handbook-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Static handbook site for the Blood programming language.",
+  "scripts": {
+    "build": "node scripts/build-design-system.mjs && node scripts/build.mjs",
+    "build:site": "node scripts/build.mjs",
+    "build:design": "node scripts/build-design-system.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.0",
+    "shiki": "^3.13.0"
+  }
+}

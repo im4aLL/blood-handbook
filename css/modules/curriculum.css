@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Curriculum - home page index of parts and lessons
+   ========================================================================== */
+
+.curriculum {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.curriculum__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-10);
+}
+
+.curriculum__title {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-regular);
+  line-height: 1.12;
+  letter-spacing: var(--tracking-tight);
+}
+
+.curriculum__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.curriculum__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 5vw, 5rem);
+}
+
+.curriculum__part {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.5fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.curriculum__part:nth-child(1),
+.curriculum__part:nth-child(2) {
+  border-top-color: var(--color-border-strong);
+}
+
+.curriculum__name {
+  margin-bottom: 0.35rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-snug);
+}
+
+.curriculum__summary {
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  color: var(--color-text-muted);
+}
+
+.curriculum__lessons {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.curriculum__link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+  transition: color var(--duration-fast) ease;
+}
+
+.curriculum__link::before {
+  content: "-";
+  color: var(--color-text-faint);
+  transition: color var(--duration-fast) ease;
+}
+
+.curriculum__link:hover {
+  color: var(--color-text);
+}
+
+.curriculum__link:hover::before {
+  color: var(--color-accent);
+}
+
+@media (max-width: 72rem) {
+  .curriculum__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .curriculum__part:nth-child(2) {
+    border-top-color: var(--color-border);
+  }
+}
+
+@media (max-width: 48rem) {
+  .curriculum__part {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}

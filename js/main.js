@@ -1,0 +1,368 @@
+/* ==========================================================================
+   Blood Handbook - lightweight trigger layer
+   Theme toggle, scroll reveals, drawer, sidebar filter, copy buttons, scrollspy
+   ========================================================================== */
+
+(() => {
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------- Theme toggle (system default, explicit override) ---------- */
+  const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+  const schemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const themeButtons = Array.from(document.querySelectorAll("[data-theme-toggle]"));
+
+  /** Read the stored override, or null when following the system. */
+  function storedScheme() {
+    try {
+      const value = localStorage.getItem("blood-theme");
+      return value === "light" || value === "dark" ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Resolve the currently rendered scheme. */
+  function resolvedScheme() {
+    return storedScheme() ?? (schemeQuery.matches ? "dark" : "light");
+  }
+
+  /** Sync the meta color-scheme and toggle labels with the stored state. */
+  function applyScheme() {
+    const stored = storedScheme();
+    if (schemeMeta) {
+      schemeMeta.content = stored ?? "light dark";
+    }
+    const next = resolvedScheme() === "dark" ? "light" : "dark";
+    themeButtons.forEach((button) => {
+      const label = `Switch to ${next} theme`;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+    });
+  }
+
+  /** Store the opposite of the current scheme, or clear it when it matches the system. */
+  function toggleScheme() {
+    const system = schemeQuery.matches ? "dark" : "light";
+    const target = resolvedScheme() === "dark" ? "light" : "dark";
+    try {
+      if (target === system) {
+        localStorage.removeItem("blood-theme");
+      } else {
+        localStorage.setItem("blood-theme", target);
+      }
+    } catch {
+      /* Storage unavailable: the meta update still applies for this page view. */
+      if (schemeMeta) {
+        schemeMeta.content = target;
+      }
+    }
+    applyScheme();
+  }
+
+  themeButtons.forEach((button) => button.addEventListener("click", toggleScheme));
+  if (typeof schemeQuery.addEventListener === "function") {
+    schemeQuery.addEventListener("change", applyScheme);
+  }
+  window.addEventListener("storage", (event) => {
+    if (event.key === "blood-theme") {
+      applyScheme();
+    }
+  });
+  applyScheme();
+
+  /* ---------- Header scrolled state ---------- */
+  const nav = document.querySelector("[data-nav]");
+  if (nav) {
+    const syncNav = () => nav.classList.toggle("is-scrolled", window.scrollY > 6);
+    window.addEventListener("scroll", syncNav, { passive: true });
+    syncNav();
+  }
+
+  /* ---------- Scroll reveal + motion specimens ---------- */
+  const revealItems = Array.from(document.querySelectorAll("[data-reveal], [data-motion-demo]"));
+  revealItems.forEach((item) => {
+    if (item.dataset.revealDelay) {
+      item.style.setProperty("--reveal-delay", `${item.dataset.revealDelay}ms`);
+    }
+  });
+
+  if ("IntersectionObserver" in window && revealItems.length) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
+    );
+    revealItems.forEach((item) => observer.observe(item));
+  } else {
+    revealItems.forEach((item) => item.classList.add("is-visible"));
+  }
+
+  document.querySelectorAll("[data-replay-motion]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const target = document.querySelector(button.dataset.replayMotion);
+      if (!target) return;
+      if (reduceMotion.matches) return;
+      target.classList.remove("is-visible");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => target.classList.add("is-visible"));
+      });
+    });
+  });
+
+  /* ---------- Mobile drawer ---------- */
+  const drawer = document.getElementById("site-drawer");
+  const drawerTriggers = Array.from(document.querySelectorAll("[data-nav-toggle]"));
+
+  if (drawer && typeof drawer.showModal === "function") {
+    const setExpanded = (open) => {
+      drawerTriggers.forEach((trigger) => trigger.setAttribute("aria-expanded", String(open)));
+      root.classList.toggle("scroll-lock", open);
+    };
+
+    drawerTriggers.forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        if (drawer.open) return;
+        drawer.showModal();
+        setExpanded(true);
+      });
+    });
+
+    drawer.querySelectorAll("[data-drawer-close]").forEach((button) => {
+      button.addEventListener("click", () => drawer.close());
+    });
+
+    drawer.addEventListener("click", (event) => {
+      if (event.target === drawer) {
+        drawer.close();
+      }
+    });
+
+    drawer.addEventListener("close", () => setExpanded(false));
+  }
+
+  /* ---------- Sidebar and drawer lesson filters ---------- */
+  document.querySelectorAll("[data-filter-input]").forEach((input) => {
+    const targetId = input.getAttribute("data-filter-target") || input.getAttribute("aria-controls");
+    const scope = targetId ? document.getElementById(targetId) : input.closest("[data-filter-scope]");
+    if (!scope) return;
+
+    input.addEventListener("input", () => {
+      const query = input.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      scope.querySelectorAll("[data-filter-item]").forEach((item) => {
+        const match = !query || item.textContent.toLowerCase().includes(query);
+        item.hidden = !match;
+        if (match) visibleCount += 1;
+      });
+
+      scope.querySelectorAll("[data-filter-group]").forEach((group) => {
+        const hasVisible = group.querySelector("[data-filter-item]:not([hidden])");
+        group.hidden = !hasVisible;
+      });
+
+      const empty = scope.querySelector("[data-filter-empty]");
+      if (empty) empty.classList.toggle("is-visible", visibleCount === 0);
+    });
+  });
+
+  /* ---------- Copy buttons (code blocks and terminal) ---------- */
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    const originalLabel = button.getAttribute("aria-label") || "Copy code";
+    let resetTimer;
+
+    const markCopied = () => {
+      button.classList.add("is-copied");
+      button.setAttribute("aria-label", "Copied");
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        button.classList.remove("is-copied");
+        button.setAttribute("aria-label", originalLabel);
+      }, 1600);
+    };
+
+    const getText = () => {
+      if (button.dataset.copyText) return button.dataset.copyText;
+      const block = button.closest(".code-block");
+      if (!block) return "";
+      const code = block.querySelector("pre code");
+      return code ? code.textContent : "";
+    };
+
+    const copyWithFallback = (text) => {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(markCopied).catch(() => legacyCopy(text));
+      } else {
+        legacyCopy(text);
+      }
+    };
+
+    const legacyCopy = (text) => {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try {
+        document.execCommand("copy");
+        markCopied();
+      } catch {
+        /* Clipboard access is blocked; leave the label unchanged. */
+      }
+      area.remove();
+    };
+
+    button.addEventListener("click", () => {
+      const text = getText();
+      if (text) copyWithFallback(text);
+    });
+  });
+
+  /* ---------- On-this-page scrollspy ---------- */
+  const tocLinks = Array.from(document.querySelectorAll(".toc__link"));
+  if (tocLinks.length) {
+    const headings = tocLinks
+      .map((link) => {
+        const id = (link.getAttribute("href") || "").replace(/^#/, "");
+        return id ? document.getElementById(id) : null;
+      })
+      .filter(Boolean);
+
+    let ticking = false;
+    const updateToc = () => {
+      ticking = false;
+      let current = headings[0] || null;
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= 150) {
+          current = heading;
+        } else {
+          break;
+        }
+      }
+      tocLinks.forEach((link) => {
+        if (current && link.getAttribute("href") === `#${current.id}`) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateToc);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    updateToc();
+  }
+
+  /* ---------- Custom date trigger for native date inputs ---------- */
+  document.querySelectorAll("[data-date-trigger]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      const wrap = trigger.closest(".form__date-wrap");
+      const input = wrap ? wrap.querySelector('input[type="date"]') : null;
+      if (!input) return;
+      if (typeof input.showPicker === "function") {
+        try {
+          input.showPicker();
+          return;
+        } catch {
+          /* Fall back to focus when the picker is unavailable. */
+        }
+      }
+      input.focus();
+    });
+  });
+
+  /* ---------- Demo forms should not navigate ---------- */
+  document.querySelectorAll("[data-demo-form]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      form.reset();
+    });
+  });
+
+  /* ---------- Active nav link for the home page anchors ---------- */
+  const sectionLinks = Array.from(document.querySelectorAll("[data-section-link]"));
+  if (sectionLinks.length) {
+    const hashOf = (href) => {
+      try {
+        return new URL(href, window.location.href).hash;
+      } catch {
+        return "";
+      }
+    };
+
+    const pageLinks = Array.from(
+      document.querySelectorAll(".nav__link[aria-current='page'], .drawer__link[aria-current='page']"),
+    );
+
+    /** Mark links whose target hash matches the current one. */
+    const setActiveSection = (hash) => {
+      const hasMatch = sectionLinks.some((link) => hashOf(link.getAttribute("href")) === hash);
+      sectionLinks.forEach((link) => {
+        if (hashOf(link.getAttribute("href")) === hash) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+      pageLinks.forEach((link) => {
+        if (hasMatch) {
+          link.removeAttribute("aria-current");
+        } else {
+          link.setAttribute("aria-current", "page");
+        }
+      });
+    };
+
+    const targetIds = [...new Set(sectionLinks.map((link) => hashOf(link.getAttribute("href"))).filter(Boolean))];
+    const targets = targetIds
+      .map((hash) => document.getElementById(hash.slice(1)))
+      .filter(Boolean)
+      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+
+    let ticking = false;
+    const updateActiveSection = () => {
+      ticking = false;
+      const threshold = (document.querySelector("[data-nav]")?.offsetHeight || 0) + 80;
+      let currentId = "";
+      for (const target of targets) {
+        if (target.getBoundingClientRect().top <= threshold) {
+          currentId = target.id;
+        } else {
+          break;
+        }
+      }
+      setActiveSection(currentId ? `#${currentId}` : "");
+    };
+
+    const requestSectionUpdate = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateActiveSection);
+    };
+
+    sectionLinks.forEach((link) => {
+      link.addEventListener("click", () => setActiveSection(hashOf(link.getAttribute("href"))));
+    });
+    window.addEventListener("hashchange", () => {
+      setActiveSection(window.location.hash);
+      requestSectionUpdate();
+    });
+    window.addEventListener("scroll", requestSectionUpdate, { passive: true });
+    setActiveSection(window.location.hash);
+    updateActiveSection();
+  }
+})();

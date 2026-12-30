@@ -1,0 +1,155 @@
+/* ==========================================================================
+   Tokens - neutral palette, type, spacing, layout, radius, motion
+   Light and dark values are resolved with light-dark() from root color-scheme.
+   The color-scheme follows the system preference unless the meta tag (set by
+   the theme toggle) pins it to light or dark.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* Fonts */
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: var(--font-mono);
+  --font-display: var(--font-mono);
+
+  /* Raw neutral palette - light */
+  --color-bg-light: #f8f8f6;
+  --color-surface-light: #ffffff;
+  --color-surface-raised-light: #ffffff;
+  --color-surface-muted-light: #f1f1ee;
+  --color-code-bg-light: #f4f4f1;
+  --color-border-light: #e3e3de;
+  --color-border-strong-light: rgba(15, 15, 14, 0.24);
+  --color-text-light: #111110;
+  --color-text-secondary-light: #42423e;
+  --color-text-muted-light: #66665f;
+  --color-text-faint-light: #8a8a83;
+  --color-overlay-light: rgba(15, 15, 14, 0.045);
+
+  /* Raw neutral palette - dark */
+  --color-bg-dark: #070707;
+  --color-surface-dark: #0e0e0e;
+  --color-surface-raised-dark: #151515;
+  --color-surface-muted-dark: #101010;
+  --color-code-bg-dark: #0b0b0b;
+  --color-border-dark: rgba(255, 255, 255, 0.1);
+  --color-border-strong-dark: rgba(255, 255, 255, 0.24);
+  --color-text-dark: #f2f2ee;
+  --color-text-secondary-dark: #c2c2bb;
+  --color-text-muted-dark: #92928b;
+  --color-text-faint-dark: #6b6b65;
+  --color-overlay-dark: rgba(255, 255, 255, 0.05);
+
+  /* Semantic neutral tokens */
+  --color-bg: light-dark(var(--color-bg-light), var(--color-bg-dark));
+  --color-surface: light-dark(var(--color-surface-light), var(--color-surface-dark));
+  --color-surface-raised: light-dark(var(--color-surface-raised-light), var(--color-surface-raised-dark));
+  --color-surface-muted: light-dark(var(--color-surface-muted-light), var(--color-surface-muted-dark));
+  --color-code-bg: light-dark(var(--color-code-bg-light), var(--color-code-bg-dark));
+  --color-border: light-dark(var(--color-border-light), var(--color-border-dark));
+  --color-border-strong: light-dark(var(--color-border-strong-light), var(--color-border-strong-dark));
+  --color-text: light-dark(var(--color-text-light), var(--color-text-dark));
+  --color-text-secondary: light-dark(var(--color-text-secondary-light), var(--color-text-secondary-dark));
+  --color-text-muted: light-dark(var(--color-text-muted-light), var(--color-text-muted-dark));
+  --color-text-faint: light-dark(var(--color-text-faint-light), var(--color-text-faint-dark));
+  --color-overlay: light-dark(var(--color-overlay-light), var(--color-overlay-dark));
+
+  /* Hairlines */
+  --hairline: 1px solid var(--color-border);
+  --hairline-strong: 1px solid var(--color-border-strong);
+
+  /* Fluid type scale */
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-md: clamp(1rem, 1.1vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1.35vw, 1.3125rem);
+  --text-xl: clamp(1.25rem, 1.7vw, 1.5rem);
+  --text-2xl: clamp(1.625rem, 2.6vw, 2.25rem);
+  --text-3xl: clamp(2rem, 3.6vw, 3rem);
+  --text-article: clamp(1.75rem, 3.1vw, 2.625rem);
+  --text-hero: clamp(2.125rem, 4.4vw, 4rem);
+  --text-masthead: clamp(2.75rem, 7vw, 5.5rem);
+
+  /* Tracking */
+  --tracking-tightest: -0.045em;
+  --tracking-tight: -0.03em;
+  --tracking-snug: -0.015em;
+  --tracking-normal: -0.005em;
+  --tracking-wide: 0.05em;
+  --tracking-widest: 0.09em;
+
+  /* Leading */
+  --leading-display: 1.02;
+  --leading-heading: 1.16;
+  --leading-snug: 1.38;
+  --leading-base: 1.68;
+
+  /* Weights */
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Spacing scale (0.25rem base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-28: 7rem;
+  --space-32: 8rem;
+
+  /* Layout - fluid up to a 1920px cap */
+  --layout-width: 100%;
+  --layout-max: 120rem;
+  --gutter: clamp(1.25rem, 3vw, 2.5rem);
+  --nav-height: 4.25rem;
+  --sidebar-width: 17rem;
+  --toc-width: 13rem;
+
+  /* Radius system - dark hairline minimal */
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-pill: 9999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-enter: 760ms;
+  --duration-slow: 960ms;
+
+  /* Layers */
+  --z-nav: 40;
+  --z-drawer: 60;
+  --z-skip: 80;
+
+  /* Focus ring */
+  --color-focus: var(--color-accent-ink);
+
+  /* Browser UI */
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* Map the meta color-scheme (system or stored override) back to CSS. */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}

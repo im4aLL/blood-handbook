@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Pager - previous and next lesson links
+   ========================================================================== */
+
+.pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.pager__item {
+  display: grid;
+  gap: 0.3rem;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  transition:
+    border-color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.pager__item:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-raised);
+}
+
+.pager--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pager__item--next {
+  text-align: right;
+}
+
+.pager__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.pager__item--next .pager__label {
+  justify-content: flex-end;
+}
+
+.pager__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.pager__item--next .pager__title {
+  display: block;
+}
+
+@media (max-width: 40rem) {
+  .pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pager__item--next {
+    text-align: left;
+  }
+
+  .pager__item--next .pager__label {
+    justify-content: flex-start;
+  }
+}

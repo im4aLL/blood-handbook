@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js-enabled");
+      try {
+        var theme = localStorage.getItem("blood-theme");
+        if (theme === "light" || theme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Design System - Blood Handbook</title>
+  <meta name="description" content="Design system for the Blood Handbook site: tokens, typography, components, forms, icons, motion, and BEM modules.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+
+<!-- ======================================== -->
+<!-- Start: Skip Link                         -->
+<!-- ======================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
+<!-- End: Skip Link                           -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Header / Navigation               -->
+<!-- ======================================== -->
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="./index.html" aria-label="Blood Handbook home">
+      <span class="nav__mark" aria-hidden="true">B/</span>
+      <span class="nav__name">Blood Handbook</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="./index.html">Start here</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="./index.html#curriculum">Curriculum</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="./index.html#capstones">Capstones</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle__icon theme-toggle__icon--sun">{{icon:sun-light}}</span>
+        <span class="theme-toggle__icon theme-toggle__icon--moon">{{icon:half-moon}}</span>
+      </button>
+      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="Open curriculum menu">{{icon:menu}}</button>
+    </div>
+  </div>
+</header>
+<!-- End: Header / Navigation                 -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Mobile Drawer                     -->
+<!-- ======================================== -->
+<dialog class="drawer" id="site-drawer" aria-label="Site menu">
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <span class="drawer__title"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+      <button class="button button--icon-square drawer__close" type="button" data-drawer-close aria-label="Close menu">{{icon:xmark}}</button>
+    </div>
+    <nav class="drawer__links" aria-label="Primary mobile">
+      <a class="drawer__link" href="./index.html">Start here</a>
+      <a class="drawer__link" href="./index.html#curriculum">Curriculum</a>
+      <a class="drawer__link" href="./index.html#capstones">Capstones</a>
+      <a class="drawer__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub</a>
+    </nav>
+    <nav class="drawer__nav" aria-label="Design system sections">
+      <div class="drawer__group">
+        <span class="drawer__label">Design system</span>
+        <a class="drawer__lesson" href="#typography">Typography</a>
+        <a class="drawer__lesson" href="#color">Color and themes</a>
+        <a class="drawer__lesson" href="#layout">Layout and spacing</a>
+        <a class="drawer__lesson" href="#actions">Buttons and links</a>
+        <a class="drawer__lesson" href="#code">Code and content</a>
+        <a class="drawer__lesson" href="#forms">Forms and controls</a>
+        <a class="drawer__lesson" href="#lesson-shell">Lesson shell</a>
+        <a class="drawer__lesson" href="#home-patterns">Home patterns</a>
+        <a class="drawer__lesson" href="#icons">Icons and ornament</a>
+        <a class="drawer__lesson" href="#motion">Motion</a>
+        <a class="drawer__lesson" href="#architecture">Architecture</a>
+      </div>
+    </nav>
+  </div>
+</dialog>
+<!-- End: Mobile Drawer                       -->
+<!-- ======================================== -->
+
+<main id="main" class="ds">
+  <div class="container">
+
+    <!-- ======================================== -->
+    <!-- Start: Design System Intro               -->
+    <!-- ======================================== -->
+    <header class="ds__intro">
+      <p class="ornament__eyebrow" data-reveal>
+        <span class="ornament__caliper" aria-hidden="true"><span class="ornament__caliper-bead"></span></span>
+        <span>Design system</span>
+      </p>
+      <h1 class="ds__title">
+        <span class="animate-rise"><span>Signals, measured</span></span>
+        <span class="animate-rise"><span>in monospace.</span></span>
+      </h1>
+      <p class="ds__lead animate-fade">A dual-theme hairline system for the Blood handbook site: JetBrains Mono across every surface, an obsidian and gallery-white palette that follows the browser preference, one Blood crimson accent, Shiki syntax colors, and custom controls with zero browser-default chrome.</p>
+      <div class="ds__badges animate-fade" style="--fade-delay: 280ms;">
+        <span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Pre-alpha</span>
+        <span class="badge">Blood v0.0.27</span>
+        <span class="badge">Light and dark</span>
+        <span class="badge">JetBrains Mono</span>
+        <span class="badge">Shiki dual theme</span>
+      </div>
+      <p class="ds__note animate-fade" style="--fade-delay: 340ms;">The theme follows your browser color preference by default. Use the toggle in the header to pin light or dark; toggling back to the system value clears the stored override. The page uses fluid width with responsive gutters and no fixed container max-width.</p>
+    </header>
+    <!-- End: Design System Intro                 -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Typography                        -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="typography" aria-labelledby="ds-type-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Type</span>
+        <h2 class="ds__section-title" id="ds-type-title">JetBrains Mono across the whole scale</h2>
+        <p class="ds__section-desc">One family carries display, body, code, and micro labels. Display sizes stay light with tight negative tracking; body copy keeps a steady line-height and a 70ch measure. Headings balance, paragraphs pretty-wrap.</p>
+      </div>
+
+      <div class="ds__panel" data-reveal>
+        <div class="ds__typescale">
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Display / Hero</strong>
+              <span>--text-hero, weight 300, tracking -0.045em</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--hero">Learn Blood.</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Article title</strong>
+              <span>--text-article, weight 400, leading 1.1</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--article">Functions, methods, and closures</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Section heading</strong>
+              <span>--text-2xl, weight 400, leading 1.12</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--h2">Ownership and memory</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Lead</strong>
+              <span>--text-md, secondary ink, 1.68 leading</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--lead">Every lesson pairs a short idea with a complete Blood file you can run and test.</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Body</strong>
+              <span>--text-base, 0.9375rem, 1.72 leading</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--body">Blood checks ownership at compile time, with no garbage collector and no lifetime parameters. Params borrow by default, and callers repeat mut or move where the callee needs them.</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Small</strong>
+              <span>--text-sm for code, nav, captions</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--small">Run <code>blood test</code> after every edit. Failures print the smallest input that still fails.</p>
+          </div>
+          <div class="ds__type-row">
+            <div class="ds__type-meta">
+              <strong>Micro</strong>
+              <span>--text-2xs, uppercase, tracking 0.09em</span>
+            </div>
+            <p class="ds__type-sample ds__type-sample--micro">Pre-alpha - Blood v0.0.27 - Last verified build</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds__grid ds__grid--2">
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Weights</span>
+          <div class="ds__stack ds__stack--column ds__stack--tight">
+            <span class="ds__weight ds__weight--light">Light 300 - display and numerals</span>
+            <span class="ds__weight ds__weight--regular">Regular 400 - body and headings</span>
+            <span class="ds__weight ds__weight--medium">Medium 500 - labels and active states</span>
+            <span class="ds__weight ds__weight--semibold">Semibold 600 - names and strong marks</span>
+            <span class="ds__weight ds__weight--bold">Bold 700 - reserved for emphasis</span>
+          </div>
+        </div>
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Tabular numerals</span>
+          <p class="ds__note">Code, table cells, version numbers, and counters use tabular figures so columns stay aligned.</p>
+          <div class="ds__stack ds__numerals">
+            <span>0.0.27</span>
+            <span>0123456789</span>
+            <span>u64</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Typography                          -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Color and Themes                  -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="color" aria-labelledby="ds-color-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Color and themes</span>
+        <h2 class="ds__section-title" id="ds-color-title">Two polarities, one accent</h2>
+        <p class="ds__section-desc">Both palettes are always defined through semantic tokens with light-dark(). The root color-scheme follows the browser preference; the theme toggle updates the color-scheme meta tag without a page reload. Accent stays between two and six percent of any screen: brand mark, active markers, links, primary CTA, and syntax keywords.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--2">
+        <!-- Start: Light Theme Preview -->
+        <div class="ds__preview ds__preview--light" data-reveal>
+          <div class="ds__preview-title"><span>Light palette</span><span class="ds__preview-code">color-scheme: light</span></div>
+          <div class="ds__swatches">
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-bg);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-bg</span><span class="ds__swatch-hex">#f8f8f6</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-surface);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-surface</span><span class="ds__swatch-hex">#ffffff</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-surface-muted);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-surface-muted</span><span class="ds__swatch-hex">#f1f1ee</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-code-bg);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-code-bg</span><span class="ds__swatch-hex">#f4f4f1</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-border);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-border</span><span class="ds__swatch-hex">#e3e3de</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text</span><span class="ds__swatch-hex">#111110</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-secondary);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-secondary</span><span class="ds__swatch-hex">#42423e</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-muted);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-muted</span><span class="ds__swatch-hex">#66665f</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-faint);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-faint</span><span class="ds__swatch-hex">#8a8a83</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent</span><span class="ds__swatch-hex">#e42430</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-ink);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-ink</span><span class="ds__swatch-hex">#bf121c</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-soft-strong);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-soft-strong</span><span class="ds__swatch-hex">rgba(228, 36, 48, 0.16)</span></figcaption>
+            </figure>
+          </div>
+          <p class="ds__note">Text contrast: primary 17.4:1, secondary 9.6:1, muted 5.6:1 on the gallery ground. Accent ink 6.0:1 on white; white on accent fill 5.7:1.</p>
+        </div>
+        <!-- End: Light Theme Preview -->
+
+        <!-- Start: Dark Theme Preview -->
+        <div class="ds__preview ds__preview--dark" data-reveal>
+          <div class="ds__preview-title"><span>Dark palette</span><span class="ds__preview-code">color-scheme: dark</span></div>
+          <div class="ds__swatches">
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-bg);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-bg</span><span class="ds__swatch-hex">#070707</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-surface);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-surface</span><span class="ds__swatch-hex">#0e0e0e</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-surface-muted);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-surface-muted</span><span class="ds__swatch-hex">#101010</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-code-bg);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-code-bg</span><span class="ds__swatch-hex">#0b0b0b</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-border);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-border</span><span class="ds__swatch-hex">rgba(255, 255, 255, 0.10)</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text</span><span class="ds__swatch-hex">#f2f2ee</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-secondary);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-secondary</span><span class="ds__swatch-hex">#c2c2bb</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-muted);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-muted</span><span class="ds__swatch-hex">#92928b</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-text-faint);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-text-faint</span><span class="ds__swatch-hex">#6b6b65</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent</span><span class="ds__swatch-hex">#e42430</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-ink);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-ink</span><span class="ds__swatch-hex">#ff646d</span></figcaption>
+            </figure>
+            <figure class="ds__swatch">
+              <span class="ds__swatch-chip" style="--ds-swatch: var(--color-accent-soft-strong);"></span>
+              <figcaption class="ds__swatch-meta"><span class="ds__swatch-name">--color-accent-soft-strong</span><span class="ds__swatch-hex">rgba(228, 36, 48, 0.26)</span></figcaption>
+            </figure>
+          </div>
+          <p class="ds__note">Text contrast: primary 16.9:1, secondary 11.3:1, muted 6.2:1 on obsidian. Accent ink 6.6:1 on obsidian; white on accent fill 5.7:1.</p>
+        </div>
+        <!-- End: Dark Theme Preview -->
+      </div>
+    </section>
+    <!-- End: Color and Themes                    -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Layout, Spacing, Radius, Hairlines -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="layout" aria-labelledby="ds-layout-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Layout and spacing</span>
+        <h2 class="ds__section-title" id="ds-layout-title">Fluid frame, rhythmic hairlines</h2>
+        <p class="ds__section-desc">The page spans the full viewport with responsive edge gutters. The lesson shell uses 17rem for the sidebar, a flexible article column capped at 70ch for reading, and 13rem for the on-this-page rail above 75rem. Everything sits on a 0.25rem spacing scale and a 0.25rem card radius.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--wide">
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Spacing scale (rem)</span>
+          <div class="ds__spacing">
+            <div class="ds__space-row"><span>--space-1</span><span>0.25rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-1);"></span></div>
+            <div class="ds__space-row"><span>--space-2</span><span>0.5rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-2);"></span></div>
+            <div class="ds__space-row"><span>--space-3</span><span>0.75rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-3);"></span></div>
+            <div class="ds__space-row"><span>--space-4</span><span>1rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-4);"></span></div>
+            <div class="ds__space-row"><span>--space-6</span><span>1.5rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-6);"></span></div>
+            <div class="ds__space-row"><span>--space-8</span><span>2rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-8);"></span></div>
+            <div class="ds__space-row"><span>--space-12</span><span>3rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-12);"></span></div>
+            <div class="ds__space-row"><span>--space-16</span><span>4rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-16);"></span></div>
+            <div class="ds__space-row"><span>--space-24</span><span>6rem</span><span class="ds__space-bar" style="--swatch-w: var(--space-24);"></span></div>
+          </div>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Radius and hairlines</span>
+          <div class="ds__radius-row">
+            <div class="ds__radius-item"><span class="ds__radius-chip ds__radius-chip--xs"></span><span>--radius-xs 0.125rem</span></div>
+            <div class="ds__radius-item"><span class="ds__radius-chip ds__radius-chip--sm"></span><span>--radius-sm 0.25rem</span></div>
+            <div class="ds__radius-item"><span class="ds__radius-chip ds__radius-chip--md"></span><span>--radius-md 0.5rem</span></div>
+            <div class="ds__radius-item"><span class="ds__radius-chip ds__radius-chip--pill"></span><span>--radius-pill 9999px</span></div>
+          </div>
+          <div class="ds__hairlines">
+            <div class="ds__hairline-row"><span>--color-border 1px</span><span class="ds__hairline-line"></span></div>
+            <div class="ds__hairline-row"><span>--color-border-strong 1px</span><span class="ds__hairline-line ds__hairline-line--strong"></span></div>
+          </div>
+          <p class="ds__note">Breakpoints: 40rem mobile, 52rem nav collapse, 64rem sidebar column, 75rem on-this-page rail. 1px is reserved for hairline borders; every other measure uses rem.</p>
+        </div>
+      </div>
+    </section>
+    <!-- End: Layout, Spacing, Radius, Hairlines  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Buttons, Links, Badges, Nav, Pager -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="actions" aria-labelledby="ds-actions-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Actions</span>
+        <h2 class="ds__section-title" id="ds-actions-title">Quiet controls, clear returned state</h2>
+        <p class="ds__section-desc">Primary actions are solid crimson pills; secondary actions are hairline outline pills; utility controls are square 0.25rem buttons. Links are underlined with a thin accent-tinted decoration. Interaction moves at 160ms to 240ms with a slight lift, and every focus state uses the accent ring.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--2">
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Buttons</span>
+          <div class="ds__stack">
+            <button class="button button--primary" type="button">Start with install {{icon:arrow-right}}</button>
+            <button class="button button--outline" type="button">Browse curriculum</button>
+            <button class="button button--primary button--square" type="button">Run tests</button>
+            <button class="button button--ghost" type="button">Copy command</button>
+            <button class="button button--icon-square" type="button" aria-label="Copy code"><span class="button__state button__state--copy">{{icon:copy}}</span><span class="button__state button__state--check">{{icon:check}}</span></button>
+            <button class="button button--outline" type="button" disabled>Disabled</button>
+          </div>
+          <span class="ds__label">Text links</span>
+          <div class="ds__stack">
+            <a class="button button--link" href="#actions">Go to CLI capstone {{icon:arrow-up-right}}</a>
+            <a class="button button--link" href="#actions">Read the toolchain guide</a>
+          </div>
+          <p class="ds__note">Try hovering a button: the arrow nudges up-right, the outline brightens, and the copy button swaps to a check mark for 1.6s after click.</p>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Badges and status</span>
+          <div class="ds__stack">
+            <span class="badge badge--accent"><span class="badge__dot" aria-hidden="true"></span>Pre-alpha</span>
+            <span class="badge"><span class="badge__dot" aria-hidden="true"></span>Live</span>
+            <span class="badge">Blood v0.0.27</span>
+            <span class="badge badge--plain">native + wasm</span>
+          </div>
+          <span class="ds__label">Nav states</span>
+          <div class="ds__specimen-nav">
+            <div class="nav__links ds__nav-demo">
+              <a class="nav__link" href="#actions" aria-current="page">Start here</a>
+              <span class="nav__sep" aria-hidden="true">/</span>
+              <a class="nav__link" href="#actions">Curriculum</a>
+              <span class="nav__sep" aria-hidden="true">/</span>
+              <a class="nav__link" href="#actions">Capstones</a>
+              <span class="nav__sep" aria-hidden="true">/</span>
+              <a class="nav__link" href="#actions">GitHub</a>
+            </div>
+            <span class="badge"><span class="badge__dot" aria-hidden="true"></span>System theme</span>
+          </div>
+          <span class="ds__label">Pager</span>
+          <div class="pager">
+            <a class="pager__item" href="#actions">
+              <span class="pager__label">{{icon:nav-arrow-left}} Previous</span>
+              <span class="pager__title">Operators, strings, and formatting</span>
+            </a>
+            <a class="pager__item pager__item--next" href="#actions">
+              <span class="pager__label">Next {{icon:nav-arrow-right}}</span>
+              <span class="pager__title">Structs, defaults, and update syntax</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Buttons, Links, Badges, Nav, Pager  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Code and Content Blocks           -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="code" aria-labelledby="ds-code-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Code and content</span>
+        <h2 class="ds__section-title" id="ds-code-title">Shiki code blocks and lesson furniture</h2>
+        <p class="ds__section-desc">Blood source is highlighted at build time with Shiki using a custom Blood TextMate grammar and paired light and dark themes. Token colors switch through CSS custom properties when the theme changes. Code blocks keep a filename strip, a copy control, and internal horizontal scrolling for long lines.</p>
+      </div>
+
+      <div class="ds__code" data-reveal>
+        {{codeblock:basics}}
+      </div>
+
+      <div class="ds__grid ds__grid--wide">
+        <div class="ds__code" data-reveal>
+          {{codeblock:effects}}
+        </div>
+        <div class="ds__stack ds__stack--column" data-reveal>
+          <div class="callout callout--note">
+            <span class="callout__rule" aria-hidden="true"></span>
+            <div>
+              <span class="callout__label">{{icon:info-circle}} Note</span>
+              <p class="callout__text">Inline code such as <code>blood test</code> picks up the hairline chip style inside lesson prose.</p>
+            </div>
+          </div>
+          <div class="callout callout--tip">
+            <span class="callout__rule" aria-hidden="true"></span>
+            <div>
+              <span class="callout__label">{{icon:check-circle}} Prefer this</span>
+              <p class="callout__text">Return an <code>Option</code> with <code>.get_view</code> or <code>.get_cloned</code> instead of trapping with <code>[i]</code>.</p>
+            </div>
+          </div>
+          <div class="callout callout--trap">
+            <span class="callout__rule" aria-hidden="true"></span>
+            <div>
+              <span class="callout__label">{{icon:warning-triangle}} Trap</span>
+              <p class="callout__text">There is no <code>let mut</code>. Bindings are mutable by default; <code>mut</code> appears only on parameters and call-site arguments.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table ds__table-demo" data-reveal>
+        <div class="table__scroll">
+          <table class="table__el">
+            <caption class="ds__label ds__table-caption">Function signature forms</caption>
+            <thead>
+              <tr><th scope="col">Form</th><th scope="col">Meaning</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>fn f(x: T) -&gt; U</code></td><td>Borrows x and returns U</td></tr>
+              <tr><td><code>fn f(mut x: T)</code></td><td>Exclusive borrow; caller passes mut</td></tr>
+              <tr><td><code>fn f(move x: T)</code></td><td>Takes ownership; caller passes move</td></tr>
+              <tr><td><code>fn f() needs { S } fails { E }</code></td><td>Requires service S and can fail with E</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="exercise" data-reveal>
+        <span class="exercise__label">{{icon:flask}} Try it</span>
+        <h3 class="exercise__title">Predict the compiler before you run it</h3>
+        <p class="exercise__text">Change the call to <code>area(Shape.Dot)</code> in the second assert so it returns 1. Run <code>blood test</code> and read the failure before opening the answer.</p>
+        <details class="exercise__details">
+          <summary class="exercise__summary">{{icon:plus}} Show answer</summary>
+          <div class="exercise__answer">
+            <p>The test fails with an assertion mismatch: <code>area(Shape.Dot)</code> returns 0, not 1. The compiler catches nothing here because the types are valid; the test does the checking.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <!-- End: Code and Content Blocks             -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Forms and Controls                -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="forms" aria-labelledby="ds-forms-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Forms and controls</span>
+        <h2 class="ds__section-title" id="ds-forms-title">Custom controls, native semantics</h2>
+        <p class="ds__section-desc">Every control keeps its native input element, keyboard behavior, and label association. Appearance is fully custom: selects use an Iconoir chevron, checkboxes use an Iconoir check, radios use an accent dot, the standalone toggle is a switch, and the date field hides the native indicator in favor of an Iconoir calendar trigger.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--wide">
+        <div class="ds__panel" data-reveal>
+          <form class="form" data-demo-form action="#">
+            <div class="form__row">
+              <label class="form__label" for="ds-search">Search lessons</label>
+              <div class="form__field form__field--icon">
+                <span class="form__icon">{{icon:search}}</span>
+                <input class="form__control" id="ds-search" name="ds-search" type="search" placeholder="ownership, http, wasm" autocomplete="off">
+              </div>
+              <span class="form__hint">Text input with an inline Iconoir search icon.</span>
+            </div>
+
+            <div class="form__row">
+              <label class="form__label" for="ds-target">Build target</label>
+              <div class="form__select-wrap">
+                <select class="form__control form__select" id="ds-target" name="ds-target">
+                  <option>Native binary</option>
+                  <option>WebAssembly module</option>
+                  <option>C library</option>
+                </select>
+                <span class="form__select-icon">{{icon:nav-arrow-down}}</span>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <label class="form__label" for="ds-date">Practice date</label>
+              <div class="form__date-wrap">
+                <input class="form__control form__date" id="ds-date" name="ds-date" type="date" value="2026-01-15">
+                <button class="form__date-trigger" type="button" data-date-trigger aria-label="Open calendar">{{icon:calendar}}</button>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <span class="form__label">Included modules</span>
+              <div class="form__options">
+                <label class="form__option">
+                  <span class="form__box">
+                    <input class="form__check-input" type="checkbox" name="ds-module" checked>
+                    <span class="form__box-icon">{{icon:check}}</span>
+                  </span>
+                  <span class="form__option-text">Tests and asserts</span>
+                </label>
+                <label class="form__option">
+                  <span class="form__box">
+                    <input class="form__check-input" type="checkbox" name="ds-module">
+                    <span class="form__box-icon">{{icon:check}}</span>
+                  </span>
+                  <span class="form__option-text">FFI and C ABI</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <span class="form__label">Preferred backend</span>
+              <div class="form__options">
+                <label class="form__option">
+                  <input class="form__radio-input" type="radio" name="ds-backend" checked>
+                  <span class="form__option-text">SQLite</span>
+                </label>
+                <label class="form__option">
+                  <input class="form__radio-input" type="radio" name="ds-backend">
+                  <span class="form__option-text">PostgreSQL</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <span class="form__label">Test output</span>
+              <label class="form__switch">
+                <input class="form__switch-input" type="checkbox" role="switch" checked>
+                <span class="form__option-text">Show passing tests</span>
+              </label>
+            </div>
+
+            <div class="form__actions">
+              <button class="button button--primary" type="submit">Apply filters</button>
+              <button class="button button--outline" type="reset">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Control rules</span>
+          <p class="ds__note">The switch is the only single-boolean control on the site. Timeline filtering in the lesson sidebar uses a plain text input with a keyboard-visible focus ring.</p>
+          <div class="ds__stack ds__stack--column">
+            <div class="callout callout--note">
+              <span class="callout__rule" aria-hidden="true"></span>
+              <div>
+                <span class="callout__label">{{icon:eye}} Focus visible</span>
+                <p class="callout__text">Tab through the form: every control shows a 2px accent outline with a small offset. Pointer clicks do not show the ring.</p>
+              </div>
+            </div>
+            <div class="callout callout--tip">
+              <span class="callout__rule" aria-hidden="true"></span>
+              <div>
+                <span class="callout__label">{{icon:check-circle}} Hit targets</span>
+                <p class="callout__text">Options, switches, and buttons keep at least a 2.75rem (44px) touch height on mobile.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Forms and Controls                  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Lesson Shell Pattern              -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="lesson-shell" aria-labelledby="ds-lesson-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Lesson shell</span>
+        <h2 class="ds__section-title" id="ds-lesson-title">Sidebar, article, and on-this-page rail</h2>
+        <p class="ds__section-desc">The lesson template combines a sticky curriculum tree, a 70ch article column, and a sticky on-this-page rail. The filter input below is live: type to filter the lesson list. The sidebar hides below 64rem and moves into the drawer; the rail hides below 75rem.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--lesson">
+        <div class="ds__specimen-sidebar" data-reveal>
+          <aside class="sidebar" aria-label="Curriculum specimen">
+            <div class="sidebar__filter">
+              <span class="sidebar__filter-icon">{{icon:search}}</span>
+              <input class="sidebar__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="ds-sidebar-nav">
+            </div>
+            <nav class="sidebar__nav" id="ds-sidebar-nav" aria-label="Curriculum groups">
+              <div class="sidebar__group" data-filter-group>
+                <span class="sidebar__label">Start here</span>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Install Blood and run your first program</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Tour the toolchain</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Understand a Blood project</a>
+              </div>
+              <div class="sidebar__group" data-filter-group>
+                <span class="sidebar__label">Language core</span>
+                <a class="sidebar__link" href="#lesson-shell" aria-current="page" data-filter-item>Functions, methods, and closures</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Structs, defaults, and update syntax</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Enums and pattern matching</a>
+              </div>
+              <div class="sidebar__group" data-filter-group>
+                <span class="sidebar__label">Ownership and memory</span>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Ownership and borrowing</a>
+                <a class="sidebar__link" href="#lesson-shell" data-filter-item>Mut, move, and views</a>
+              </div>
+              <p class="sidebar__empty" data-filter-empty>No lessons match.</p>
+            </nav>
+          </aside>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <div class="article__header ds__article-head">
+            <div class="article__crumb">Language core / Functions</div>
+            <h3 class="article__title ds__article-title">Functions, methods, and closures</h3>
+            <p class="article__lead ds__article-lead">Write reusable Blood functions, attach methods to types, and pass closures into generic helpers.</p>
+            <div class="article__meta"><span class="article__meta-item">{{icon:clock}} About 9 minutes</span><span class="article__meta-item">{{icon:terminal}} blood test</span></div>
+          </div>
+          <div class="article__body ds__article-body">
+            <h2>Declaration shape</h2>
+            <p>A function lists its return type first, then optional <code>needs</code> and <code>fails</code> clauses, then its body. Read more in <a href="#lesson-shell">the toolchain lesson</a>.</p>
+            <ul>
+              <li>Params borrow by default.</li>
+              <li>Mark <code>mut</code> or <code>move</code> on the parameter and repeat it at the call site.</li>
+            </ul>
+            <p>The tail expression returns without a semicolon. Blood has no trailing semicolons anywhere.</p>
+          </div>
+          <div>
+            <span class="ds__label">On this page</span>
+            <div class="toc__list ds__toc-demo">
+              <a class="toc__link" href="#lesson-shell" aria-current="true">Declaration shape</a>
+              <a class="toc__link" href="#lesson-shell">Methods and closures</a>
+              <a class="toc__link" href="#lesson-shell">Try it</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Lesson Shell Pattern                -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Home Page Patterns                -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="home-patterns" aria-labelledby="ds-home-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Home patterns</span>
+        <h2 class="ds__section-title" id="ds-home-title">Hero terminal, path cards, and the guide flow</h2>
+        <p class="ds__section-desc">The home page pairs a typographic hero with an install terminal panel, four learning-path cards, the full curriculum index, and a quiet three-column explanation of how the guide works.</p>
+      </div>
+
+      <div class="ds__grid ds__grid--3">
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Terminal install panel</span>
+          <div class="terminal">
+            <div class="terminal__bar">
+              <span class="terminal__label">{{icon:terminal}} bash</span>
+              <button class="button button--icon-square terminal__copy" type="button" data-copy data-copy-text="curl -fsSL https://blood-lang.org/install.sh | sh&#10;export PATH=&quot;$HOME/.blood/bin:$PATH&quot;&#10;blood new hello &amp;&amp; cd hello&#10;blood test&#10;blood run" aria-label="Copy install commands"><span class="button__state button__state--copy">{{icon:copy}}</span><span class="button__state button__state--check">{{icon:check}}</span></button>
+            </div>
+            <pre class="terminal__body"><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">curl -fsSL https://blood-lang.org/install.sh | sh</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">export PATH="$HOME/.blood/bin:$PATH"</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood new hello &amp;&amp; cd hello</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood test</span></span><span class="terminal__line"><span class="terminal__prompt">$</span><span class="terminal__cmd">blood run</span></span></pre>
+          </div>
+          <p class="ds__note">Copy grabs the raw commands without the <code>$</code> prompts.</p>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Learning path card</span>
+          <article class="paths__card">
+            <span class="paths__icon">{{icon:terminal}}</span>
+            <h3 class="paths__name">Command-line apps</h3>
+            <p class="paths__copy">Arg parsing, files, JSON, effects, tests, release builds.</p>
+            <ul class="paths__list">
+              <li>main and args</li>
+              <li>Fs, Env, Process</li>
+              <li>cli.Command derive</li>
+            </ul>
+            <a class="paths__link" href="#home-patterns">Go to CLI capstone {{icon:arrow-up-right}}</a>
+          </article>
+        </div>
+
+        <div class="ds__panel" data-reveal>
+          <span class="ds__label">Guide flow and curriculum links</span>
+          <div class="flow__item">
+            <h3 class="flow__title">Read the idea, then run the code</h3>
+            <p class="flow__copy">Every lesson pairs a short explanation with a complete Blood file and the exact command to verify it.</p>
+          </div>
+          <div>
+            <span class="ds__label">Curriculum part</span>
+            <ul class="curriculum__lessons ds__curriculum-demo">
+              <li><a class="curriculum__link" href="#home-patterns">Ownership and borrowing</a></li>
+              <li><a class="curriculum__link" href="#home-patterns">Mut, move, and views</a></li>
+              <li><a class="curriculum__link" href="#home-patterns">Clones and the clone ladder</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- End: Home Page Patterns                  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Icons and Ornament                -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="icons" aria-labelledby="ds-icons-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Icons and ornament</span>
+        <h2 class="ds__section-title" id="ds-icons-title">Iconoir subset and one caliper</h2>
+        <p class="ds__section-desc">UI icons are the official Iconoir regular set, stroke 1.5, cached as a small local subset from the npm CDN at build time and inlined into the page. The single decorative ornament is the Kinetic Hairline Caliper; it measures section eyebrows and opens on hover or when revealed.</p>
+      </div>
+
+      <div class="ds__panel" data-reveal>
+        <span class="ds__label">Iconoir regular subset</span>
+        <div class="ds__icons">
+          <span class="ds__icon-cell">{{icon:menu}} menu</span>
+          <span class="ds__icon-cell">{{icon:xmark}} xmark</span>
+          <span class="ds__icon-cell">{{icon:search}} search</span>
+          <span class="ds__icon-cell">{{icon:copy}} copy</span>
+          <span class="ds__icon-cell">{{icon:check}} check</span>
+          <span class="ds__icon-cell">{{icon:sun-light}} sun-light</span>
+          <span class="ds__icon-cell">{{icon:half-moon}} half-moon</span>
+          <span class="ds__icon-cell">{{icon:nav-arrow-right}} nav-arrow-right</span>
+          <span class="ds__icon-cell">{{icon:nav-arrow-left}} nav-arrow-left</span>
+          <span class="ds__icon-cell">{{icon:nav-arrow-down}} nav-arrow-down</span>
+          <span class="ds__icon-cell">{{icon:arrow-up-right}} arrow-up-right</span>
+          <span class="ds__icon-cell">{{icon:calendar}} calendar</span>
+          <span class="ds__icon-cell">{{icon:clock}} clock</span>
+          <span class="ds__icon-cell">{{icon:terminal}} terminal</span>
+          <span class="ds__icon-cell">{{icon:code}} code</span>
+          <span class="ds__icon-cell">{{icon:book}} book</span>
+          <span class="ds__icon-cell">{{icon:github}} github</span>
+          <span class="ds__icon-cell">{{icon:flask}} flask</span>
+          <span class="ds__icon-cell">{{icon:info-circle}} info-circle</span>
+          <span class="ds__icon-cell">{{icon:warning-triangle}} warning-triangle</span>
+          <span class="ds__icon-cell">{{icon:check-circle}} check-circle</span>
+          <span class="ds__icon-cell">{{icon:refresh}} refresh</span>
+          <span class="ds__icon-cell">{{icon:layers}} layers</span>
+          <span class="ds__icon-cell">{{icon:external-link}} external-link</span>
+        </div>
+      </div>
+
+      <div class="ds__panel" data-reveal>
+        <span class="ds__label">Signature ornament</span>
+        <div class="ds__stack">
+          <p class="ornament__eyebrow">
+            <span class="ornament__caliper" aria-hidden="true"><span class="ornament__caliper-bead"></span></span>
+            <span>Kinetic hairline caliper</span>
+          </p>
+        </div>
+        <p class="ds__note">Two opposing 1px jaws bracket a neutral rail with a 0.25rem accent bead. On hover or reveal the jaws open from 1.375rem to 2rem and the bead glides to the right jaw. Under reduced motion it renders statically open.</p>
+      </div>
+    </section>
+    <!-- End: Icons and Ornament                  -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Motion                            -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="motion" aria-labelledby="ds-motion-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Motion</span>
+        <h2 class="ds__section-title" id="ds-motion-title">First-glance choreography, calm by default</h2>
+        <p class="ds__section-desc">Hero headlines rise from a masked baseline, hairlines draw from the left, micro copy settles up, and the live status dot pulses a soft ring. CSS drives all of it on transform and opacity only. The replay button re-runs the sequence; prefers-reduced-motion collapses every duration.</p>
+      </div>
+
+      <div class="ds__panel">
+        <div class="ds__motion" id="motion-demo" data-motion-demo>
+          <p class="ds__motion-line">
+            <span class="animate-rise"><span>First-glance motion,</span></span>
+            <span class="animate-rise"><span style="--rise-delay: 90ms;">settled in under a second.</span></span>
+          </p>
+          <span class="ds__motion-rule animate-line" style="--line-delay: 180ms;"></span>
+          <div class="ds__stack">
+            <span class="badge badge--accent animate-fade" style="--fade-delay: 300ms;"><span class="badge__dot" aria-hidden="true"></span>Live status dot</span>
+            <span class="badge animate-fade" style="--fade-delay: 360ms;">Hairline draw</span>
+            <span class="badge animate-fade" style="--fade-delay: 420ms;">Masked headline rise</span>
+          </div>
+        </div>
+        <button class="button button--outline ds__motion-replay" type="button" data-replay-motion="#motion-demo">{{icon:refresh}} Replay motion</button>
+      </div>
+    </section>
+    <!-- End: Motion                              -->
+    <!-- ======================================== -->
+
+    <!-- ======================================== -->
+    <!-- Start: Architecture Map                  -->
+    <!-- ======================================== -->
+    <section class="ds__section" id="architecture" aria-labelledby="ds-architecture-title">
+      <div class="ds__section-head" data-reveal>
+        <span class="ds__label">Architecture</span>
+        <h2 class="ds__section-title" id="ds-architecture-title">Strict BEM and SMACSS modules</h2>
+        <p class="ds__section-desc">Every BEM block in markup maps to one stylesheet in css/modules/, imported in SMACSS order from css/main.css. Base, layout, theme, and state files carry only their own concerns. JavaScript is a single dependency-free trigger layer.</p>
+      </div>
+
+      <div class="table" data-reveal>
+        <div class="table__scroll">
+          <table class="table__el">
+            <thead>
+              <tr><th scope="col">Layer</th><th scope="col">Files</th><th scope="col">Responsibility</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>base</td><td>reset, tokens, typography, animations</td><td>Element defaults, light-dark tokens, JetBrains Mono scale, keyframes</td></tr>
+              <tr><td>themes</td><td>accent</td><td>Blood crimson raw values and semantic accent tokens</td></tr>
+              <tr><td>layout</td><td>container, grid, page-frame</td><td>Fluid frame, lesson shell columns, body and anchor flow</td></tr>
+              <tr><td>modules</td><td>nav, drawer, theme-toggle, button, badge, ornament, hero, terminal, page-meta, paths, curriculum, flow, footer, sidebar, article, toc, pager, code-block, callout, table, exercise, form</td><td>One file per BEM block, flat selectors</td></tr>
+              <tr><td>state</td><td>states</td><td>Shared state classes such as is-open, is-copied, is-filtered-out</td></tr>
+              <tr><td>scripts</td><td>blood-shiki, icons, render-code, build</td><td>Build-time Shiki highlighting, Iconoir subset, page generation</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <!-- End: Architecture Map                    -->
+    <!-- ======================================== -->
+
+  </div>
+</main>
+
+<!-- ======================================== -->
+<!-- Start: Footer                            -->
+<!-- ======================================== -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Official</span>
+        <a class="footer__link" href="https://blood-lang.org" rel="noreferrer">blood-lang.org</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood" rel="noreferrer">GitHub repository</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" rel="noreferrer">Releases</a>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Guide</span>
+        <a class="footer__link" href="./index.html">Start here</a>
+        <a class="footer__link" href="./index.html#curriculum">Curriculum</a>
+        <a class="footer__link" href="./index.html#capstones">Capstones</a>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>Blood Handbook - static pages, no tracking.</span>
+      <span>Blood v0.0.27 reference build.</span>
+    </div>
+  </div>
+</footer>
+<!-- End: Footer                              -->
+<!-- ======================================== -->
+
+</body>
+</html>

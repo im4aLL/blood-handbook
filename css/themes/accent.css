@@ -1,0 +1,31 @@
+/* ==========================================================================
+   Accent theme - Blood crimson #e42430
+   Used on high-signal moments only: brand mark, active markers, links,
+   eyebrow dot, primary CTA, and syntax keywords.
+   ========================================================================== */
+
+:root {
+  /* Raw accent palette - light */
+  --color-accent-light: #e42430;
+  --color-accent-ink-light: #bf121c;
+  --color-accent-contrast-light: #ffffff;
+  --color-accent-soft-light: rgba(228, 36, 48, 0.07);
+  --color-accent-soft-strong-light: rgba(228, 36, 48, 0.16);
+  --color-accent-glow-light: rgba(228, 36, 48, 0.22);
+
+  /* Raw accent palette - dark */
+  --color-accent-dark: #e42430;
+  --color-accent-ink-dark: #ff646d;
+  --color-accent-contrast-dark: #ffffff;
+  --color-accent-soft-dark: rgba(228, 36, 48, 0.14);
+  --color-accent-soft-strong-dark: rgba(228, 36, 48, 0.26);
+  --color-accent-glow-dark: rgba(228, 36, 48, 0.38);
+
+  /* Semantic accent tokens */
+  --color-accent: light-dark(var(--color-accent-light), var(--color-accent-dark));
+  --color-accent-ink: light-dark(var(--color-accent-ink-light), var(--color-accent-ink-dark));
+  --color-accent-contrast: light-dark(var(--color-accent-contrast-light), var(--color-accent-contrast-dark));
+  --color-accent-soft: light-dark(var(--color-accent-soft-light), var(--color-accent-soft-dark));
+  --color-accent-soft-strong: light-dark(var(--color-accent-soft-strong-light), var(--color-accent-soft-strong-dark));
+  --color-accent-glow: light-dark(var(--color-accent-glow-light), var(--color-accent-glow-dark));
+}

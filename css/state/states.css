@@ -1,0 +1,16 @@
+/* ==========================================================================
+   States - shared interactive state classes
+   ========================================================================== */
+
+.is-open {
+  display: block;
+}
+
+.is-copied {
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent);
+}
+
+.is-filtered-out {
+  display: none;
+}
