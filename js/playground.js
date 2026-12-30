@@ -16,7 +16,7 @@
       code: `namespace app
 
 pub fn greet(name: str) -> str {
-    "hello, {name}"
+    "hello, ${name}"
 }
 
 pub fn main() -> str {
@@ -441,6 +441,9 @@ sum`,
         }
         if (reply.names && reply.names.length && reply.kind === "defined") {
           parts.push(`Defined: ${reply.names.join(", ")}`);
+        }
+        if (reply.kind === "error" && /^\s*namespace\s+/m.test(code)) {
+          parts.push("\nHint: Eval (REPL) mode runs single expressions or definitions without a `namespace` header.\nSwitch to Check mode to typecheck a full module, or remove the `namespace` line.");
         }
         const tone = reply.kind === "error" || reply.kind === "failed" ? "error" : "ok";
         setOutput(
