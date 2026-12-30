@@ -9,6 +9,16 @@ export const BLOOD_URL = "https://blood-lang.org";
 export const GITHUB_URL = "https://github.com/anomalyco/blood";
 export const RELEASES_URL = "https://github.com/anomalyco/blood/releases";
 export const INSTALL_URL = "https://blood-lang.org/install.sh";
+export const GA_MEASUREMENT_ID = "G-BDLCJKDZHJ";
+
+const GA_SCRIPT = `<!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', '${GA_MEASUREMENT_ID}');
+  </script>`;
 
 const HEAD_SCRIPT = `<script>
     (function () {
@@ -51,6 +61,7 @@ export function renderDocument({
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  ${GA_SCRIPT}
   ${HEAD_SCRIPT}
   <title>${escapeHtml(pageTitle)}</title>
   <meta name="description" content="${escapeHtml(description)}">
@@ -129,7 +140,7 @@ ${body}
       </div>
     </div>
     <div class="footer__base">
-      <span>${SITE_NAME} - static pages, no tracking.</span>
+      <span>${SITE_NAME} - static pages, no account.</span>
       <span>${BLOOD_VERSION} reference build.</span>
     </div>
   </div>
