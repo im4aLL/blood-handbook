@@ -1,7 +1,7 @@
-import { createHash } from "node:crypto";
-import { readFile, readdir, writeFile } from "node:fs/promises";
-import { dirname, join, relative } from "node:path";
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { hashCssTree, hashFile, stampCssImports } from "./asset-hash.mjs";
 import { renderCodeBlock } from "./render-code.mjs";
 import { replaceIcons } from "./icons.mjs";
 
@@ -58,54 +58,6 @@ test "read the page size from a file" {
 };
 
 /**
- * Return an 8-character sha256 content hash for a file.
- * @param {string} absPath
- * @returns {Promise<string>}
- */
-async function hashFile(absPath) {
-  const buf = await readFile(absPath);
-  return createHash("sha256").update(buf).digest("hex").slice(0, 8);
-}
-
-/**
- * Return an 8-character sha256 hash across a CSS directory tree.
- * @param {string} dir
- * @param {Set<string>} [exclude]
- * @returns {Promise<string>}
- */
-async function hashCssTree(dir, exclude = new Set()) {
-  const hash = createHash("sha256");
-
-  /**
-   * Walk directory entries deterministically and feed CSS files into the hash.
-   * @param {string} current
-   * @returns {Promise<void>}
-   */
-  async function walk(current) {
-    const entries = (await readdir(current, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
-
-    for (const entry of entries) {
-      const full = join(current, entry.name);
-      const rel = relative(ROOT, full).replace(/\\/g, "/");
-
-      if (exclude.has(rel)) {
-        continue;
-      }
-
-      if (entry.isDirectory()) {
-        await walk(full);
-      } else if (entry.name.endsWith(".css")) {
-        hash.update(rel);
-        hash.update(await readFile(full));
-      }
-    }
-  }
-
-  await walk(dir);
-  return hash.digest("hex").slice(0, 8);
-}
-
-/**
  * Append version query parameters to design-system stylesheet and script URLs.
  * @param {string} html
  * @param {Record<string, string>} versions
@@ -130,8 +82,11 @@ function applyAssetVersions(html, versions) {
 async function main() {
   let html = await readFile(join(ROOT, "src", "design-system.html"), "utf8");
 
+  await stampCssImports(join(ROOT, "css", "main.css"));
+
   const assetVersions = {
     "css/main.css": await hashCssTree(
+      ROOT,
       join(ROOT, "css"),
       new Set(["css/modules/playground.css", "css/modules/quiz.css", "css/modules/ds.css"]),
     ),
