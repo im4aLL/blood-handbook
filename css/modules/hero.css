@@ -37,6 +37,10 @@
   color: var(--color-text);
 }
 
+.hero__title > span {
+  display: block;
+}
+
 .hero__title-accent {
   color: var(--color-accent-ink);
 }
