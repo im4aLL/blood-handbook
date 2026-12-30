@@ -26,8 +26,11 @@ const HEAD_SCRIPT = `<script>
  * Build the HTML document shell for a page.
  * @param {{ title: string, description: string, root: string, body: string, home?: boolean }} options
  */
-export function renderDocument({ title, description, root, body, home = false }) {
+export function renderDocument({ title, description, root, body, home = false, activeNav = "", extraScripts = [] }) {
   const pageTitle = home ? `${SITE_NAME} - Learn Blood from first run to production shape` : `${title} - ${SITE_NAME}`;
+  const scriptTags = extraScripts
+    .map((src) => `\n  <script src="${root}${src}" defer></script>`)
+    .join("");
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,7 +45,7 @@ export function renderDocument({ title, description, root, body, home = false })
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="${root}css/main.css">
-  <script src="${root}js/main.js" defer></script>
+  <script src="${root}js/main.js" defer></script>${scriptTags}
 </head>
 <body>
 
@@ -67,7 +70,9 @@ export function renderDocument({ title, description, root, body, home = false })
       <span class="nav__sep" aria-hidden="true">/</span>
       <a class="nav__link" href="${root}index.html#curriculum" data-section-link>Curriculum</a>
       <span class="nav__sep" aria-hidden="true">/</span>
-      <a class="nav__link" href="${root}index.html#capstones" data-section-link>Capstones</a>
+      <a class="nav__link" href="${root}quiz.html"${activeNav === "quiz" ? ' aria-current="page"' : ""}>Quiz</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="${root}playground.html"${activeNav === "playground" ? ' aria-current="page"' : ""}>Playground</a>
       <span class="nav__sep" aria-hidden="true">/</span>
       <a class="nav__link" href="${GITHUB_URL}" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
@@ -105,7 +110,8 @@ ${body}
         <span class="footer__label">Guide</span>
         <a class="footer__link" href="${root}index.html">Start here</a>
         <a class="footer__link" href="${root}index.html#curriculum">Curriculum</a>
-        <a class="footer__link" href="${root}index.html#capstones">Capstones</a>
+        <a class="footer__link" href="${root}quiz.html">Quiz</a>
+        <a class="footer__link" href="${root}playground.html">Playground</a>
       </div>
     </div>
     <div class="footer__base">
@@ -133,13 +139,14 @@ export function lessonHref(slug, { root, isLessonPage = false }) {
 
 /**
  * Render the mobile drawer dialog with primary links and the curriculum tree.
- * @param {{ root: string, currentSlug?: string | null, isLessonPage?: boolean, home?: boolean }} options
+ * @param {{ root: string, currentSlug?: string | null, isLessonPage?: boolean, home?: boolean, activeNav?: string }} options
  */
-export function renderDrawer({ root, currentSlug = null, isLessonPage = false, home = false }) {
+export function renderDrawer({ root, currentSlug = null, isLessonPage = false, home = false, activeNav = "" }) {
   const primary = [
     { label: "Start here", href: `${root}index.html`, current: home },
     { label: "Curriculum", href: `${root}index.html#curriculum` },
-    { label: "Capstones", href: `${root}index.html#capstones` },
+    { label: "Quiz", href: `${root}quiz.html`, current: activeNav === "quiz" },
+    { label: "Playground", href: `${root}playground.html`, current: activeNav === "playground" },
     { label: "GitHub", href: GITHUB_URL, external: true },
   ]
     .map((link) => {

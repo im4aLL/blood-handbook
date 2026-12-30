@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      document.documentElement.classList.add("js-enabled");
+      try {
+        var theme = localStorage.getItem("blood-theme");
+        if (theme === "light" || theme === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = theme;
+        }
+      } catch (error) {}
+    })();
+  </script>
+  <title>Language Quiz - Blood Handbook</title>
+  <meta name="description" content="Guided Blood language quizzes: learn the exact handbook concept first, then answer questions on syntax, ownership, effects, testing, and concurrency.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/main.css">
+  <script src="./js/main.js" defer></script>
+  <script src="./js/quiz-data.js" defer></script>
+  <script src="./js/quiz.js" defer></script>
+</head>
+<body>
+
+<!-- ======================================== -->
+<!-- Start: Skip Link                         -->
+<!-- ======================================== -->
+<a class="skip-link" href="#main">Skip to content</a>
+<!-- End: Skip Link                           -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Header / Navigation               -->
+<!-- ======================================== -->
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="nav__brand" href="./index.html" aria-label="Blood Handbook home">
+      <span class="nav__mark" aria-hidden="true">B/</span>
+      <span class="nav__name">Blood Handbook</span>
+    </a>
+    <nav class="nav__links" aria-label="Primary">
+      <a class="nav__link" href="./index.html">Start here</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="./index.html#curriculum" data-section-link>Curriculum</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="./quiz.html" aria-current="page">Quiz</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="./playground.html">Playground</a>
+      <span class="nav__sep" aria-hidden="true">/</span>
+      <a class="nav__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <span class="theme-toggle__icon theme-toggle__icon--sun"><svg class="icon icon--sun-light" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M12 18C15.3137 18 18 15.3137 18 12C18 8.68629 15.3137 6 12 6C8.68629 6 6 8.68629 6 12C6 15.3137 8.68629 18 12 18Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 12L23 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 2V1" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 23V22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 20L19 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20 4L19 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 20L5 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 4L5 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1 12L2 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+        <span class="theme-toggle__icon theme-toggle__icon--moon"><svg class="icon icon--half-moon" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 11.5066C3 16.7497 7.25034 21 12.4934 21C16.2209 21 19.4466 18.8518 21 15.7259C12.4934 15.7259 8.27411 11.5066 8.27411 3C5.14821 4.55344 3 7.77915 3 11.5066Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      </button>
+      <button class="nav__menu" type="button" data-nav-toggle aria-controls="site-drawer" aria-expanded="false" aria-label="Open curriculum menu"><svg class="icon icon--menu" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M3 5H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 12H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 19H21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+  </div>
+</header>
+<!-- End: Header / Navigation                 -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Mobile Drawer                     -->
+<!-- ======================================== -->
+<dialog class="drawer" id="site-drawer" aria-label="Site menu">
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <span class="drawer__title"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+      <button class="button button--icon-square drawer__close" type="button" data-drawer-close aria-label="Close menu"><svg class="icon icon--xmark" stroke-width="1.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></button>
+    </div>
+    <nav class="drawer__links" aria-label="Primary mobile">
+      <a class="drawer__link" href="./index.html">Start here</a>
+      <a class="drawer__link" href="./index.html#curriculum" data-section-link>Curriculum</a>
+      <a class="drawer__link" href="./quiz.html" aria-current="page">Quiz</a>
+      <a class="drawer__link" href="./playground.html">Playground</a>
+      <a class="drawer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="drawer__filter">
+      <span class="drawer__filter-icon"><svg class="icon icon--search" viewBox="0 0 24 24" stroke-width="1.5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></span>
+      <input class="drawer__input" type="search" placeholder="Filter lessons" aria-label="Filter lessons" data-filter-input data-filter-target="drawer-nav">
+    </div>
+    <nav class="drawer__nav" id="drawer-nav" aria-label="Curriculum lessons">
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Start here</span>
+        <a class="drawer__lesson" href="./lessons/install-blood.html" data-filter-item>Install Blood and run your first program</a>
+        <a class="drawer__lesson" href="./lessons/tour-the-toolchain.html" data-filter-item>Tour the toolchain</a>
+        <a class="drawer__lesson" href="./lessons/blood-project-layout.html" data-filter-item>Understand a Blood project</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Language core</span>
+        <a class="drawer__lesson" href="./lessons/files-namespaces-visibility.html" data-filter-item>Files, namespaces, and visibility</a>
+        <a class="drawer__lesson" href="./lessons/values-types-variables.html" data-filter-item>Values, types, and variables</a>
+        <a class="drawer__lesson" href="./lessons/operators-strings-formatting.html" data-filter-item>Operators, strings, and formatting</a>
+        <a class="drawer__lesson" href="./lessons/control-flow.html" data-filter-item>Control flow: if, match, and loops</a>
+        <a class="drawer__lesson" href="./lessons/functions-methods-closures.html" data-filter-item>Functions, methods, and closures</a>
+        <a class="drawer__lesson" href="./lessons/structs-defaults-update.html" data-filter-item>Structs, defaults, and update syntax</a>
+        <a class="drawer__lesson" href="./lessons/enums-pattern-matching.html" data-filter-item>Enums and pattern matching</a>
+        <a class="drawer__lesson" href="./lessons/option-result.html" data-filter-item>Option, Result, and fallible values</a>
+        <a class="drawer__lesson" href="./lessons/collections.html" data-filter-item>Collections: arrays, slices, Vec, Map, and Set</a>
+        <a class="drawer__lesson" href="./lessons/text-unicode.html" data-filter-item>Text and Unicode</a>
+        <a class="drawer__lesson" href="./lessons/generics-traits.html" data-filter-item>Generics and traits</a>
+        <a class="drawer__lesson" href="./lessons/derives.html" data-filter-item>Derives and compile-time code generation</a>
+        <a class="drawer__lesson" href="./lessons/refinement-types.html" data-filter-item>Refinement types</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Ownership and memory</span>
+        <a class="drawer__lesson" href="./lessons/ownership-borrowing.html" data-filter-item>Ownership and borrowing</a>
+        <a class="drawer__lesson" href="./lessons/mut-move-views.html" data-filter-item>Mut, move, and views</a>
+        <a class="drawer__lesson" href="./lessons/clones-clone-ladder.html" data-filter-item>Clones and the clone ladder</a>
+        <a class="drawer__lesson" href="./lessons/linear-types-box-shared.html" data-filter-item>Linear types, Box, and Shared</a>
+        <a class="drawer__lesson" href="./lessons/bytes-buffers-utf8.html" data-filter-item>Bytes, buffers, and UTF-8</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Effects and errors</span>
+        <a class="drawer__lesson" href="./lessons/services-needs-fails-provide.html" data-filter-item>Services: needs, fails, and provide</a>
+        <a class="drawer__lesson" href="./lessons/error-handling.html" data-filter-item>Error handling with ?, ??, catch, and try</a>
+        <a class="drawer__lesson" href="./lessons/cleanup-defer-errdefer-budgets.html" data-filter-item>Cleanup: defer, errdefer, and budgets</a>
+        <a class="drawer__lesson" href="./lessons/main-args-env-exit-codes.html" data-filter-item>Main, arguments, environment, and exit codes</a>
+        <a class="drawer__lesson" href="./lessons/diagnostics-traps-gotchas.html" data-filter-item>Diagnostics, traps, and gotchas</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Testing and verification</span>
+        <a class="drawer__lesson" href="./lessons/unit-tests-asserts-dbg.html" data-filter-item>Unit tests, asserts, and dbg</a>
+        <a class="drawer__lesson" href="./lessons/property-tests-shrinking.html" data-filter-item>Property-based tests and shrinking</a>
+        <a class="drawer__lesson" href="./lessons/deterministic-tests-services.html" data-filter-item>Deterministic tests with services and MemFs</a>
+        <a class="drawer__lesson" href="./lessons/model-checking-verify.html" data-filter-item>Model checking with verify</a>
+        <a class="drawer__lesson" href="./lessons/incremental-builds-test-selection.html" data-filter-item>Incremental builds and test selection</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Concurrency</span>
+        <a class="drawer__lesson" href="./lessons/tasks-structured-scopes.html" data-filter-item>Tasks and structured scopes</a>
+        <a class="drawer__lesson" href="./lessons/racing-cancellation-timeouts.html" data-filter-item>Racing, cancellation, and timeouts</a>
+        <a class="drawer__lesson" href="./lessons/channels-mutex-atomics-shared.html" data-filter-item>Channels, Mutex, atomics, and Shared</a>
+        <a class="drawer__lesson" href="./lessons/pools-deterministic-scheduling.html" data-filter-item>Pools and deterministic scheduling</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Packages and the standard library</span>
+        <a class="drawer__lesson" href="./lessons/packages-dependencies-workspaces.html" data-filter-item>Packages, dependencies, and workspaces</a>
+        <a class="drawer__lesson" href="./lessons/std-tour.html" data-filter-item>Standard library tour</a>
+        <a class="drawer__lesson" href="./lessons/first-party-packages.html" data-filter-item>First-party packages and libraries</a>
+        <a class="drawer__lesson" href="./lessons/toolchain-versions-upgrades.html" data-filter-item>Toolchain versions, updates, and rewrites</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Professional practice</span>
+        <a class="drawer__lesson" href="./lessons/style-naming-structure.html" data-filter-item>Style, naming, and project structure</a>
+        <a class="drawer__lesson" href="./lessons/performance-bench-profiling.html" data-filter-item>Performance: benchmarks, profiling, and SIMD</a>
+        <a class="drawer__lesson" href="./lessons/ffi-c-abi-libraries.html" data-filter-item>FFI, C ABI, and libraries</a>
+        <a class="drawer__lesson" href="./lessons/wasm-browser-targets.html" data-filter-item>WebAssembly and browser targets</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Capstones</span>
+        <a class="drawer__lesson" href="./lessons/capstone-cli.html" data-filter-item>Capstone: Build a command-line app</a>
+        <a class="drawer__lesson" href="./lessons/capstone-json-api.html" data-filter-item>Capstone: Build a JSON API and web service</a>
+        <a class="drawer__lesson" href="./lessons/capstone-web-framework.html" data-filter-item>Capstone: Build a web framework on http primitives</a>
+        <a class="drawer__lesson" href="./lessons/capstone-native-ui.html" data-filter-item>Capstone: Build a native UI and terminal app</a>
+        <a class="drawer__lesson" href="./lessons/capstone-wasm-browser.html" data-filter-item>Capstone: Run Blood in the browser with WebAssembly</a>
+      </div>
+      <div class="drawer__group" data-filter-group>
+        <span class="drawer__label">Reference</span>
+        <a class="drawer__lesson" href="./lessons/syntax-quick-reference.html" data-filter-item>Syntax quick reference</a>
+        <a class="drawer__lesson" href="./lessons/std-cheat-sheet.html" data-filter-item>Standard library cheat sheet</a>
+        <a class="drawer__lesson" href="./lessons/glossary-upgrade-notes.html" data-filter-item>Glossary and upgrade notes</a>
+      </div>
+      <p class="drawer__empty" data-filter-empty>No lessons match.</p>
+    </nav>
+  </div>
+</dialog>
+<!-- End: Mobile Drawer                       -->
+<!-- ======================================== -->
+
+<!-- ======================================== -->
+<!-- Start: Guided Quiz                       -->
+<!-- ======================================== -->
+<main id="main">
+  <div class="container qz" data-quiz-app>
+    <p class="qz__lead">Loading Blood language quiz...</p>
+  </div>
+</main>
+<!-- End: Guided Quiz                         -->
+<!-- ======================================== -->
+
+
+<!-- ======================================== -->
+<!-- Start: Footer                            -->
+<!-- ======================================== -->
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <span class="footer__name"><span class="nav__mark" aria-hidden="true">B/</span>Blood Handbook</span>
+        <p class="footer__copy">Independent learning guide for the Blood programming language. Links lead to the official site and source. Blood is pre-alpha and changes without backward compatibility before 1.0; cryptography and TLS are unaudited.</p>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Official</span>
+        <a class="footer__link" href="https://blood-lang.org" target="_blank" rel="noreferrer">blood-lang.org</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood" target="_blank" rel="noreferrer">GitHub repository</a>
+        <a class="footer__link" href="https://github.com/anomalyco/blood/releases" target="_blank" rel="noreferrer">Releases</a>
+      </div>
+      <div class="footer__col">
+        <span class="footer__label">Guide</span>
+        <a class="footer__link" href="./index.html">Start here</a>
+        <a class="footer__link" href="./index.html#curriculum">Curriculum</a>
+        <a class="footer__link" href="./quiz.html">Quiz</a>
+        <a class="footer__link" href="./playground.html">Playground</a>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>Blood Handbook - static pages, no tracking.</span>
+      <span>Blood v0.0.27 reference build.</span>
+    </div>
+  </div>
+</footer>
+<!-- End: Footer                              -->
+<!-- ======================================== -->
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!--DRAWER-->
+
+<!-- ======================================== -->
+<!-- Start: Playground                        -->
+<!-- ======================================== -->
+<main id="main">
+  <div class="container pg">
+    <header class="pg__header">
+      <div>
+        <p class="ornament__eyebrow">
+          <span class="ornament__caliper" aria-hidden="true"><span class="ornament__caliper-bead"></span></span>
+          <span>Browser sandbox - WebAssembly</span>
+        </p>
+        <h1 class="pg__title">Blood Playground</h1>
+        <p class="pg__lead">Typecheck Blood modules or evaluate expressions right in your browser inside a Web Worker. Powered by the unofficial <code>@sigmasd/blood-wasm</code> compiler loaded on demand from CDN.</p>
+      </div>
+      <div class="pg__meta">
+        <span class="badge badge--muted">Runtime: Blood 0.0.25</span>
+        <span class="badge badge--muted">Handbook: Blood v0.0.27</span>
+      </div>
+    </header>
+
+    <section class="pg__notice" aria-label="Compiler runtime loader">
+      <div class="pg__notice-copy">
+        <span class="pg__notice-title">On-demand WebAssembly download (~39 MB, cached by your browser)</span>
+        <span>Nothing is downloaded until you click Load or Run. Code stays in your browser with simulated disk/clock and no network. Because the CDN runtime tracks Blood 0.0.25, some newer v0.0.27 handbook syntax may report differences.</span>
+        <div class="pg__status" data-pg-status data-state="idle">
+          <span class="pg__status-dot" aria-hidden="true"></span>
+          <span data-pg-status-text>Idle - compiler not loaded yet</span>
+        </div>
+        <div class="pg__progress" data-pg-progress hidden aria-hidden="true">
+          <div class="pg__progress-bar" data-pg-progress-bar></div>
+        </div>
+      </div>
+      <div class="pg__notice-actions">
+        <button class="button button--primary" type="button" data-pg-load>Load compiler (~39 MB)</button>
+        <button class="button button--outline" type="button" data-pg-stop disabled>Stop / Reset</button>
+      </div>
+    </section>
+
+    <div class="pg__toolbar" role="toolbar" aria-label="Playground controls">
+      <div class="pg__toolbar-group">
+        <div class="pg__mode-switch" role="group" aria-label="Execution mode">
+          <button class="pg__mode-btn" type="button" data-pg-mode="check" aria-pressed="true">Check</button>
+          <button class="pg__mode-btn" type="button" data-pg-mode="eval" aria-pressed="false">Eval (REPL)</button>
+        </div>
+        <label for="pg-preset" class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Example preset</label>
+        <select id="pg-preset" class="pg__select" data-pg-preset aria-label="Choose an example preset"></select>
+      </div>
+      <div class="pg__toolbar-group">
+        <button class="button button--outline" type="button" data-pg-copy>Copy</button>
+        <button class="button button--outline" type="button" data-pg-share>Share link</button>
+        <button class="button button--primary" type="button" data-pg-run><span data-pg-run-label>Check</span></button>
+      </div>
+    </div>
+
+    <div class="pg__workspace">
+      <section class="pg__pane" aria-label="Code editor">
+        <div class="pg__pane-bar">
+          <span data-pg-pane-label>src/main.blood (blood check)</span>
+          <span>Ctrl+Enter / Cmd+Enter</span>
+        </div>
+        <textarea class="pg__editor" data-pg-editor spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Blood code editor"></textarea>
+      </section>
+      <section class="pg__pane" aria-label="Compiler output">
+        <div class="pg__pane-bar">
+          <span>Output</span>
+          <button class="pg__mode-btn" type="button" data-pg-clear style="border: var(--hairline);">Clear</button>
+        </div>
+        <pre class="pg__output" data-pg-output data-tone="info" aria-live="polite">Choose an example or write Blood code, then click Check (or Run) to load the compiler and see results.</pre>
+        <div class="pg__output-foot">
+          <span data-pg-output-foot>Idle</span>
+          <span>No server required</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="pg__tips" aria-label="Playground notes">
+      <article class="pg__tip">
+        <h2 class="pg__tip-title">Check vs Eval</h2>
+        <p class="pg__tip-copy">Use <strong>Check</strong> to verify full modules with <code>namespace app</code>, ownership rules, and types (same output as <code>blood check</code>). Use <strong>Eval</strong> to run expressions and keep definitions in a REPL session.</p>
+      </article>
+      <article class="pg__tip">
+        <h2 class="pg__tip-title">What works here</h2>
+        <p class="pg__tip-copy">Core syntax, structs, enums, pattern matching, ownership checks, refinement types, and pure standard library helpers work in the sandbox. Native GPU UI, real sockets, and C FFI require a local install.</p>
+      </article>
+      <article class="pg__tip">
+        <h2 class="pg__tip-title">Learn next</h2>
+        <p class="pg__tip-copy">Pair experiments with the <a href="quiz.html">guided language quiz</a> or read the <a href="lessons/install-blood.html">install guide</a> for the full Blood v0.0.27 native toolchain.</p>
+      </article>
+    </section>
+  </div>
+</main>
+<!-- End: Playground                          -->
+<!-- ======================================== -->

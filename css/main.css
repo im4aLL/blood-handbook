@@ -40,6 +40,8 @@
 @import url("./modules/footer.css");
 @import url("./modules/not-found.css");
 @import url("./modules/ds.css");
+@import url("./modules/playground.css");
+@import url("./modules/quiz.css");
 
 /* State */
 @import url("./state/states.css");
