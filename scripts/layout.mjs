@@ -26,10 +26,24 @@ const HEAD_SCRIPT = `<script>
  * Build the HTML document shell for a page.
  * @param {{ title: string, description: string, root: string, body: string, home?: boolean }} options
  */
-export function renderDocument({ title, description, root, body, home = false, activeNav = "", extraScripts = [] }) {
+export function renderDocument({
+  title,
+  description,
+  root,
+  body,
+  home = false,
+  activeNav = "",
+  extraStyles = [],
+  extraScripts = [],
+  assetVersions = {},
+}) {
   const pageTitle = home ? `${SITE_NAME} - Learn Blood from first run to production shape` : `${title} - ${SITE_NAME}`;
+  const versioned = (path) => (assetVersions[path] ? `${root}${path}?v=${assetVersions[path]}` : `${root}${path}`);
+  const styleTags = extraStyles
+    .map((href) => `\n  <link rel="stylesheet" href="${versioned(href)}">`)
+    .join("");
   const scriptTags = extraScripts
-    .map((src) => `\n  <script src="${root}${src}" defer></script>`)
+    .map((src) => `\n  <script src="${versioned(src)}" defer></script>`)
     .join("");
   return `<!DOCTYPE html>
 <html lang="en">
@@ -44,8 +58,8 @@ export function renderDocument({ title, description, root, body, home = false, a
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="${root}css/main.css">
-  <script src="${root}js/main.js" defer></script>${scriptTags}
+  <link rel="stylesheet" href="${versioned("css/main.css")}">${styleTags}
+  <script src="${versioned("js/main.js")}" defer></script>${scriptTags}
 </head>
 <body>
 
