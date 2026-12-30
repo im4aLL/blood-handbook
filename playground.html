@@ -22,9 +22,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/main.css?v=8dda79f4">
-  <link rel="stylesheet" href="./css/modules/playground.css?v=1f3ec3e6">
+  <link rel="stylesheet" href="./css/modules/playground.css?v=99f9c0e6">
   <script src="./js/main.js?v=a9de2c59" defer></script>
-  <script src="./js/playground.js?v=386a3873" defer></script>
+  <script src="./js/playground.js?v=2e30c745" defer></script>
 </head>
 <body>
 
@@ -257,7 +257,10 @@
           <span data-pg-pane-label>src/main.blood (blood check)</span>
           <span>Ctrl+Enter / Cmd+Enter</span>
         </div>
-        <textarea class="pg__editor" data-pg-editor spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Blood code editor"></textarea>
+        <div class="pg__editor-wrap">
+          <pre class="pg__highlight" aria-hidden="true"><code data-pg-highlight></code></pre>
+          <textarea class="pg__editor" data-pg-editor wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Blood code editor"></textarea>
+        </div>
       </section>
       <section class="pg__pane" aria-label="Compiler output">
         <div class="pg__pane-bar">

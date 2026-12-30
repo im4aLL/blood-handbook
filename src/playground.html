@@ -60,7 +60,10 @@
           <span data-pg-pane-label>src/main.blood (blood check)</span>
           <span>Ctrl+Enter / Cmd+Enter</span>
         </div>
-        <textarea class="pg__editor" data-pg-editor spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Blood code editor"></textarea>
+        <div class="pg__editor-wrap">
+          <pre class="pg__highlight" aria-hidden="true"><code data-pg-highlight></code></pre>
+          <textarea class="pg__editor" data-pg-editor wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Blood code editor"></textarea>
+        </div>
       </section>
       <section class="pg__pane" aria-label="Compiler output">
         <div class="pg__pane-bar">

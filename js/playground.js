@@ -139,6 +139,8 @@ sum`,
   const presetSelect = document.querySelector("[data-pg-preset]");
   const modeButtons = Array.from(document.querySelectorAll("[data-pg-mode]"));
   const editor = document.querySelector("[data-pg-editor]");
+  const highlightEl = document.querySelector("[data-pg-highlight]");
+  const highlightPre = highlightEl ? highlightEl.parentElement : null;
   const output = document.querySelector("[data-pg-output]");
   const outputFoot = document.querySelector("[data-pg-output-foot]");
   const statusEl = document.querySelector("[data-pg-status]");
@@ -149,6 +151,102 @@ sum`,
   const runLabel = document.querySelector("[data-pg-run-label]");
 
   if (!editor || !output || !loadBtn || !runBtn) return;
+
+  const KEYWORDS = new Set([
+    "if", "else", "match", "for", "in", "while", "loop", "break", "continue", "return",
+    "is", "try", "catch", "fail", "namespace", "pub", "priv", "struct", "enum", "trait",
+    "impl", "fn", "let", "type", "where", "linear", "extern", "service", "layer", "provide",
+    "needs", "fails", "from", "requires", "ensures", "test", "assert", "defer", "errdefer",
+    "mut", "move", "self", "true", "false", "and", "or", "not",
+  ]);
+  const BUILTIN_TYPES = new Set([
+    "u8", "u16", "u32", "u64", "i8", "i16", "i32", "i64", "f32", "f64", "bool", "str",
+    "usize", "isize", "Self", "Option", "Result", "Vec", "Map", "Set", "Box", "Shared",
+    "Bytes", "Channel", "Ordering", "Discard",
+  ]);
+  const ENUM_NAMES = new Set(["Some", "None", "Ok", "Err"]);
+
+  const TOKEN_RE = /\/\/[^\n]*|@[A-Za-z_][A-Za-z0-9_.]*|r#*"[\s\S]*?"#*|"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])'|\b(?:0x[0-9a-fA-F_]+|0b[01_]+|[0-9][0-9_]*(?:\.[0-9_]+)?(?:e[+-]?[0-9_]+)?)(?:u8|u16|u32|u64|i8|i16|i32|i64|f32|f64)?\b|(?:\.|::)[A-Z][A-Za-z0-9_]*|\.[a-z_][A-Za-z0-9_]*(?=\s*[<(])|[A-Za-z_][A-Za-z0-9_]*|->|=>|\.\.=|\?\.|\?\?|==|!=|<=|>=|&&|\|\||\.\.|<<|>>|[+\-*/%<>=!&|^~?]|[{}()[\],.;:]/g;
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function wrapTok(cls, text) {
+    return `<span class="pg__tok-${cls}">${escapeHtml(text)}</span>`;
+  }
+
+  function highlightString(str) {
+    if (str.startsWith("r")) return wrapTok("string", str);
+    let out = "";
+    const interpRe = /\$\{[^}]*\}|\$[A-Za-z_][A-Za-z0-9_]*|\$\$|\\(?:n|r|t|0|\\|"|\$|u\{[0-9a-fA-F]+\})/g;
+    let last = 0;
+    let m;
+    while ((m = interpRe.exec(str)) !== null) {
+      if (m.index > last) out += wrapTok("string", str.slice(last, m.index));
+      const tok = m[0];
+      if (tok.startsWith("$") && tok !== "$$") out += wrapTok("interp", tok);
+      else out += wrapTok("number", tok);
+      last = m.index + tok.length;
+    }
+    if (last < str.length) out += wrapTok("string", str.slice(last));
+    return out;
+  }
+
+  function highlightBlood(source) {
+    TOKEN_RE.lastIndex = 0;
+    let out = "";
+    let last = 0;
+    let match;
+    while ((match = TOKEN_RE.exec(source)) !== null) {
+      if (match.index > last) out += escapeHtml(source.slice(last, match.index));
+      const tok = match[0];
+      const nextChar = source[TOKEN_RE.lastIndex] || "";
+
+      if (tok.startsWith("//")) {
+        out += wrapTok("comment", tok);
+      } else if (tok.startsWith("@")) {
+        out += wrapTok("attr", tok);
+      } else if (tok.startsWith('"') || tok.startsWith('r"') || tok.startsWith("r#")) {
+        out += highlightString(tok);
+      } else if (tok.startsWith("'")) {
+        out += wrapTok("string", tok);
+      } else if (/^[0-9]/.test(tok)) {
+        out += wrapTok("number", tok);
+      } else if ((tok.startsWith(".") || tok.startsWith("::")) && /[A-Z]/.test(tok[tok.startsWith("::") ? 2 : 1])) {
+        const prefix = tok.startsWith("::") ? "::" : ".";
+        out += wrapTok("punct", prefix) + wrapTok("enum", tok.slice(prefix.length));
+      } else if (tok.startsWith(".") && /[a-z_]/.test(tok[1])) {
+        out += wrapTok("punct", ".") + wrapTok("fn", tok.slice(1));
+      } else if (/^[A-Za-z_]/.test(tok)) {
+        if (KEYWORDS.has(tok)) out += wrapTok("keyword", tok);
+        else if (ENUM_NAMES.has(tok)) out += wrapTok("enum", tok);
+        else if (BUILTIN_TYPES.has(tok) || /^[A-Z]/.test(tok)) out += wrapTok("type", tok);
+        else if (nextChar === "(" || /^\s*\(/.test(source.slice(TOKEN_RE.lastIndex, TOKEN_RE.lastIndex + 8))) out += wrapTok("fn", tok);
+        else out += escapeHtml(tok);
+      } else if (/^[{}()[\],.;:]$/.test(tok)) {
+        out += wrapTok("punct", tok);
+      } else {
+        out += wrapTok("op", tok);
+      }
+      last = TOKEN_RE.lastIndex;
+    }
+    if (last < source.length) out += escapeHtml(source.slice(last));
+    // Trailing newline ensures the final empty line keeps the same scroll height as textarea.
+    if (source.endsWith("\n")) out += "\n";
+    return out;
+  }
+
+  function renderHighlight() {
+    if (!highlightEl) return;
+    highlightEl.innerHTML = highlightBlood(editor.value);
+  }
+
+  function syncScroll() {
+    if (!highlightPre) return;
+    highlightPre.scrollTop = editor.scrollTop;
+    highlightPre.scrollLeft = editor.scrollLeft;
+  }
 
   let blood = null;
   let busy = false;
@@ -389,6 +487,7 @@ sum`,
       const preset = PRESETS.find((p) => p.id === presetSelect.value);
       if (!preset) return;
       editor.value = preset.code;
+      renderHighlight();
       setMode(preset.mode);
       setOutput(`Loaded preset "${preset.label}". Click ${preset.mode === "check" ? "Check" : "Run"}.`, "info", "Preset loaded");
     });
@@ -433,6 +532,12 @@ sum`,
     });
   }
 
+  editor.addEventListener("input", () => {
+    renderHighlight();
+    syncScroll();
+  });
+  editor.addEventListener("scroll", syncScroll);
+
   editor.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
       event.preventDefault();
@@ -445,11 +550,14 @@ sum`,
       const end = editor.selectionEnd;
       editor.value = `${editor.value.slice(0, start)}    ${editor.value.slice(end)}`;
       editor.selectionStart = editor.selectionEnd = start + 4;
+      renderHighlight();
+      syncScroll();
     }
   });
 
   populatePresets();
   applyInitialParams();
+  renderHighlight();
   setStatus("idle", "Idle - compiler not loaded yet");
   syncControls();
 })();
