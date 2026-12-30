@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .qz {
-  padding: var(--space-10) 0 var(--space-16);
+  padding-block: var(--space-10) var(--space-16);
 }
 
 .qz__header {
@@ -149,7 +149,7 @@
 
 /* Active quiz runner */
 .qz__runner {
-  margin-top: var(--space-6);
+  margin: var(--space-6) auto 0;
   max-width: 56rem;
 }
 
@@ -373,7 +373,7 @@
   border: var(--hairline);
   background: var(--color-surface);
   max-width: 48rem;
-  margin-top: var(--space-6);
+  margin: var(--space-6) auto 0;
 }
 
 .qz__review-list {

@@ -3,7 +3,7 @@
    ========================================================================== */
 
 .pg {
-  padding: var(--space-10) 0 var(--space-16);
+  padding-block: var(--space-10) var(--space-16);
 }
 
 .pg__header {
@@ -301,6 +301,10 @@
   color: var(--color-accent-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.pg__tip-copy code {
+  white-space: nowrap;
 }
 
 @media (max-width: 900px) {
