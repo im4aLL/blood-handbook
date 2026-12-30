@@ -11,7 +11,7 @@
     "serve": "node scripts/serve.mjs"
   },
   "dependencies": {
-    "markdown-it": "^14.1.0",
-    "shiki": "^3.13.0"
+    "markdown-it": "^15.3.0",
+    "shiki": "^4.8.3"
   }
 }

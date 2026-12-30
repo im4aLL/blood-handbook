@@ -76,6 +76,22 @@ The site is fully static. Upload these paths to any static host:
 
 You do not need to upload `node_modules/`, `scripts/`, `content/`, `src/`, `assets/icons/`, `package.json`, `package-lock.json`, or `README.md`; they are build-time sources only. Configure the host to serve `404.html` for missing paths.
 
+## Automated FTP deploy
+
+`.github/workflows/deploy.yml` builds the site and syncs the production files over FTP when triggered manually from the Actions tab.
+
+Required repository secrets:
+
+- `FTP_SERVER`: FTP host name
+- `FTP_USERNAME`: FTP user name
+- `FTP_PASSWORD`: FTP password
+
+Optional repository variables:
+
+- `FTP_PROTOCOL`: `ftp` (default), `ftps`, or `ftps-legacy`
+- `FTP_PORT`: FTP port, defaults to `21`
+- `FTP_SERVER_DIR`: remote upload directory, defaults to `./`
+
 ## Theme behavior
 
 Pages declare `<meta name="color-scheme" content="light dark">` and default to the browser preference. The header toggle pins light or dark by updating `localStorage["blood-theme"]` and the meta tag; toggling back to the system value clears the stored override. The inline head script prevents a flash of the wrong theme on reload.
